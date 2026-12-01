@@ -118,7 +118,11 @@
           <div class="cal-time__sep" aria-hidden="true">:</div>
           <div
             class="cal-time__col"
-            title="Scroll wheel — minutes 00…59 (no wrap)"
+            [title]="
+              minuteStep6()
+                ? 'Scroll wheel — minutes 00…54 step 6'
+                : 'Scroll wheel — minutes 00…59 (no wrap)'
+            "
             (wheel)="onMinuteWheel($event)"
           >
             <button
@@ -141,6 +145,16 @@
             <span class="cal-time__label">Min</span>
           </div>
         </div>
+        <button
+          type="button"
+          class="cal-time-step6"
+          [class.cal-time-step6--on]="minuteStep6()"
+          title="Toggle 6-minute steps (00, 06, 12…) — label is H.N as in 0.1 = 00:06"
+          [attr.aria-pressed]="minuteStep6()"
+          (click)="toggleMinuteStep6()"
+        >
+          {{ step6Label() }}
+        </button>
       }
       <div class="cal-foot">
         <button type="button" class="cal-foot-btn" (click)="selectToday()">Today</button>

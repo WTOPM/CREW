@@ -5752,6 +5752,52 @@ html.html-form-excel-embed app-root {
   padding-bottom: 1rem;
 }
 
+.date-picker-popup .cal-time-step6 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  margin: 0.35rem auto 0.15rem;
+  min-width: 2.75rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.date-picker-popup .cal-time-step6:hover {
+  border-color: #7dd3fc;
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.date-picker-popup .cal-time-step6--on {
+  border-color: #0284c7;
+  background: #0284c7;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(2 132 199 / 28%);
+}
+
+.date-picker-popup .cal-time-step6--on:hover {
+  border-color: #0369a1;
+  background: #0369a1;
+  color: #fff;
+}
+
 /* Fuel Add-event modal: freeze page scroll; only the modal body scrolls. */
 html.fuel-event-modal-scroll-lock,
 html.fuel-event-modal-scroll-lock body {

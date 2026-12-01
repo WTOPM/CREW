@@ -467,17 +467,37 @@
           Time
         </button>
       </div>
+      <div class="ad-terminals__sort" role="group" aria-label="Terminal list order">
+        <button
+          type="button"
+          class="ad-terminals__sort-btn"
+          [class.ad-terminals__sort-btn--on]="terminalDisplayOrder() === 'asc'"
+          title="Terminals first → last"
+          (click)="setTerminalDisplayOrder('asc')"
+        >
+          1→N
+        </button>
+        <button
+          type="button"
+          class="ad-terminals__sort-btn"
+          [class.ad-terminals__sort-btn--on]="terminalDisplayOrder() === 'desc'"
+          title="Terminals last → first"
+          (click)="setTerminalDisplayOrder('desc')"
+        >
+          N→1
+        </button>
+      </div>
     </div>
 
     <div
       class="ad-terminals__stack"
       [class.ad-terminals__stack--reordering]="terminalReordering()"
       cdkDropList
-      [cdkDropListData]="draft().terminals"
+      [cdkDropListData]="displayTerminals()"
       [cdkDropListDisabled]="terminalCount() < 2 || !!dragGroup()"
       (cdkDropListDropped)="onTerminalCdkDrop($event)"
     >
-      @for (term of draft().terminals; track term.id) {
+      @for (term of displayTerminals(); track term.id) {
         <article
           class="ad-term card"
           cdkDrag

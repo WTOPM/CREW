@@ -43,6 +43,20 @@ function cellText(ws: ExcelJS.Worksheet, row: number, col: number): string {
   return String(v).trim();
 }
 
+/** Draft metres from Excel — preserve tenths (e.g. 12.3), not integer display. */
+function cellDraftMetres(ws: ExcelJS.Worksheet, row: number, col: number): string {
+  const v = cellRaw(ws, row, col);
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return '';
+  if (typeof v === 'number' && Number.isFinite(v)) {
+    return (Math.round(v * 10) / 10).toFixed(1);
+  }
+  const raw = String(v).trim().replace(',', '.');
+  const n = Number(raw);
+  if (Number.isFinite(n)) return (Math.round(n * 10) / 10).toFixed(1);
+  return String(v).trim();
+}
+
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -99,12 +113,61 @@ function setText(ws: ExcelJS.Worksheet, row: number, col: number, value: string 
   cell.value = value;
 }
 
+/** Qty / wait — integer format so Excel never shows "1" as a date. */
+function setNumber(ws: ExcelJS.Worksheet, row: number, col: number, value: number): void {
+  const cell = ws.getCell(row, col);
+  cell.value = value;
+  cell.numFmt = '0';
+}
+
+/** Draft metres — keep one decimal place (tenths), not integer-rounded. */
+function setDraftMetres(ws: ExcelJS.Worksheet, row: number, col: number, value: number): void {
+  const cell = ws.getCell(row, col);
+  cell.value = Math.round(value * 10) / 10;
+  cell.numFmt = '0.0';
+}
+
 function setDate(ws: ExcelJS.Worksheet, row: number, col: number, isoLocal: string): void {
   const d = parseAdLocalDateTime(isoLocal);
   if (!d) return;
   const cell = ws.getCell(row, col);
   cell.value = d;
-  if (!cell.numFmt) cell.numFmt = 'm/d/yy "h":mm';
+  cell.numFmt = 'm/d/yy "h":mm';
+}
+
+function clearCell(ws: ExcelJS.Worksheet, row: number, col: number): void {
+  ws.getCell(row, col).value = null;
+}
+
+/** All data rows we write per terminal column (for wiping unused columns). */
+const AD_TERMINAL_DATA_ROWS: readonly number[] = (() => {
+  const rows = new Set<number>([6, 7, 60, 63, 64, 65, 66, 67, 70]);
+  for (const r of Object.values(AD_PILOT_EXCEL_ROWS)) {
+    rows.add(r.used);
+    if (r.pec != null) rows.add(r.pec);
+    rows.add(r.on);
+    rows.add(r.off);
+    rows.add(r.wait);
+    rows.add(r.vain);
+  }
+  for (const r of Object.values(AD_TUG_EXCEL_ROWS)) {
+    rows.add(r.qty);
+    rows.add(r.start);
+    rows.add(r.end);
+    rows.add(r.reason);
+    rows.add(r.wait);
+    rows.add(r.vain);
+  }
+  return [...rows].sort((a, b) => a - b);
+})();
+
+function clearTerminalColumn(ws: ExcelJS.Worksheet, col: number): void {
+  for (const row of AD_TERMINAL_DATA_ROWS) clearCell(ws, row, col);
+}
+
+/** Template leftovers like "Terminal 6" must never become real terminals on refresh. */
+function isPlaceholderTerminalCode(code: string): boolean {
+  return /^TERMINAL\s*\d+$/i.test(code.trim());
 }
 
 function writePilot(ws: ExcelJS.Worksheet, col: number, action: AdPilotAction): void {
@@ -113,17 +176,17 @@ function writePilot(ws: ExcelJS.Worksheet, col: number, action: AdPilotAction): 
   if (rows.pec != null) setText(ws, rows.pec, col, action.pec === 'Yes' ? 'Yes' : 'No');
   if (action.onboarding) setDate(ws, rows.on, col, action.onboarding);
   if (action.disembarkment) setDate(ws, rows.off, col, action.disembarkment);
-  setText(ws, rows.wait, col, adWaitMinsNumber(action.waitMins));
+  setNumber(ws, rows.wait, col, adWaitMinsNumber(action.waitMins));
   setText(ws, rows.vain, col, action.vain === 'Yes' ? 'Yes' : 'No');
 }
 
 function writeTug(ws: ExcelJS.Worksheet, col: number, action: AdTugAction): void {
   const rows = AD_TUG_EXCEL_ROWS[action.kind];
-  setText(ws, rows.qty, col, action.quantity > 0 ? action.quantity : 1);
+  setNumber(ws, rows.qty, col, action.quantity > 0 ? action.quantity : 1);
   if (action.start) setDate(ws, rows.start, col, action.start);
   if (action.end) setDate(ws, rows.end, col, action.end);
   setText(ws, rows.reason, col, action.reason.trim() || 'Safety');
-  setText(ws, rows.wait, col, adWaitMinsNumber(action.waitMins));
+  setNumber(ws, rows.wait, col, adWaitMinsNumber(action.waitMins));
   setText(ws, rows.vain, col, action.vain === 'Yes' ? 'Yes' : 'No');
 }
 
@@ -151,8 +214,15 @@ export async function buildAdReportXlsxBytes(draft: AdReportDraft): Promise<Uint
 
   // Skip blank-code slots so they don't become an empty first column on re-open.
   const terminals = draft.terminals
-    .filter((t) => t.code.trim())
+    .filter((t) => t.code.trim() && !isPlaceholderTerminalCode(t.code))
     .slice(0, AD_MAX_TERMINALS);
+
+  // Wipe every terminal slot first so leftover template codes ("Terminal 6"…)
+  // or previous Save columns cannot reappear as phantom terminals on Refresh.
+  for (let i = 0; i < AD_MAX_TERMINALS; i++) {
+    clearTerminalColumn(ws, AD_FIRST_TERMINAL_COL + i);
+  }
+
   terminals.forEach((term, i) => {
     const col = AD_FIRST_TERMINAL_COL + i;
     setText(ws, 6, col, term.code.trim().toUpperCase());
@@ -164,20 +234,23 @@ export async function buildAdReportXlsxBytes(draft: AdReportDraft): Promise<Uint
     }
 
     const r = term.remarks;
-    setText(ws, 60, col, adWaitMinsNumber(r.boatmenWaitMins));
+    setNumber(ws, 60, col, adWaitMinsNumber(r.boatmenWaitMins));
     setText(ws, 63, col, r.shoreGangway);
     setText(ws, 64, col, r.shoreGangwayShift);
     if (r.hatchCoverQty.trim()) {
       const n = Number(r.hatchCoverQty.trim().replace(',', '.'));
-      setText(ws, 65, col, Number.isFinite(n) ? n : r.hatchCoverQty.trim());
+      if (Number.isFinite(n)) setNumber(ws, 65, col, n);
+      else setText(ws, 65, col, r.hatchCoverQty.trim());
     }
     if (r.draftArrival.trim()) {
       const n = Number(r.draftArrival.trim().replace(',', '.'));
-      setText(ws, 66, col, Number.isFinite(n) ? n : r.draftArrival.trim());
+      if (Number.isFinite(n)) setDraftMetres(ws, 66, col, n);
+      else setText(ws, 66, col, r.draftArrival.trim());
     }
     if (r.draftDeparture.trim()) {
       const n = Number(r.draftDeparture.trim().replace(',', '.'));
-      setText(ws, 67, col, Number.isFinite(n) ? n : r.draftDeparture.trim());
+      if (Number.isFinite(n)) setDraftMetres(ws, 67, col, n);
+      else setText(ws, 67, col, r.draftDeparture.trim());
     }
     if (r.miscRemarks.trim()) setText(ws, 70, col, r.miscRemarks.trim());
   });
@@ -206,21 +279,38 @@ function readPilot(
   return action;
 }
 
+/**
+ * Read a qty/wait cell. If Excel stored a small integer under a date format,
+ * ExcelJS yields a Date — recover the serial (1 → 1 tug, not a calendar day).
+ */
+function cellQuantity(ws: ExcelJS.Worksheet, row: number, col: number): number {
+  const v = cellRaw(ws, row, col);
+  if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+    return Math.floor(v);
+  }
+  if (v instanceof Date && !Number.isNaN(v.getTime())) {
+    const serial = Math.round(v.getTime() / 86400000 + 25569);
+    if (serial >= 1 && serial <= 99) return serial;
+  }
+  const text = cellText(ws, row, col).replace(',', '.');
+  const n = Number(text);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
 function readTug(
   ws: ExcelJS.Worksheet,
   col: number,
   kind: AdTugAction['kind'],
 ): AdTugAction | null {
   const rows = AD_TUG_EXCEL_ROWS[kind];
-  const qtyRaw = cellText(ws, rows.qty, col);
+  const qty = cellQuantity(ws, rows.qty, col);
   const start = cellToAdLocalDateTime(ws, rows.start, col);
   const end = cellToAdLocalDateTime(ws, rows.end, col);
   const reason = cellText(ws, rows.reason, col);
-  if (!qtyRaw && !start && !end && !reason) return null;
+  if (!qty && !start && !end && !reason) return null;
   const action = createAdAction(kind);
   if (!isAdTugAction(action)) return null;
-  const qty = Number(qtyRaw.replace(',', '.'));
-  action.quantity = Number.isFinite(qty) && qty > 0 ? qty : 1;
+  action.quantity = qty > 0 ? qty : 1;
   action.start = start;
   action.end = end;
   action.reason = reason || 'Safety';
@@ -253,7 +343,9 @@ export async function parseAdReportFromXlsxBytes(bytes: Uint8Array): Promise<AdR
   for (let i = 0; i < AD_MAX_TERMINALS; i++) {
     const col = AD_FIRST_TERMINAL_COL + i;
     const code = cellText(ws, 6, col).toUpperCase();
-    if (!code) break;
+    // Stop at the first blank / template placeholder so Refresh never invents
+    // extra empty terminals from leftover "Terminal 6" labels in the xlsx.
+    if (!code || isPlaceholderTerminalCode(code)) break;
 
     const term: AdTerminal = createAdTerminal(code);
     term.layBy = parseYn(cellText(ws, 7, col)) === 'Yes';
@@ -276,8 +368,8 @@ export async function parseAdReportFromXlsxBytes(bytes: Uint8Array): Promise<AdR
     if (gss) remarks.shoreGangwayShift = parseYn(gss);
     remarks.boatmenWaitMins = String(adWaitMinsNumber(cellText(ws, 60, col)));
     remarks.hatchCoverQty = cellText(ws, 65, col);
-    remarks.draftArrival = cellText(ws, 66, col);
-    remarks.draftDeparture = cellText(ws, 67, col);
+    remarks.draftArrival = cellDraftMetres(ws, 66, col);
+    remarks.draftDeparture = cellDraftMetres(ws, 67, col);
     remarks.miscRemarks = cellText(ws, 70, col);
     term.remarks = remarks;
 

@@ -15,6 +15,7 @@ describe('app-data-section.util', () => {
     expect(sectionFromRoutePath('/dg/dep-rep')).toBe('dg');
     expect(sectionFromRoutePath('/eta')).toBe('eta');
     expect(sectionFromRoutePath('/fuel')).toBe('fuel');
+    expect(sectionFromRoutePath('/phone')).toBe('phone');
     expect(sectionFromRoutePath('/settings')).toBe('settings');
     expect(sectionFromRoutePath('/crew-arr')).toBeNull();
   });

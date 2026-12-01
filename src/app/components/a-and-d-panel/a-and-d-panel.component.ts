@@ -32,6 +32,7 @@ import {
   normalizeAdActionDisplaySort,
   normalizeAdBlockDefaults,
   normalizeAdFileNamePattern,
+  normalizeAdTerminalDisplayOrder,
   normalizeAdWorkspace,
   adActionDef,
   adKindForDrop,
@@ -51,6 +52,7 @@ import {
   type AdPilotBlockDefaults,
   type AdReportDraft,
   type AdTerminal,
+  type AdTerminalDisplayOrder,
   type AdTugBlockDefaults,
   type AdYn,
 } from '../../models/a-and-d.models';
@@ -284,6 +286,10 @@ export class AAndDPanelComponent {
   protected readonly actionDisplaySort = signal<AdActionDisplaySort>(
     normalizeAdActionDisplaySort(this.restored.actionDisplaySort),
   );
+  /** UI-only terminal stack order (Excel write unchanged). */
+  protected readonly terminalDisplayOrder = signal<AdTerminalDisplayOrder>(
+    normalizeAdTerminalDisplayOrder(this.restored.terminalDisplayOrder),
+  );
   /** Auto-name builder popup. */
   protected readonly fileNameModalOpen = signal(false);
   protected readonly hasElectron =
@@ -292,6 +298,11 @@ export class AAndDPanelComponent {
   protected readonly draft = signal<AdReportDraft>(this.hydrateDraft(this.restored));
 
   protected readonly terminalCount = computed(() => this.draft().terminals.length);
+  /** Terminals as shown in the stack (asc = document order, desc = last→first). */
+  protected readonly displayTerminals = computed(() => {
+    const terms = this.draft().terminals;
+    return this.terminalDisplayOrder() === 'desc' ? [...terms].reverse() : terms;
+  });
   protected readonly pathSegments = computed(() => parseAdFolderSegments(this.folderPath()));
   protected readonly filePath = computed(() => {
     const folder = this.folderPath().trim();
@@ -328,6 +339,7 @@ export class AAndDPanelComponent {
       const blockDefaults = this.blockDefaults();
       const fileNamePattern = this.fileNamePattern();
       const actionDisplaySort = this.actionDisplaySort();
+      const terminalDisplayOrder = this.terminalDisplayOrder();
       if (!persistReady) return;
       untracked(() =>
         this.adStore.saveWorkspace({
@@ -337,6 +349,7 @@ export class AAndDPanelComponent {
           blockDefaults,
           fileNamePattern,
           actionDisplaySort,
+          terminalDisplayOrder,
         }),
       );
     });
@@ -396,12 +409,17 @@ export class AAndDPanelComponent {
       blockDefaults: this.blockDefaults(),
       fileNamePattern: this.fileNamePattern(),
       actionDisplaySort: this.actionDisplaySort(),
+      terminalDisplayOrder: this.terminalDisplayOrder(),
     });
     if (flushDisk) void this.adStore.flushToDisk('silent');
   }
 
   protected setActionDisplaySort(mode: AdActionDisplaySort): void {
     this.actionDisplaySort.set(normalizeAdActionDisplaySort(mode));
+  }
+
+  protected setTerminalDisplayOrder(mode: AdTerminalDisplayOrder): void {
+    this.terminalDisplayOrder.set(normalizeAdTerminalDisplayOrder(mode));
   }
 
   protected openFileNameModal(): void {
@@ -1026,6 +1044,11 @@ export class AAndDPanelComponent {
     this.unbindDragWheelScroll();
     if (event.previousIndex === event.currentIndex) return;
     this.draft.update((d) => {
+      if (this.terminalDisplayOrder() === 'desc') {
+        const view = [...d.terminals].reverse();
+        moveItemInArray(view, event.previousIndex, event.currentIndex);
+        return { ...d, terminals: view.reverse() };
+      }
       const terminals = [...d.terminals];
       moveItemInArray(terminals, event.previousIndex, event.currentIndex);
       return { ...d, terminals };

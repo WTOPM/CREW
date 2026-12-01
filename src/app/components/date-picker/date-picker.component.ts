@@ -36,6 +36,30 @@ export type DatePickerSize = 'sm' | 'md' | 'lg';
 /** Editable digit positions in the fixed "DD.MM.YYYY" mask (dots at 2 and 5). */
 const MASK_DIGIT_POS = [0, 1, 3, 4, 6, 7, 8, 9];
 const DATE_MASK_EDIT_RE = /^[\d_-]{2}\.[\d_-]{2}\.[\d_-]{4}$/;
+/** This-PC preference for the calendar minute ×6 toggle (shared by every date-picker). */
+const LS_MINUTE_STEP6 = 'crew-date-picker-minute-step6';
+
+function readMinuteStep6Pref(): boolean {
+  try {
+    return localStorage.getItem(LS_MINUTE_STEP6) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeMinuteStep6Pref(on: boolean): void {
+  try {
+    localStorage.setItem(LS_MINUTE_STEP6, on ? '1' : '0');
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+/**
+ * One shared signal for all `app-date-picker` instances — toggle on any calendar
+ * updates every calendar on the page (and persists for the next session).
+ */
+const minuteStep6Shared = signal(readMinuteStep6Pref());
 
 function digitAtOrAfter(p: number): number {
   for (const e of MASK_DIGIT_POS) if (e >= p) return e;
@@ -100,6 +124,8 @@ export class DatePickerComponent implements OnDestroy {
   protected readonly text = signal('');
   /** Draft HH:MM while the calendar popup is open (showTime mode). */
   protected readonly popupTime = signal('00:00');
+  /** Shared across every date-picker — minute arrows / wheel jump 00→06→12→…→54. */
+  protected readonly minuteStep6 = minuteStep6Shared;
   /** True while the field is being edited — pauses external text syncing. */
   private readonly focused = signal(false);
   private readonly viewYear = signal(new Date().getFullYear());
@@ -197,10 +223,48 @@ export class DatePickerComponent implements OnDestroy {
   protected nudgePopupMinute(delta: number): void {
     if (!this.showTime()) return;
     const [hhStr, mmStr] = this.popupTime().split(':');
-    const mm = Math.min(59, Math.max(0, (parseInt(mmStr, 10) || 0) + delta));
+    const cur = parseInt(mmStr, 10) || 0;
+    let mm: number;
+    if (this.minuteStep6()) {
+      if (delta > 0) {
+        const next = cur % 6 === 0 ? cur + 6 : Math.ceil(cur / 6) * 6;
+        mm = Math.min(54, next);
+      } else {
+        const prev = cur % 6 === 0 ? cur - 6 : Math.floor(cur / 6) * 6;
+        mm = Math.max(0, prev);
+      }
+    } else {
+      mm = Math.min(59, Math.max(0, cur + delta));
+    }
     const next = `${hhStr}:${String(mm).padStart(2, '0')}`;
     this.popupTime.set(next);
     this.timeChange.emit(next);
+  }
+
+  protected toggleMinuteStep6(): void {
+    const nextOn = !minuteStep6Shared();
+    minuteStep6Shared.set(nextOn);
+    writeMinuteStep6Pref(nextOn);
+    if (!nextOn || !this.showTime()) return;
+    const [hhStr, mmStr] = this.popupTime().split(':');
+    const cur = parseInt(mmStr, 10) || 0;
+    const snapped = Math.min(54, Math.max(0, Math.round(cur / 6) * 6));
+    if (snapped === cur) return;
+    const next = `${hhStr}:${String(snapped).padStart(2, '0')}`;
+    this.popupTime.set(next);
+    this.timeChange.emit(next);
+  }
+
+  /**
+   * Compact time label for the ×6 toggle: hour + sixths of an hour.
+   * 00:06 → 0.1 · 01:06 → 1.1 · 00:00 → 0.0 · 12:54 → 12.9
+   */
+  protected step6Label(): string {
+    const [hhStr, mmStr] = this.popupTime().split(':');
+    const hh = Math.min(23, Math.max(0, parseInt(hhStr, 10) || 0));
+    const mm = Math.min(59, Math.max(0, parseInt(mmStr, 10) || 0));
+    const sixth = Math.min(9, Math.round(mm / 6));
+    return `${hh}.${sixth}`;
   }
 
   protected onHourWheel(event: WheelEvent): void {
@@ -254,10 +318,16 @@ export class DatePickerComponent implements OnDestroy {
 
     const isEmpty = !this.value() || !/^\d{4}-\d{2}-\d{2}$/.test(this.value());
     if (isEmpty) {
-      const { text, iso } = preparePartialDateOnFocus('');
+      // Click / focus empty field → today's date (user can still edit segments).
+      const iso = todayIsoLocal();
+      const text = formatDisplayDate(iso);
       this.text.set(text);
-      if (iso !== this.value()) {
-        this.valueChange.emit(iso);
+      this.valueChange.emit(iso);
+      this.committed.emit(iso);
+      const parts = partsFromIso(iso);
+      if (parts) {
+        this.viewYear.set(parts.year);
+        this.viewMonth.set(parts.monthIndex);
       }
       queueMicrotask(() => {
         el.value = text;

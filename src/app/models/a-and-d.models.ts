@@ -725,6 +725,13 @@ export function normalizeAdActionDisplaySort(raw: unknown): AdActionDisplaySort 
   return raw === 'timeline' ? 'timeline' : 'document';
 }
 
+/** Display-only terminal list order (document array / Excel write unchanged). */
+export type AdTerminalDisplayOrder = 'asc' | 'desc';
+
+export function normalizeAdTerminalDisplayOrder(raw: unknown): AdTerminalDisplayOrder {
+  return raw === 'desc' ? 'desc' : 'asc';
+}
+
 /** Persisted A&D workspace (folder + draft survive app restart). */
 export interface AdWorkspace {
   folderPath: string;
@@ -735,6 +742,8 @@ export interface AdWorkspace {
   fileNamePattern: AdFileNamePattern;
   /** Display-only action order inside terminals. */
   actionDisplaySort: AdActionDisplaySort;
+  /** Display-only terminal stack order (first→last vs last→first). */
+  terminalDisplayOrder: AdTerminalDisplayOrder;
 }
 
 export function createDefaultAdWorkspace(): AdWorkspace {
@@ -745,6 +754,7 @@ export function createDefaultAdWorkspace(): AdWorkspace {
     blockDefaults: normalizeAdBlockDefaults(DEFAULT_AD_BLOCK_DEFAULTS),
     fileNamePattern: createDefaultAdFileNamePattern(),
     actionDisplaySort: 'document',
+    terminalDisplayOrder: 'asc',
   };
 }
 
@@ -834,6 +844,7 @@ export function normalizeAdWorkspace(raw?: Partial<AdWorkspace> | null): AdWorks
     blockDefaults: normalizeAdBlockDefaults(raw.blockDefaults),
     fileNamePattern: normalizeAdFileNamePattern(raw.fileNamePattern),
     actionDisplaySort: normalizeAdActionDisplaySort(raw.actionDisplaySort),
+    terminalDisplayOrder: normalizeAdTerminalDisplayOrder(raw.terminalDisplayOrder),
   };
 }
 

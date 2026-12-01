@@ -110,6 +110,7 @@ describe('a-and-d.models', () => {
     expect(ws.blockDefaults.river.pec).toBe('No');
     expect(ws.fileNamePattern.blocks.length).toBeGreaterThan(0);
     expect(ws.actionDisplaySort).toBe('document');
+    expect(ws.terminalDisplayOrder).toBe('asc');
   });
 
   it('nextAdFolderSequence uses max leading number or file count', () => {
