@@ -20,11 +20,6 @@ export interface EtaLeg {
   etaUtcOffsetHours: number | null;
   /** Optional GPS at this leg's TO (intermediate waypoint). */
   toGps: EtaGpsCoords | null;
-  /**
-   * Fuel log Excel event at this leg's TO (e.g. BOSP, EOSP, FWE).
-   * Empty = skip this waypoint when exporting the voyage to Fuel Edit.
-   */
-  fuelRawEvent: string;
 }
 
 export interface EtaPlan {
@@ -50,11 +45,6 @@ export interface EtaPlan {
   fromGps: EtaGpsCoords | null;
   /** Optional GPS at arrival port (TO of last leg). */
   toGps: EtaGpsCoords | null;
-  /**
-   * Fuel log Excel event at departure (FROM), e.g. SBE.
-   * Empty = skip departure row when exporting to Fuel Edit.
-   */
-  departureFuelRawEvent: string;
   legs: EtaLeg[];
   createdAt: string;
   updatedAt: string;
@@ -80,10 +70,7 @@ export interface EtaLibrarySettings {
    * Display order = array index + 1; drag-reorder reassigns numbers.
    */
   waypoints: EtaWaypointGpsEntry[];
-  /**
-   * Ship local time as UTC offset hours (e.g. 2 for UTC+2).
-   * Used when exporting ETA → Fuel (Noon at 12:00 LT, event clocks in ship time).
-   */
+  /** Ship local time as UTC offset hours, shared with the Fuel page. */
   shipUtcOffsetHours: number;
 }
 
@@ -195,7 +182,6 @@ export function createEtaLeg(partial: Partial<EtaLeg> = {}): EtaLeg {
     toLabel: (partial.toLabel ?? '').trim(),
     etaUtcOffsetHours: normalizeOptionalUtcOffsetHours(partial.etaUtcOffsetHours),
     toGps: normalizeEtaGpsCoords(partial.toGps),
-    fuelRawEvent: (partial.fuelRawEvent ?? '').trim(),
   };
 }
 
@@ -216,8 +202,7 @@ export function createDefaultEtaPlan(name = 'New voyage'): EtaPlan {
     arrivalUtcOffsetHours: 0,
     fromGps: null,
     toGps: null,
-    departureFuelRawEvent: 'SBE',
-    legs: [createEtaLeg({ fuelRawEvent: 'FWE' })],
+    legs: [createEtaLeg()],
     createdAt: now,
     updatedAt: now,
   };
@@ -540,7 +525,11 @@ export function stepUtcOffsetHours(hours: number, delta: number): number {
   return clampOffsetHours(hours + delta);
 }
 
-type LegacyEtaLeg = Partial<EtaLeg> & { etaTzSource?: 'departure' | 'arrival' | null };
+// Keep already-saved event labels on round-trip without generating or using them in ETA.
+type LegacyEtaLeg = Partial<EtaLeg> & {
+  etaTzSource?: 'departure' | 'arrival' | null;
+  fuelRawEvent?: string;
+};
 
 function normalizeLeg(
   raw: unknown,
@@ -553,15 +542,15 @@ function normalizeLeg(
     if (r?.etaTzSource === 'arrival') etaUtcOffsetHours = arrivalUtcOffsetHours;
     else if (r?.etaTzSource === 'departure') etaUtcOffsetHours = departureUtcOffsetHours;
   }
-  return createEtaLeg({
+  const leg = createEtaLeg({
     id: r?.id,
     distanceNm: r?.distanceNm,
     speedKnots: r?.speedKnots,
     toLabel: r?.toLabel,
     etaUtcOffsetHours,
     toGps: r?.toGps,
-    fuelRawEvent: typeof r?.fuelRawEvent === 'string' ? r.fuelRawEvent : '',
   });
+  return { ...leg, ...(typeof r?.fuelRawEvent === 'string' && { fuelRawEvent: r.fuelRawEvent }) };
 }
 
 function applyLegacyIntermediatePorts(legs: EtaLeg[], intermediatePorts: string[]): EtaLeg[] {
@@ -575,6 +564,7 @@ function applyLegacyIntermediatePorts(legs: EtaLeg[], intermediatePorts: string[
 }
 
 type LegacyEtaPlan = Partial<EtaPlan> & {
+  departureFuelRawEvent?: string;
   calcMode?: 'fromDeparture' | 'fromArrival';
   anchorDate?: string;
   anchorTime?: string;
@@ -629,8 +619,6 @@ function normalizePlan(raw: unknown, fallbackName: string): EtaPlan {
     ? r.intermediatePorts.map((p) => String(p ?? '').trim())
     : [];
   const legs = applyLegacyIntermediatePorts(legsRaw, intermediatePorts);
-  const departureFuelRawEvent =
-    typeof r?.departureFuelRawEvent === 'string' ? r.departureFuelRawEvent.trim() : 'SBE';
   return {
     id: (r?.id ?? '').trim() || crypto.randomUUID(),
     name: (r?.name ?? '').trim() || fallbackName,
@@ -643,7 +631,9 @@ function normalizePlan(raw: unknown, fallbackName: string): EtaPlan {
     arrivalUtcOffsetHours,
     fromGps: normalizeEtaGpsCoords(r?.fromGps),
     toGps: normalizeEtaGpsCoords(r?.toGps),
-    departureFuelRawEvent,
+    ...(typeof r?.departureFuelRawEvent === 'string' && {
+      departureFuelRawEvent: r.departureFuelRawEvent,
+    }),
     legs,
     createdAt: (r?.createdAt ?? '').trim() || now,
     updatedAt: (r?.updatedAt ?? '').trim() || now,
