@@ -1,0 +1,176 @@
+.ship-speeds-backdrop {
+  z-index: 1200;
+}
+
+.ship-speeds-modal {
+  width: min(38rem, calc(100vw - 1.5rem));
+  max-height: min(92vh, 40rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #93c5fd;
+  box-shadow:
+    0 20px 40px rgb(15 23 42 / 18%),
+    0 0 0 1px rgb(147 197 253 / 35%);
+}
+
+.ship-speeds-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.85rem;
+  background: linear-gradient(180deg, #e0f2fe 0%, #f8fbff 100%);
+  border-bottom: 1px solid #bae6fd;
+}
+
+.ship-speeds-modal__icon {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.65rem;
+  color: #0369a1;
+  background: #fff;
+  border: 1px solid #7dd3fc;
+  box-shadow: 0 2px 6px rgb(3 105 161 / 12%);
+}
+
+.ship-speeds-modal__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.ship-speeds-modal__intro {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ship-speeds-modal__intro h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+  color: #0c4a6e;
+}
+
+.ship-speeds-modal__intro p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.ship-speeds-modal__chip {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0c4a6e;
+  background: #fff;
+  border: 1px solid #7dd3fc;
+  white-space: nowrap;
+}
+
+.ship-speeds-modal__body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.65rem 0.85rem 0.35rem;
+  background: #fff;
+}
+
+.ship-speeds-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+}
+
+.ship-speeds-table th {
+  padding: 0.4rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.ship-speeds-table td {
+  padding: 0.35rem 0.45rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.ship-speeds-table tbody tr:hover td {
+  background: #f0f9ff;
+}
+
+.ship-speeds-table__row--stop td {
+  background: #f8fafc;
+}
+
+.ship-speeds-table__row--stop:hover td {
+  background: #f1f5f9;
+}
+
+.ship-speeds-table__order {
+  text-align: left;
+  width: 40%;
+}
+
+.ship-speeds-table__rpm,
+.ship-speeds-table__kn,
+.ship-speeds-table__fo {
+  text-align: center;
+  width: 20%;
+}
+
+.ship-speeds-table__label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.ship-speeds-table__row--stop .ship-speeds-table__label {
+  color: #64748b;
+}
+
+.ship-speeds-table__input {
+  width: 100%;
+  max-width: 5.5rem;
+  margin: 0 auto;
+  display: block;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  background: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.ship-speeds-table__input:focus {
+  outline: none;
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgb(14 165 233 / 22%);
+}
+
+.ship-speeds-modal__actions {
+  padding: 0.75rem 1.1rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  justify-content: flex-end;
+}

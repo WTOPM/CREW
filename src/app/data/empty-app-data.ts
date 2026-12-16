@@ -37,14 +37,16 @@ import {
   createDefaultShipStoresForm02,
   createDefaultShipStoresForm03,
 } from '../models/ship-stores.models';
+import { createDefaultShipSpeedTable } from '../models/ship-speeds.models';
 
 /** Bump when saved JSON shape migrations are required (no bundled sample data). */
-export const APP_DATA_SCHEMA_VERSION = 23;
+export const APP_DATA_SCHEMA_VERSION = 24;
 
 /** Fresh install — no ship, crew, ports, or forms pre-filled. */
 export function createEmptyAppData(): AppData {
   return {
     ship: createEmptyShip(),
+    shipSpeeds: createDefaultShipSpeedTable(),
     crew: [],
     crewArr: createDefaultCrewArrSettings(),
     homeListView: createDefaultHomeListViewSettings(),

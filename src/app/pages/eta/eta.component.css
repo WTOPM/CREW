@@ -18,9 +18,77 @@
   align-items: center;
 }
 
-.eta-tz-link {
+.eta-tool-btn {
   text-decoration: none;
-  white-space: nowrap;
+  border-radius: 0.55rem;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.eta-tool-btn:hover {
+  transform: translateY(-1px);
+}
+
+.eta-tool-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.eta-tool-btn--tz {
+  color: #0e7490;
+  border-color: #67e8f9;
+  background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+}
+
+.eta-tool-btn--tz:hover {
+  border-color: #22d3ee;
+  background: linear-gradient(180deg, #cffafe 0%, #a5f3fc 100%);
+  box-shadow: 0 4px 12px rgb(6 182 212 / 22%);
+}
+
+.eta-tool-btn--tz .dg-page-action-btn__icon {
+  color: #0891b2;
+}
+
+.eta-tool-btn--route {
+  color: #4338ca;
+  border-color: #c7d2fe;
+  background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+}
+
+.eta-tool-btn--route:hover {
+  border-color: #818cf8;
+  background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%);
+  box-shadow: 0 4px 12px rgb(99 102 241 / 22%);
+}
+
+.eta-tool-btn--route .dg-page-action-btn__icon {
+  color: #4f46e5;
+}
+
+.eta-tool-btn--route-active {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 1px rgb(99 102 241 / 12%);
+}
+
+.eta-tool-btn__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  margin-left: 0.1rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: #312e81;
+  background: #c7d2fe;
+  border: 1px solid #a5b4fc;
 }
 
 .eta-ship-lt {
@@ -200,12 +268,12 @@
   text-align: center;
 }
 
-/* Distance (NM) — teal / grounded; small dot cursor (native arrow is too large here) */
+/* Distance (NM) — teal / grounded; normal arrow at 30% opacity (CSS cannot fade system cursor) */
 .eta-col-nm,
 .eta-col-nm .eta-input--nm {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='2.25' fill='%230f766e'/%3E%3C/svg%3E")
-      5 5,
-    crosshair;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'%3E%3Cpath fill='%23000000' fill-opacity='0.3' stroke='%23ffffff' stroke-opacity='0.3' stroke-width='1' d='M1 1 L1 17 L5.5 13.5 L9 21 L11.5 20 L8 12.5 L14 12 Z'/%3E%3C/svg%3E")
+      1 1,
+    default;
 }
 
 .eta-input--nm {
@@ -518,6 +586,24 @@
   color: #0f172a;
 }
 
+.eta-leg-no-link {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 800;
+  color: #0f766e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.eta-leg-no-link:hover {
+  color: #115e59;
+}
+
 .eta-col-nm {
   width: 4.75rem;
   min-width: 4.75rem;
@@ -634,9 +720,15 @@
   height: 1.05rem;
 }
 
-.eta-gps-pin:hover {
+.eta-gps-pin:hover:not(:disabled) {
   color: #2563eb;
   background: #eff6ff;
+}
+
+.eta-gps-pin:disabled {
+  cursor: default;
+  color: #cbd5e1;
+  opacity: 0.85;
 }
 
 .eta-gps-pin--set {

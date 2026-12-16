@@ -12,6 +12,8 @@ export function extractMainAppSnapshot(data: AppData): AppMainSnapshot {
   const {
     dgLibrary: _dg,
     reeferLibrary: _rf,
+    etaLibrary: _eta,
+    shipSpeeds: _ss,
     seedVersion: _sv,
     appSnapshots: _as,
     dgPageArchives: _da,

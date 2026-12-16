@@ -11,6 +11,7 @@ import { DocumentStampUploadComponent } from '../../components/document-stamp-up
 import { PrintPackagesComponent } from '../../components/print-packages/print-packages.component';
 import { CustomDocumentsComponent } from '../../components/custom-documents/custom-documents.component';
 import { DataBackupsModalComponent } from '../../components/data-backups-modal/data-backups-modal.component';
+import { ShipSpeedsModalComponent } from '../../components/ship-speeds-modal/ship-speeds-modal.component';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { NetworkForceQuitService } from '../../services/network-force-quit.service';
@@ -20,6 +21,7 @@ import {
   normalizeShipMetresInput,
   parseAirdraftMetres,
 } from '../../services/airdraft-field-positions';
+import { shipSpeedTableFilledCount } from '../../models/ship-speeds.models';
 
 type ShipMetresField = 'heightKeelToMastTop' | 'mouldedDepth' | 'draftFore' | 'draftAft';
 
@@ -35,6 +37,7 @@ type ShipMetresField = 'heightKeelToMastTop' | 'mouldedDepth' | 'draftFore' | 'd
     PrintPackagesComponent,
     CustomDocumentsComponent,
     DataBackupsModalComponent,
+    ShipSpeedsModalComponent,
     ClickOutsideDirective,
   ],
   templateUrl: './settings.component.html',
@@ -49,10 +52,15 @@ export class SettingsComponent {
 
   protected readonly dataPath = signal<string | null>(null);
   protected readonly showDataBackupsModal = signal(false);
+  protected readonly showShipSpeedsModal = signal(false);
   protected readonly forceQuitBusy = signal(false);
   protected readonly hasElectron = !!window.electronAPI;
 
   protected readonly ship = this.storage.ship;
+  protected readonly shipSpeeds = this.storage.shipSpeeds;
+  protected readonly shipSpeedsFilled = computed(() =>
+    shipSpeedTableFilledCount(this.shipSpeeds()),
+  );
   protected readonly marsecLevelOptions = PORT_SEC_LVL_OPTIONS;
   protected readonly ports = this.storage.ports;
   protected readonly ranks = this.storage.ranks;
@@ -91,6 +99,14 @@ export class SettingsComponent {
 
   protected closeDataBackups(): void {
     this.showDataBackupsModal.set(false);
+  }
+
+  protected openShipSpeeds(): void {
+    this.showShipSpeedsModal.set(true);
+  }
+
+  protected closeShipSpeeds(): void {
+    this.showShipSpeedsModal.set(false);
   }
 
   protected async requestForceQuitAll(): Promise<void> {

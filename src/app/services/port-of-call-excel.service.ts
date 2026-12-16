@@ -81,6 +81,7 @@ export class PortOfCallExcelService {
   private appData(): AppData {
     return {
       ship: this.storage.ship(),
+      shipSpeeds: this.storage.shipSpeeds(),
       crew: this.storage.allCrew(),
       crewArr: this.storage.crewArr(),
       passengers: this.storage.allPassengers(),

@@ -1,0 +1,157 @@
+@if (open()) {
+  <div class="modal-backdrop eta-rcsv-backdrop">
+    <div
+      class="modal eta-rcsv-modal"
+      role="dialog"
+      aria-labelledby="eta-rcsv-title"
+      appClickOutside
+      (appClickOutside)="onClose()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="eta-rcsv-modal__head">
+        <div class="eta-rcsv-modal__intro">
+          <h3 id="eta-rcsv-title">Route CSV</h3>
+          @if (route(); as r) {
+            <p>
+              {{ r.sourceName }} · {{ r.points.length }} points — select an ETA target, then click a
+              CSV row to bind. Apply writes NM rounded to tenths (+ GPS when needed).
+            </p>
+          }
+        </div>
+      </header>
+
+      @if (route(); as r) {
+        <div class="eta-rcsv-modal__body">
+          <aside class="eta-rcsv-targets" aria-label="ETA targets">
+            <div class="eta-rcsv-targets__head">
+              <h4 class="eta-rcsv-targets__title">ETA legs</h4>
+              <button
+                type="button"
+                class="btn btn-secondary eta-rcsv-targets__add"
+                title="Add leg and assign a CSV point"
+                (click)="addLegForAssign()"
+              >
+                + Leg
+              </button>
+            </div>
+            <ul class="eta-rcsv-targets__list">
+              @for (t of targets(); track t.legId) {
+                <li
+                  class="eta-rcsv-target"
+                  [class.eta-rcsv-target--active]="activeLegId() === t.legId"
+                  [class.eta-rcsv-target--bound]="t.csvIndex != null"
+                  (click)="selectTarget(t.legId)"
+                >
+                  <span class="eta-rcsv-target__no">{{ t.legNo }}</span>
+                  <span class="eta-rcsv-target__main">
+                    <strong>{{ t.label }}</strong>
+                    <span class="eta-rcsv-target__meta">
+                      @if (t.csvIndex != null) {
+                        CSV #{{ t.csvIndex }} · {{ previewNm(t.legId) }} NM
+                      } @else {
+                        not bound — click a CSV row
+                      }
+                    </span>
+                  </span>
+                  @if (t.csvIndex != null) {
+                    <button
+                      type="button"
+                      class="eta-rcsv-target__clear"
+                      title="Clear binding"
+                      (click)="clearBinding(t.legId, $event)"
+                    >
+                      ×
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          </aside>
+
+          <div class="eta-rcsv-table-wrap" #csvTableWrap>
+            <table class="eta-rcsv-table">
+              <thead>
+                <tr>
+                  <th class="eta-rcsv-col-no">№</th>
+                  <th>Name</th>
+                  <th class="eta-rcsv-col-coord">LAT</th>
+                  <th class="eta-rcsv-col-coord">LONG</th>
+                  <th class="eta-rcsv-col-num">Course</th>
+                  <th class="eta-rcsv-col-num">Distance</th>
+                  <th class="eta-rcsv-col-num">TTL Dist.</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of r.points; track p.index) {
+                  @let lat = latParts(p.lat);
+                  @let lon = lonParts(p.lon);
+                  <tr
+                    [attr.data-csv-index]="p.index"
+                    class="eta-rcsv-row"
+                    [class.eta-rcsv-row--bound]="isBoundCsv(p.index)"
+                    [class.eta-rcsv-row--focus]="highlightCsvIndex() === p.index"
+                    (click)="onCsvRowClick(p.index)"
+                  >
+                    <td class="eta-rcsv-col-no">{{ p.index }}</td>
+                    <td class="eta-rcsv-col-name">{{ p.name }}</td>
+                    <td class="eta-rcsv-col-coord">
+                      @if (lat) {
+                        <span class="eta-rcsv-ddm" aria-label="Latitude">
+                          <span class="eta-rcsv-ddm__box eta-rcsv-ddm__box--deg">{{ lat.deg }}</span>
+                          <span class="eta-rcsv-ddm__sym">°</span>
+                          <span class="eta-rcsv-ddm__box">{{ lat.min }}</span>
+                          <span class="eta-rcsv-ddm__sym">.</span>
+                          <span class="eta-rcsv-ddm__box">{{ lat.sec }}</span>
+                          <span class="eta-rcsv-ddm__sym">′</span>
+                          <span class="eta-rcsv-ddm__hemi">{{ lat.hemi }}</span>
+                        </span>
+                      }
+                    </td>
+                    <td class="eta-rcsv-col-coord">
+                      @if (lon) {
+                        <span class="eta-rcsv-ddm" aria-label="Longitude">
+                          <span class="eta-rcsv-ddm__box eta-rcsv-ddm__box--deg-lon">{{ lon.deg }}</span>
+                          <span class="eta-rcsv-ddm__sym">°</span>
+                          <span class="eta-rcsv-ddm__box">{{ lon.min }}</span>
+                          <span class="eta-rcsv-ddm__sym">.</span>
+                          <span class="eta-rcsv-ddm__box">{{ lon.sec }}</span>
+                          <span class="eta-rcsv-ddm__sym">′</span>
+                          <span class="eta-rcsv-ddm__hemi">{{ lon.hemi }}</span>
+                        </span>
+                      }
+                    </td>
+                    <td class="eta-rcsv-col-num">{{ formatCourse(p.course) }}</td>
+                    <td class="eta-rcsv-col-num">{{ formatNmCell(p.distanceNm) }}</td>
+                    <td class="eta-rcsv-col-num">{{ formatNmCell(p.ttlDistNm) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <footer class="eta-rcsv-modal__foot">
+          <button type="button" class="btn btn-secondary" (click)="clearRoute()">
+            Remove CSV
+          </button>
+          <div class="eta-rcsv-modal__foot-right">
+            <button type="button" class="btn btn-secondary" (click)="onClose()">Close</button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="applying() || !r.bindings.length"
+              (click)="apply()"
+            >
+              Apply
+            </button>
+          </div>
+        </footer>
+      } @else {
+        <div class="eta-rcsv-modal__empty">
+          <p>No route CSV imported.</p>
+          <button type="button" class="btn btn-primary" (click)="onClose()">Close</button>
+        </div>
+      }
+    </div>
+  </div>
+}

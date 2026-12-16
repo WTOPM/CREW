@@ -20,6 +20,7 @@ import {
   filterActivePassengerList,
 } from '../models/passenger.models';
 import { createEmptyAppData } from '../data/empty-app-data';
+import type { ShipSpeedOrderId, ShipSpeedRow } from '../models/ship-speeds.models';
 import { extractMainAppSnapshot, mergeMainAppSnapshotIntoLive } from '../utils/app-snapshot.util';
 import { normalizeAppData } from './app-data-normalizer';
 import { AppStateStore, type PersistNotify, type AppInitResult } from './app-state.store';
@@ -35,6 +36,7 @@ export class StorageService {
   private readonly data = this.state.data;
 
   readonly ship = computed(() => this.data().ship);
+  readonly shipSpeeds = computed(() => this.data().shipSpeeds);
   readonly crewArr = computed(() => this.data().crewArr);
   readonly homeListView = computed(() =>
     normalizeHomeListViewSettings(this.data().homeListView ?? createDefaultHomeListViewSettings()),
@@ -238,6 +240,29 @@ export class StorageService {
     void this.state.persistShip(mode, savedMessage);
   }
 
+  /** Vessel speed table (Settings) — RAM until Save / Done / Quit. */
+  updateShipSpeedRow(
+    id: ShipSpeedOrderId,
+    partial: Partial<Pick<ShipSpeedRow, 'rpm' | 'speedKn' | 'foMtH'>>,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.data.update((d) => ({
+      ...d,
+      // Keep live edits as typed; structure is re-normalized on load / full persist paths.
+      shipSpeeds: d.shipSpeeds.map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              ...(partial.rpm !== undefined ? { rpm: String(partial.rpm) } : {}),
+              ...(partial.speedKn !== undefined ? { speedKn: String(partial.speedKn) } : {}),
+              ...(partial.foMtH !== undefined ? { foMtH: String(partial.foMtH) } : {}),
+            }
+          : row,
+      ),
+    }));
+    void this.state.persistShip(notify);
+  }
+
   updateCrewArr(partial: Partial<AppData['crewArr']>, notify: PersistNotify = 'memory'): void {
     this.data.update((d) => ({ ...d, crewArr: { ...d.crewArr, ...partial } }));
     void this.persist(notify);
@@ -276,6 +301,9 @@ export class StorageService {
         dgUnReference: d.dgUnReference,
         dgEmsReference: d.dgEmsReference,
         reeferLibrary: d.reeferLibrary,
+        // ETA saves + vessel speed table are independent of Home voyage snapshots.
+        etaLibrary: d.etaLibrary,
+        shipSpeeds: d.shipSpeeds,
         appSnapshots: d.appSnapshots,
         dgPageArchives: d.dgPageArchives,
         reeferPageArchives: d.reeferPageArchives,
@@ -296,6 +324,8 @@ export class StorageService {
         dgUnReference: empty.dgUnReference,
         dgEmsReference: empty.dgEmsReference,
         reeferLibrary: empty.reeferLibrary,
+        etaLibrary: empty.etaLibrary,
+        shipSpeeds: empty.shipSpeeds,
         appSnapshots: [],
         dgPageArchives: [],
         reeferPageArchives: [],

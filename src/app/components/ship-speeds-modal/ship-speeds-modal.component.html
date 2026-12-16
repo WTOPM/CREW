@@ -1,0 +1,95 @@
+@if (open()) {
+  <div class="modal-backdrop ship-speeds-backdrop">
+    <div
+      class="modal ship-speeds-modal"
+      role="dialog"
+      aria-labelledby="ship-speeds-title"
+      appClickOutside
+      (appClickOutside)="onClose()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="ship-speeds-modal__head">
+        <div class="ship-speeds-modal__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              fill="currentColor"
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"
+            />
+          </svg>
+        </div>
+        <div class="ship-speeds-modal__intro">
+          <h3 id="ship-speeds-title">Ship speeds</h3>
+          <p>
+            Fill once for this vessel — RPM, speed (kn) and FO consumption (mt/h, ME+AE) for each
+            telegraph order. Kept with Settings (not tied to voyage Save/Load).
+          </p>
+        </div>
+        <span class="ship-speeds-modal__chip"
+          >{{ filledCount() }}/{{ orderCount }} filled</span
+        >
+      </header>
+
+      <div class="ship-speeds-modal__body">
+        <table class="ship-speeds-table">
+          <thead>
+            <tr>
+              <th class="ship-speeds-table__order">Order</th>
+              <th class="ship-speeds-table__rpm">RPM</th>
+              <th class="ship-speeds-table__kn">Speed (kn)</th>
+              <th class="ship-speeds-table__fo">FO (mt/h)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr [class.ship-speeds-table__row--stop]="row.id === 'stop'">
+                <td class="ship-speeds-table__order">
+                  <span class="ship-speeds-table__label">{{ row.label }}</span>
+                </td>
+                <td class="ship-speeds-table__rpm">
+                  <input
+                    type="text"
+                    class="ship-speeds-table__input"
+                    inputmode="decimal"
+                    [ngModel]="row.rpm"
+                    (ngModelChange)="onRpmChange(row.id, $event)"
+                    (blur)="onRpmBlur(row.id, $event)"
+                    placeholder="—"
+                    [attr.aria-label]="row.label + ' RPM'"
+                  />
+                </td>
+                <td class="ship-speeds-table__kn">
+                  <input
+                    type="text"
+                    class="ship-speeds-table__input"
+                    inputmode="decimal"
+                    [ngModel]="row.speedKn"
+                    (ngModelChange)="onSpeedChange(row.id, $event)"
+                    (blur)="onSpeedBlur(row.id, $event)"
+                    placeholder="—"
+                    [attr.aria-label]="row.label + ' speed knots'"
+                  />
+                </td>
+                <td class="ship-speeds-table__fo">
+                  <input
+                    type="text"
+                    class="ship-speeds-table__input"
+                    inputmode="decimal"
+                    [ngModel]="row.foMtH"
+                    (ngModelChange)="onFoChange(row.id, $event)"
+                    (blur)="onFoBlur(row.id, $event)"
+                    placeholder="—"
+                    [attr.aria-label]="row.label + ' FO mt per hour'"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions ship-speeds-modal__actions">
+        <button type="button" class="btn btn-primary" (click)="onClose()">Done</button>
+      </div>
+    </div>
+  </div>
+}

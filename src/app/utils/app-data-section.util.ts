@@ -76,6 +76,7 @@ export function pickSectionSlice(data: AppData, section: AppSection): Partial<Ap
     case 'settings':
       return {
         ship: data.ship,
+        shipSpeeds: data.shipSpeeds,
         ports: data.ports,
         ranks: data.ranks,
         nationalities: data.nationalities,

@@ -1,14 +1,24 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnDestroy,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EtaArchiveModalsComponent } from '../../components/eta-archive-modals/eta-archive-modals.component';
-import { EtaWaypointsModalComponent } from '../../components/eta-waypoints-modal/eta-waypoints-modal.component';
+import { EtaRouteCsvModalComponent } from '../../components/eta-route-csv-modal/eta-route-csv-modal.component';
 import { RefChoiceSuggestComponent } from '../../components/ref-choice-suggest/ref-choice-suggest.component';
 import { EtaSpeedKnInputDirective } from '../../directives/eta-speed-kn-input.directive';
 import { DatePickerComponent } from '../../components/date-picker/date-picker.component';
 import { PortSelectComponent } from '../../components/port-select/port-select.component';
 import { TimeInputComponent } from '../../components/time-input/time-input.component';
+import { etaRouteCsvPointCoords, parseEtaRouteCsv } from '../../utils/eta-route-csv.util';
 import {
   legEtaUtcOffsetRange,
   normalizeUtcOffsetHours,
@@ -72,7 +82,7 @@ type EtaGpsDmsFieldIdx = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
     DatePickerComponent,
     TimeInputComponent,
     EtaArchiveModalsComponent,
-    EtaWaypointsModalComponent,
+    EtaRouteCsvModalComponent,
     RefChoiceSuggestComponent,
     EtaSpeedKnInputDirective,
   ],
@@ -86,17 +96,24 @@ export class EtaComponent implements OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly routeCsvFileRef = viewChild<ElementRef<HTMLInputElement>>('routeCsvFile');
+
   protected readonly ports = this.storage.ports;
   protected readonly etaLibrary = this.storage.etaLibrary;
   protected readonly draft = computed(() => this.etaLibrary().draft);
-  /** Intermediate leg TO names — suggest from GPS catalog. */
-  protected readonly waypointNameChoices = computed(() =>
-    (this.etaLibrary().waypoints ?? []).map((w) => w.name.trim()).filter(Boolean),
-  );
+  /** Intermediate leg TO names — suggest from imported route CSV. */
+  protected readonly waypointNameChoices = computed(() => {
+    const names = (this.importedRoute()?.points ?? [])
+      .map((p) => p.name.trim())
+      .filter(Boolean);
+    return [...new Set(names)];
+  });
   protected readonly calculation = computed(() => calculateEta(this.draft()));
   protected readonly showSaveModal = signal(false);
   protected readonly showLoadModal = signal(false);
-  protected readonly showWaypointsModal = signal(false);
+  protected readonly showRouteCsvModal = signal(false);
+  protected readonly routeCsvFocusIndex = signal<number | null>(null);
+  protected readonly importedRoute = computed(() => this.etaLibrary().importedRoute);
   private readonly utcOffsetEdit = signal<{
     field: 'departureUtcOffsetHours' | 'arrivalUtcOffsetHours';
     text: string;
@@ -378,6 +395,88 @@ export class EtaComponent implements OnDestroy {
     this.etaStore.removeLeg(legId);
   }
 
+  protected pickRouteCsv(): void {
+    this.routeCsvFileRef()?.nativeElement.click();
+  }
+
+  protected openRouteCsvModal(focusCsvIndex: number | null = null): void {
+    if (!this.importedRoute()) {
+      this.pickRouteCsv();
+      return;
+    }
+    this.routeCsvFocusIndex.set(focusCsvIndex);
+    this.showRouteCsvModal.set(true);
+  }
+
+  protected closeRouteCsvModal(): void {
+    this.showRouteCsvModal.set(false);
+    this.routeCsvFocusIndex.set(null);
+  }
+
+  protected async onRouteCsvFileInput(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file) return;
+    await this.importRouteCsvFile(file);
+  }
+
+  protected async onRouteCsvDrop(event: DragEvent): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+    const file = event.dataTransfer?.files?.[0] ?? null;
+    if (!file) return;
+    await this.importRouteCsvFile(file);
+  }
+
+  protected onRouteCsvDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  private async importRouteCsvFile(file: File): Promise<void> {
+    if (!/\.csv$/i.test(file.name) && file.type !== 'text/csv' && file.type !== 'application/vnd.ms-excel') {
+      this.toast.showError('Drop an ECDIS route .csv file');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = parseEtaRouteCsv(text);
+      if (!parsed.points.length) {
+        this.toast.showError(parsed.warnings[0] ?? 'No waypoints found in CSV');
+        return;
+      }
+      this.etaStore.setImportedRoute({
+        sourceName: file.name,
+        importedAt: new Date().toISOString(),
+        points: parsed.points,
+        bindings: [],
+      });
+      if (parsed.warnings.length) {
+        this.toast.show(parsed.warnings[0]!, 'info');
+      }
+      this.toast.show(`Imported ${parsed.points.length} route points`, 'success');
+      this.routeCsvFocusIndex.set(null);
+      this.showRouteCsvModal.set(true);
+    } catch (err) {
+      this.toast.showError(err instanceof Error ? err.message : 'Failed to read CSV');
+    }
+  }
+
+  protected legCsvBindingIndex(legId: string): number | null {
+    const route = this.importedRoute();
+    if (!route) return null;
+    return route.bindings.find((b) => b.legId === legId)?.csvIndex ?? null;
+  }
+
+  protected openRouteCsvAtLeg(legId: string, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const idx = this.legCsvBindingIndex(legId);
+    if (idx == null) return;
+    this.openRouteCsvModal(idx);
+  }
+
   /** Select all on click/focus so typing replaces the distance immediately. */
   protected onNmMouseDown(event: MouseEvent): void {
     this.clearNmCumulativePreview();
@@ -544,17 +643,36 @@ export class EtaComponent implements OnDestroy {
     };
   }
 
-  protected gpsForTarget(target: EtaGpsTarget): EtaGpsCoords | null {
-    const draft = this.draft();
-    let local: EtaGpsCoords | null = null;
-    if (target.key === 'fromPort') local = draft.fromGps;
-    else if (target.key === 'toPort') local = draft.toGps;
-    else {
-      const leg = draft.legs.find((l) => l.id === target.legId);
-      local = leg?.toGps ?? null;
+  /** Coords from the imported CSV binding (or CSV #1 for departure). */
+  protected csvCoordsForTarget(target: EtaGpsTarget): EtaGpsCoords | null {
+    const route = this.importedRoute();
+    if (!route?.points.length) return null;
+    if (target.key === 'fromPort') {
+      const p0 = route.points.find((p) => p.index === 1) ?? route.points[0];
+      return p0 ? etaRouteCsvPointCoords(p0) : null;
     }
-    if (isValidEtaGpsCoords(local)) return local;
-    return this.etaStore.lookupWaypointGps(target.label);
+    const draft = this.draft();
+    const legId =
+      target.key === 'toPort' ? draft.legs[draft.legs.length - 1]?.id : target.legId;
+    if (!legId) return null;
+    const binding = route.bindings.find((b) => b.legId === legId);
+    if (!binding) return null;
+    const point = route.points.find((p) => p.index === binding.csvIndex);
+    return point ? etaRouteCsvPointCoords(point) : null;
+  }
+
+  protected gpsForTarget(target: EtaGpsTarget): EtaGpsCoords | null {
+    // Bound CSV point → show that CSV value (pin only while bound).
+    const fromCsv = this.csvCoordsForTarget(target);
+    if (fromCsv) return fromCsv;
+
+    // Unbound TO: no pin from leftover Apply coords — only manual draft GPS.
+    // Departure may still use draft.fromGps (set on Apply from CSV #1).
+    const draft = this.draft();
+    if (target.key === 'fromPort') return isValidEtaGpsCoords(draft.fromGps) ? draft.fromGps : null;
+    if (target.key === 'toPort') return isValidEtaGpsCoords(draft.toGps) ? draft.toGps : null;
+    const leg = draft.legs.find((l) => l.id === target.legId);
+    return isValidEtaGpsCoords(leg?.toGps) ? leg!.toGps : null;
   }
 
   protected hasGps(target: EtaGpsTarget): boolean {
@@ -573,6 +691,8 @@ export class EtaComponent implements OnDestroy {
       this.dismissGpsPanel();
       return;
     }
+    // Grey pin = no CSV coords — do not open editor (no shared GPS catalog).
+    if (!this.hasGps(target)) return;
     if (!this.commitGpsPanel()) return;
     const coords = this.gpsForTarget(target);
     const format = this.readGpsCoordFormat();
@@ -833,12 +953,7 @@ export class EtaComponent implements OnDestroy {
   }
 
   private writeGps(target: EtaGpsTarget, coords: EtaGpsCoords | null): void {
-    const name = target.label.trim();
-    if (name) {
-      this.etaStore.setWaypointGps(name, coords);
-      return;
-    }
-    // Unnamed point — write only on this target.
+    // No shared GPS catalog — write only on this voyage point.
     if (target.key === 'fromPort') {
       this.etaStore.updateDraft({ fromGps: coords });
       return;

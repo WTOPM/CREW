@@ -18,17 +18,68 @@
           placeholder="+2"
         />
       </label>
-      <a routerLink="/eta/timezones" class="btn btn-secondary btn-sm eta-tz-link" title="Browse world timezones">
-        World timezones
-      </a>
-      <button
-        type="button"
-        class="btn btn-secondary btn-sm"
-        title="Shared GPS waypoints catalog"
-        (click)="showWaypointsModal.set(true)"
+      <a
+        routerLink="/eta/timezones"
+        class="btn btn-secondary dg-page-action-btn eta-tool-btn eta-tool-btn--tz"
+        title="Browse world timezones"
       >
-        GPS points
-      </button>
+        <svg class="dg-page-action-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+          />
+        </svg>
+        <span>Timezones</span>
+      </a>
+      <input
+        #routeCsvFile
+        type="file"
+        accept=".csv,text/csv"
+        hidden
+        (change)="onRouteCsvFileInput($event)"
+      />
+      @if (importedRoute(); as route) {
+        <button
+          type="button"
+          class="btn btn-secondary dg-page-action-btn eta-tool-btn eta-tool-btn--route eta-tool-btn--route-active"
+          title="Open imported route CSV mapping"
+          (click)="openRouteCsvModal()"
+          (dragover)="onRouteCsvDragOver($event)"
+          (drop)="onRouteCsvDrop($event)"
+        >
+          <svg class="dg-page-action-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="5" cy="19" r="2.4" fill="currentColor" />
+            <circle cx="12" cy="5" r="2.4" fill="currentColor" />
+            <circle cx="19" cy="14" r="2.4" fill="currentColor" />
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              d="M6.7 17.1 10.6 7.2M13.5 6.4 17.3 12.4"
+            />
+          </svg>
+          <span>Route CSV</span>
+          <span class="eta-tool-btn__badge">{{ route.points.length }}</span>
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-secondary dg-page-action-btn eta-tool-btn eta-tool-btn--route"
+          title="Import ECDIS route CSV"
+          (click)="pickRouteCsv()"
+          (dragover)="onRouteCsvDragOver($event)"
+          (drop)="onRouteCsvDrop($event)"
+        >
+          <svg class="dg-page-action-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v2H8v-2zm0 4h8v2H8v-2zm0-8h5v2H8V9z"
+            />
+          </svg>
+          <span>Import CSV</span>
+        </button>
+      }
       <button type="button" class="btn btn-secondary" [title]="etaTips.newPlan" (click)="newPlan()">New</button>
       <button
         type="button"
@@ -193,7 +244,20 @@
                 @let dur = legDurationParts(i);
                 @let eta = legEtaParts(i);
                 <tr>
-                  <td class="eta-col-no">{{ i + 1 }}</td>
+                  <td class="eta-col-no">
+                    @if (legCsvBindingIndex(leg.id); as csvNo) {
+                      <button
+                        type="button"
+                        class="eta-leg-no-link"
+                        [title]="'Open CSV point #' + csvNo"
+                        (click)="openRouteCsvAtLeg(leg.id, $event)"
+                      >
+                        {{ i + 1 }}
+                      </button>
+                    } @else {
+                      {{ i + 1 }}
+                    }
+                  </td>
                   <td class="eta-col-from">
                     @let fromGps = legFromGpsTarget(i);
                     <div class="eta-route-cell">
@@ -204,7 +268,12 @@
                           class="eta-gps-pin"
                           [class.eta-gps-pin--set]="hasGps(fromGps)"
                           [class.eta-gps-pin--open]="isGpsPanelOpen(fromGps)"
-                          [title]="hasGps(fromGps) ? 'View / edit GPS (departure)' : 'Add GPS for departure (FROM)'"
+                          [disabled]="!hasGps(fromGps)"
+                          [title]="
+                            hasGps(fromGps)
+                              ? 'View / edit coordinates (from CSV)'
+                              : 'Bind this point in Route CSV to set coordinates'
+                          "
                           (click)="toggleGpsPanel(fromGps, $event)"
                         >
                           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -241,14 +310,11 @@
                         class="eta-gps-pin"
                         [class.eta-gps-pin--set]="hasGps(toGps)"
                         [class.eta-gps-pin--open]="isGpsPanelOpen(toGps)"
+                        [disabled]="!hasGps(toGps)"
                         [title]="
                           hasGps(toGps)
-                            ? isLastLeg(i)
-                              ? 'View / edit GPS (arrival)'
-                              : 'View / edit GPS (waypoint)'
-                            : isLastLeg(i)
-                              ? 'Add GPS for arrival (TO)'
-                              : 'Add GPS for this waypoint (TO)'
+                            ? 'View / edit coordinates (from CSV)'
+                            : 'Bind this point in Route CSV to set coordinates'
                         "
                         (click)="toggleGpsPanel(toGps, $event)"
                       >
@@ -440,7 +506,11 @@
   (closeLoad)="showLoadModal.set(false)"
 />
 
-<app-eta-waypoints-modal [open]="showWaypointsModal()" (close)="showWaypointsModal.set(false)" />
+<app-eta-route-csv-modal
+  [open]="showRouteCsvModal()"
+  [focusCsvIndex]="routeCsvFocusIndex()"
+  (close)="closeRouteCsvModal()"
+/>
 
 @if (gpsPanel(); as gps) {
   @if (!gpsFloatMode()) {

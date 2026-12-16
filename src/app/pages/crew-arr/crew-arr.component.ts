@@ -30,6 +30,7 @@ export class CrewArrComponent {
   private appData() {
     return {
       ship: this.storage.ship(),
+      shipSpeeds: this.storage.shipSpeeds(),
       crew: this.storage.allCrew(),
       crewArr: this.crewArr(),
       passengers: this.storage.allPassengers(),

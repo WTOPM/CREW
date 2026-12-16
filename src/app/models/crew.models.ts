@@ -724,6 +724,8 @@ export interface PortOfCallSettings {
 
 export interface AppData {
   ship: ShipInfo;
+  /** Vessel telegraph / sea-speed table (Settings) — independent of Home voyage snapshots. */
+  shipSpeeds: import('./ship-speeds.models').ShipSpeedTable;
   crew: CrewMember[];
   /** Home/PDF arrival order when lists diverge (member ids). */
   crewArrivalOrder?: string[];

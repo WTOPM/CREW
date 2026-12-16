@@ -1156,6 +1156,7 @@ export class DocumentsNavComponent implements OnInit {
     const crewArr = this.storage.crewArr();
     return {
       ship: this.storage.ship(),
+      shipSpeeds: this.storage.shipSpeeds(),
       crew: this.storage.allCrew(),
       crewArr: isArrival === undefined ? crewArr : { ...crewArr, isArrival },
       passengers: this.storage.allPassengers(),

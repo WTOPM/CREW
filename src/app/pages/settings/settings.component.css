@@ -24,11 +24,69 @@
 }
 
 .ship-settings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
   margin-bottom: 0.85rem;
 }
 
 .ship-settings-head h2 {
   letter-spacing: 0.06em;
+}
+
+.ship-speeds-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+  padding-inline: 0.8rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #0c4a6e;
+  border-color: #7dd3fc;
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+  border-radius: 0.55rem;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ship-speeds-open-btn:hover {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+  box-shadow: 0 4px 12px rgb(14 165 233 / 22%);
+  transform: translateY(-1px);
+}
+
+.ship-speeds-open-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.ship-speeds-open-btn__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+.ship-speeds-open-btn__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  height: 1.3rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #0c4a6e;
+  background: #fff;
+  border: 1px solid #7dd3fc;
 }
 
 .ship-settings-layout {

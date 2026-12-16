@@ -240,6 +240,7 @@ export class CrewListHtmlFormExcelService {
   private appData(isArrival: boolean): AppData {
     return {
       ship: this.storage.ship(),
+      shipSpeeds: this.storage.shipSpeeds(),
       crew: this.storage.allCrew(),
       crewArr: { ...this.storage.crewArr(), isArrival },
       passengers: this.storage.allPassengers(),

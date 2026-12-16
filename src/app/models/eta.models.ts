@@ -60,6 +60,28 @@ export interface EtaWaypointGpsEntry {
   lon: number;
 }
 
+/** Binding: ETA leg TO ↔ CSV waypoint index (1-based). */
+export interface EtaImportedRouteBinding {
+  legId: string;
+  csvIndex: number;
+}
+
+/** Persisted ECDIS route CSV (for mapping modal + reopen). */
+export interface EtaImportedRoute {
+  sourceName: string;
+  importedAt: string;
+  points: Array<{
+    index: number;
+    name: string;
+    lat: number | null;
+    lon: number | null;
+    course: number | null;
+    distanceNm: number;
+    ttlDistNm: number;
+  }>;
+  bindings: EtaImportedRouteBinding[];
+}
+
 export interface EtaLibrarySettings {
   /** Working copy shown in the editor. */
   draft: EtaPlan;
@@ -77,6 +99,8 @@ export interface EtaLibrarySettings {
    * Used when exporting ETA → Fuel (Noon at 12:00 LT, event clocks in ship time).
    */
   shipUtcOffsetHours: number;
+  /** Last imported ECDIS route CSV (null when none). */
+  importedRoute: EtaImportedRoute | null;
 }
 
 import { truncateSpeedKnotsTenths } from '../utils/eta-speed-input.util';
@@ -222,6 +246,52 @@ export function createDefaultEtaLibrary(): EtaLibrarySettings {
     activePlanId: null,
     waypoints: [],
     shipUtcOffsetHours: 0,
+    importedRoute: null,
+  };
+}
+
+function normalizeImportedRoute(raw: unknown): EtaImportedRoute | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<EtaImportedRoute>;
+  const pointsRaw = Array.isArray(r.points) ? r.points : [];
+  const points: EtaImportedRoute['points'] = [];
+  for (let i = 0; i < pointsRaw.length; i++) {
+    const p = pointsRaw[i];
+    if (!p || typeof p !== 'object') continue;
+    const row = p as Record<string, unknown>;
+    const index = Number(row['index']);
+    const latN = row['lat'] == null || row['lat'] === '' ? null : Number(row['lat']);
+    const lonN = row['lon'] == null || row['lon'] === '' ? null : Number(row['lon']);
+    const courseN =
+      row['course'] == null || row['course'] === '' ? null : Number(row['course']);
+    points.push({
+      index: Number.isFinite(index) && index > 0 ? Math.trunc(index) : i + 1,
+      name: String(row['name'] ?? '').trim(),
+      lat: latN != null && Number.isFinite(latN) ? latN : null,
+      lon: lonN != null && Number.isFinite(lonN) ? lonN : null,
+      course: courseN != null && Number.isFinite(courseN) ? courseN : null,
+      distanceNm: Math.max(0, Number(row['distanceNm']) || 0),
+      ttlDistNm: Math.max(0, Number(row['ttlDistNm']) || 0),
+    });
+  }
+  if (!points.length) return null;
+
+  const bindings: EtaImportedRouteBinding[] = [];
+  if (Array.isArray(r.bindings)) {
+    for (const b of r.bindings) {
+      if (!b || typeof b !== 'object') continue;
+      const legId = String((b as EtaImportedRouteBinding).legId ?? '').trim();
+      const csvIndex = Math.trunc(Number((b as EtaImportedRouteBinding).csvIndex));
+      if (!legId || !Number.isFinite(csvIndex) || csvIndex < 1) continue;
+      bindings.push({ legId, csvIndex });
+    }
+  }
+
+  return {
+    sourceName: String(r.sourceName ?? '').trim() || 'route.csv',
+    importedAt: String(r.importedAt ?? '').trim() || new Date().toISOString(),
+    points,
+    bindings,
   };
 }
 
@@ -652,6 +722,7 @@ export function normalizeEtaLibrary(raw: unknown): EtaLibrarySettings {
     activePlanId: activePlanId && plans.some((p) => p.id === activePlanId) ? activePlanId : null,
     waypoints,
     shipUtcOffsetHours: normalizeUtcOffsetHours(r.shipUtcOffsetHours, defaults.shipUtcOffsetHours),
+    importedRoute: normalizeImportedRoute(r.importedRoute),
   };
 }
 

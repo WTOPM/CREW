@@ -81,6 +81,7 @@ import { normalizeUnNumber, type UnNumberReferenceRow } from '../utils/dg-un-num
 import { unNumberReferenceVariantKey } from '../utils/dg-un-reference-variant.util';
 import { normalizeReeferLibrary } from '../models/reefer.models';
 import { normalizeEtaLibrary } from '../models/eta.models';
+import { normalizeShipSpeedTable } from '../models/ship-speeds.models';
 import { normalizeFuelLibrary } from '../models/fuel.models';
 import { normalizeAdWorkspace } from '../models/a-and-d.models';
 import { normalizePhoneLibrary } from '../models/phone.models';
@@ -111,6 +112,7 @@ import {
 /** Normalize raw (possibly legacy / partial) persisted data into a complete AppData. */
 export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): AppData {
   const ship = { ...createEmptyShip(), ...raw.ship };
+  const shipSpeeds = normalizeShipSpeedTable(raw.shipSpeeds);
   migrateLegacyShipDraftFields(ship, raw.ship);
   ship.dateOfArrival = coerceIsoDate(ship.dateOfArrival);
   ship.dateOfDeparture = coerceIsoDate(ship.dateOfDeparture);
@@ -210,6 +212,7 @@ export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): A
   const customDocuments = normalizeCustomDocuments(raw.customDocuments);
   return {
     ship,
+    shipSpeeds,
     crew,
     crewArrivalOrder: normalizeListOrder(raw.crewArrivalOrder),
     crewDepartureOrder: normalizeListOrder(raw.crewDepartureOrder),

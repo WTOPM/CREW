@@ -15,11 +15,18 @@ import {
   resolveEtaWaypointGps,
   upsertEtaWaypoint,
   type EtaGpsCoords,
+  type EtaImportedRoute,
   type EtaLeg,
   type EtaLibrarySettings,
   type EtaPlan,
   type EtaWaypointGpsEntry,
 } from '../models/eta.models';
+import {
+  canBindRouteCsvIndex,
+  computeBoundLegDistancesNm,
+  etaRouteCsvPointCoords,
+  type EtaRouteCsvPoint,
+} from '../utils/eta-route-csv.util';
 import { AppStateStore } from './app-state.store';
 
 @Injectable({ providedIn: 'root' })
@@ -117,77 +124,41 @@ export class EtaStore {
     }));
   }
 
-  /** Rename intermediate waypoint; auto-fill GPS when the name already exists elsewhere. */
+  /** Rename intermediate waypoint (coords come from CSV binding / pin editor). */
   setLegToLabel(legId: string, value: string): void {
-    this.updateLibrary((lib) => {
-      const known = resolveEtaWaypointGps(lib, value);
-      let waypoints = lib.waypoints ?? [];
-      if (known && !findEtaWaypointByName(waypoints, value)) {
-        waypoints = upsertEtaWaypoint(waypoints, value, known);
-      }
-      return {
-        ...lib,
-        waypoints,
-        draft: this.touchDraft({
-          ...lib.draft,
-          legs: lib.draft.legs.map((leg) => {
-            if (leg.id !== legId) return leg;
-            return {
-              ...leg,
-              toLabel: value,
-              toGps: pickEtaGpsForRenamedWaypoint(leg.toLabel, value, leg.toGps, known),
-            };
-          }),
-        }),
-      };
-    });
+    this.updateLibrary((lib) => ({
+      ...lib,
+      draft: this.touchDraft({
+        ...lib.draft,
+        legs: lib.draft.legs.map((leg) =>
+          leg.id !== legId ? leg : { ...leg, toLabel: value },
+        ),
+      }),
+    }));
   }
 
-  /** Set departure port; auto-fill fromGps when name is known. */
+  /** Set departure port. */
   setFromPort(value: string, extra?: Partial<Pick<EtaPlan, 'departureUtcOffsetHours'>>): void {
-    this.updateLibrary((lib) => {
-      const known = resolveEtaWaypointGps(lib, value);
-      let waypoints = lib.waypoints ?? [];
-      if (known && !findEtaWaypointByName(waypoints, value)) {
-        waypoints = upsertEtaWaypoint(waypoints, value, known);
-      }
-      return {
-        ...lib,
-        waypoints,
-        draft: this.touchDraft({
-          ...lib.draft,
-          fromPort: value,
-          fromGps: pickEtaGpsForRenamedWaypoint(
-            lib.draft.fromPort,
-            value,
-            lib.draft.fromGps,
-            known,
-          ),
-          ...extra,
-        }),
-      };
-    });
+    this.updateLibrary((lib) => ({
+      ...lib,
+      draft: this.touchDraft({
+        ...lib.draft,
+        fromPort: value,
+        ...extra,
+      }),
+    }));
   }
 
-  /** Set arrival port; auto-fill toGps when name is known. */
+  /** Set arrival port. */
   setToPort(value: string, extra?: Partial<Pick<EtaPlan, 'arrivalUtcOffsetHours'>>): void {
-    this.updateLibrary((lib) => {
-      const known = resolveEtaWaypointGps(lib, value);
-      let waypoints = lib.waypoints ?? [];
-      if (known && !findEtaWaypointByName(waypoints, value)) {
-        waypoints = upsertEtaWaypoint(waypoints, value, known);
-      }
-      return {
-        ...lib,
-        waypoints,
-        draft: this.touchDraft({
-          ...lib.draft,
-          toPort: value,
-          toGps: pickEtaGpsForRenamedWaypoint(lib.draft.toPort, value, lib.draft.toGps, known),
-          ...extra,
-        }),
-      };
-    });
+    this.updateLibrary((lib) => ({
+      ...lib,
+      draft: this.touchDraft({
+        ...lib.draft,
+        toPort: value,
+        ...extra,
+      }),
+    }));
   }
 
   /**
@@ -382,5 +353,134 @@ export class EtaStore {
       }),
       'saved',
     );
+  }
+
+  /** Replace imported ECDIS route CSV (keeps empty bindings). */
+  setImportedRoute(route: Omit<EtaImportedRoute, 'bindings'> & { bindings?: EtaImportedRoute['bindings'] }): void {
+    this.updateLibrary((lib) => ({
+      ...lib,
+      importedRoute: {
+        sourceName: route.sourceName,
+        importedAt: route.importedAt,
+        points: route.points.map((p) => ({ ...p })),
+        bindings: route.bindings ? route.bindings.map((b) => ({ ...b })) : [],
+      },
+    }));
+  }
+
+  clearImportedRoute(): void {
+    this.updateLibrary((lib) => ({ ...lib, importedRoute: null }));
+  }
+
+  setRouteCsvBinding(legId: string, csvIndex: number): { ok: true } | { ok: false; reason: string } {
+    const lib = this.data().etaLibrary;
+    const route = lib.importedRoute;
+    if (!route) return { ok: false, reason: 'No route CSV imported' };
+    const legIds = lib.draft.legs.map((l) => l.id);
+    const check = canBindRouteCsvIndex(legIds, route.bindings, legId, csvIndex);
+    if (!check.ok) return check;
+
+    this.updateLibrary((current) => {
+      const cur = current.importedRoute;
+      if (!cur) return current;
+      const rest = cur.bindings.filter((b) => b.legId !== legId);
+      return {
+        ...current,
+        importedRoute: {
+          ...cur,
+          bindings: [...rest, { legId, csvIndex }].sort(
+            (a, b) => legIds.indexOf(a.legId) - legIds.indexOf(b.legId),
+          ),
+        },
+      };
+    });
+    return { ok: true };
+  }
+
+  clearRouteCsvBinding(legId: string): void {
+    this.updateLibrary((lib) => {
+      const route = lib.importedRoute;
+      if (!route) return lib;
+      const lastId = lib.draft.legs[lib.draft.legs.length - 1]?.id;
+      const legs = lib.draft.legs.map((leg) =>
+        leg.id === legId && leg.id !== lastId ? { ...leg, toGps: null } : leg,
+      );
+      return {
+        ...lib,
+        importedRoute: {
+          ...route,
+          bindings: route.bindings.filter((b) => b.legId !== legId),
+        },
+        draft: this.touchDraft({
+          ...lib.draft,
+          legs,
+          // Arrival TO lives on draft.toGps
+          toGps: legId === lastId ? null : lib.draft.toGps,
+        }),
+      };
+    });
+  }
+
+  /**
+   * Apply bound CSV distances (and optional GPS updates) onto the draft.
+   * `gpsUpdates`: legId → coords to set (caller resolves confirmations).
+   */
+  applyRouteCsvBindings(gpsUpdates: ReadonlyMap<string, EtaGpsCoords | null>): {
+    distancesApplied: number;
+  } {
+    const lib = this.data().etaLibrary;
+    const route = lib.importedRoute;
+    if (!route?.bindings.length) return { distancesApplied: 0 };
+
+    const points = route.points as EtaRouteCsvPoint[];
+    const legIds = lib.draft.legs.map((l) => l.id);
+    const distances = computeBoundLegDistancesNm(legIds, route.bindings, points);
+    const distByLeg = new Map(distances.map((d) => [d.legId, d.distanceNm]));
+
+    this.updateLibrary((current) => {
+      const draft = current.draft;
+      const lastId = draft.legs[draft.legs.length - 1]?.id;
+      let nextToGps = draft.toGps;
+      const nextLegs = draft.legs.map((leg) => {
+        let next = leg;
+        const nm = distByLeg.get(leg.id);
+        if (nm != null) next = { ...next, distanceNm: nm };
+
+        if (gpsUpdates.has(leg.id)) {
+          const coords = gpsUpdates.get(leg.id) ?? null;
+          if (leg.id === lastId) {
+            nextToGps = coords;
+          } else {
+            next = { ...next, toGps: coords };
+          }
+        }
+        return next;
+      });
+
+      return {
+        ...current,
+        draft: this.touchDraft({
+          ...draft,
+          legs: nextLegs,
+          toGps: nextToGps,
+        }),
+      };
+    });
+
+    return { distancesApplied: distances.length };
+  }
+
+  /** Lookup CSV point for a bound leg (for GPS prompts). */
+  importedRoutePointForLeg(legId: string): EtaRouteCsvPoint | null {
+    const route = this.data().etaLibrary.importedRoute;
+    if (!route) return null;
+    const binding = route.bindings.find((b) => b.legId === legId);
+    if (!binding) return null;
+    return (route.points.find((p) => p.index === binding.csvIndex) as EtaRouteCsvPoint | undefined) ?? null;
+  }
+
+  importedRouteCoordsForLeg(legId: string): EtaGpsCoords | null {
+    const point = this.importedRoutePointForLeg(legId);
+    return point ? etaRouteCsvPointCoords(point) : null;
   }
 }
