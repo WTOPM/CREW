@@ -38,6 +38,7 @@ import {
 } from '../utils/dg-inventory-transfer.util';
 import type { UnifeederPdfParseResult } from '../utils/dg-unifeeder-pdf.util';
 import { resolveUnifeederTerminalAbbrev } from '../utils/dg-port-terminal-match.util';
+import type { UnifeederDagosLineRow } from '../utils/dg-unifeeder-dagos-pdf.util';
 import { normalizeReeferLibrary } from '../models/reefer.models';
 import { resolveDgPageContextFromSnapshot } from '../utils/page-ship-context.util';
 import { coerceIsoDate } from '../utils/date.util';
@@ -805,31 +806,51 @@ export class DgManifestStore {
   }
 
   /**
-   * Apply MACS3 “Dagos on Board” positions onto DP WORLD onboard rows.
-   * Final list wins: overwrites `stow` when different. Updates every line
-   * for a matched container number.
-   * Onboard containers absent from Dagos are marked discharged (= not on board:
-   * not loaded yet, or already left the ship).
+   * Apply MACS3 “Dagos on Board” onto DP WORLD inventory:
+   * - matched onboard → overwrite `stow` when different
+   * - onboard absent from Dagos → mark discharged
+   * - Dagos-only containers → create onboard rows from cargo lines
    */
-  applyUnifeederDagosPositions(positions: readonly { containerNo: string; position: string }[]): {
+  applyUnifeederDagosPositions(lines: readonly UnifeederDagosLineRow[]): {
     checked: number;
     replaced: number;
     unchanged: number;
     updatedLines: number;
     discharged: number;
     dischargedContainers: string[];
+    added: number;
+    addedRowIds: string[];
+    replacedContainers: string[];
+    /** @deprecated Always empty — Dagos-only containers are added instead. */
     unmatched: string[];
   } {
-    const byContainer = new Map(
-      positions.map((row) => [row.containerNo.trim().toUpperCase(), row.position.trim()]),
-    );
+    const byContainer = new Map<string, string>();
+    const linesByContainer = new Map<string, UnifeederDagosLineRow[]>();
+    for (const line of lines) {
+      const key = line.containerNo.trim().toUpperCase();
+      const position = line.position.trim();
+      if (!key || !position) continue;
+      byContainer.set(key, position);
+      const bucket = linesByContainer.get(key);
+      if (bucket) bucket.push(line);
+      else linesByContainer.set(key, [line]);
+    }
+
     const matched = new Set<string>();
     const replaced = new Set<string>();
     const dischargedContainers = new Set<string>();
+    const existingContainers = new Set<string>();
+    const addedContainers = new Set<string>();
+    const addedRowIds: string[] = [];
     let updatedLines = 0;
 
     this.data.update((d) => {
       const dgLib = normalizeDgLibrary(d.dgLibrary, undefined, d.ports, d.ship);
+      for (const row of dgLib.unifeeder.onboard) {
+        const key = row.containerNo.trim().toUpperCase();
+        if (key) existingContainers.add(key);
+      }
+
       const onboard = dgLib.unifeeder.onboard.map((row) => {
         const key = row.containerNo.trim().toUpperCase();
         if (!key || row.status !== 'onboard') return row;
@@ -847,11 +868,62 @@ export class DgManifestStore {
         return { ...row, stow: position };
       });
 
+      const addedRows: DgUnifeederRow[] = [];
+      for (const [key, position] of byContainer) {
+        if (matched.has(key) || existingContainers.has(key)) continue;
+        const cargoLines = linesByContainer.get(key) ?? [];
+        if (!cargoLines.length) {
+          const blank = createDgUnifeederRow({
+            containerNo: key,
+            stow: position,
+            status: 'onboard',
+            sourceManifestId: '',
+          });
+          addedRows.push(blank);
+          addedRowIds.push(blank.id);
+          addedContainers.add(key);
+          continue;
+        }
+        for (const line of cargoLines) {
+          const loadPort = resolveUnifeederRowPort(line.loadPort ?? '', d.ports);
+          const dischargePort = resolveUnifeederRowPort(line.dischargePort ?? '', d.ports);
+          const loadTerminal = resolveUnifeederTerminalAbbrev(loadPort, '', d.ports);
+          const dischargeTerminal = resolveUnifeederTerminalAbbrev(dischargePort, '', d.ports);
+          const created = createDgUnifeederRow({
+            containerNo: key,
+            stow: position,
+            loadPort: loadPort || (line.loadPort ?? '').trim(),
+            dischargePort: dischargePort || (line.dischargePort ?? '').trim(),
+            loadTerminal,
+            dischargeTerminal,
+            unNo: line.unNo ?? '',
+            goodsDescription: line.goodsDescription ?? '',
+            dgClass: line.dgClass ?? '',
+            subRisk: line.subRisk ?? '',
+            packingGroup: line.packingGroup ?? '',
+            netWeightKg: line.netWeightKg ?? '',
+            flashPoint: line.flashPoint ?? '',
+            marinePollutant: line.marinePollutant ?? '',
+            fire: line.fire ?? '',
+            spillage: line.spillage ?? '',
+            status: 'onboard',
+            sourceManifestId: '',
+          });
+          addedRows.push(created);
+          addedRowIds.push(created.id);
+        }
+        addedContainers.add(key);
+        existingContainers.add(key);
+      }
+
       return {
         ...d,
         dgLibrary: {
           ...dgLib,
-          unifeeder: { ...dgLib.unifeeder, onboard },
+          unifeeder: {
+            ...dgLib.unifeeder,
+            onboard: [...onboard, ...addedRows],
+          },
         },
       };
     });
@@ -864,7 +936,10 @@ export class DgManifestStore {
       updatedLines,
       discharged: dischargedContainers.size,
       dischargedContainers: [...dischargedContainers].sort(),
-      unmatched: [...byContainer.keys()].filter((key) => !matched.has(key)).sort(),
+      added: addedContainers.size,
+      addedRowIds,
+      replacedContainers: [...replaced].sort(),
+      unmatched: [],
     };
   }
 }

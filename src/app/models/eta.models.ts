@@ -1,9 +1,7 @@
 import { normalizeEtaGpsCoords, type EtaGpsCoords } from '../utils/eta-gps.util';
 
 /** planEta: departure + distance + speed → arrival. */
-/** meetEtaByDeparture: target arrival + departure + distance → required speed. */
-/** meetEtaBySpeed: target arrival + distance + speed → required departure. */
-export type EtaScenario = 'planEta' | 'meetEtaByDeparture' | 'meetEtaBySpeed';
+export type EtaScenario = 'planEta';
 
 export type { EtaGpsCoords };
 
@@ -20,10 +18,7 @@ export interface EtaLeg {
   etaUtcOffsetHours: number | null;
   /** Optional GPS at this leg's TO (intermediate waypoint). */
   toGps: EtaGpsCoords | null;
-  /**
-   * Fuel log Excel event at this leg's TO (e.g. BOSP, EOSP, FWE).
-   * Empty = skip this waypoint when exporting the voyage to Fuel Edit.
-   */
+  /** Legacy Fuel-event label (unused in UI; kept for additive schema). */
   fuelRawEvent: string;
 }
 
@@ -50,10 +45,7 @@ export interface EtaPlan {
   fromGps: EtaGpsCoords | null;
   /** Optional GPS at arrival port (TO of last leg). */
   toGps: EtaGpsCoords | null;
-  /**
-   * Fuel log Excel event at departure (FROM), e.g. SBE.
-   * Empty = skip departure row when exporting to Fuel Edit.
-   */
+  /** Legacy Fuel-event label at departure (unused in UI; kept for additive schema). */
   departureFuelRawEvent: string;
   legs: EtaLeg[];
   createdAt: string;
@@ -216,8 +208,8 @@ export function createDefaultEtaPlan(name = 'New voyage'): EtaPlan {
     arrivalUtcOffsetHours: 0,
     fromGps: null,
     toGps: null,
-    departureFuelRawEvent: 'SBE',
-    legs: [createEtaLeg({ fuelRawEvent: 'FWE' })],
+    departureFuelRawEvent: '',
+    legs: [createEtaLeg()],
     createdAt: now,
     updatedAt: now,
   };
@@ -580,18 +572,14 @@ type LegacyEtaPlan = Partial<EtaPlan> & {
   anchorTime?: string;
 };
 
-function normalizeScenario(raw: LegacyEtaPlan): EtaScenario {
-  if (
-    raw.scenario === 'planEta' ||
-    raw.scenario === 'meetEtaByDeparture' ||
-    raw.scenario === 'meetEtaBySpeed'
-  ) {
-    return raw.scenario;
-  }
-  return raw.calcMode === 'fromArrival' ? 'meetEtaBySpeed' : 'planEta';
+/** Older SPEED/ETD scenarios collapse to plan ETA (additive; data preserved). */
+function normalizeScenario(_raw: LegacyEtaPlan): EtaScenario {
+  return 'planEta';
 }
 
-function migrateScheduleFields(raw: LegacyEtaPlan, scenario: EtaScenario): Pick<EtaPlan, 'departureDate' | 'departureTime' | 'arrivalDate' | 'arrivalTime'> {
+function migrateScheduleFields(
+  raw: LegacyEtaPlan,
+): Pick<EtaPlan, 'departureDate' | 'departureTime' | 'arrivalDate' | 'arrivalTime'> {
   let departureDate = (raw.departureDate ?? '').trim();
   let departureTime = (raw.departureTime ?? '').trim() || '12:00';
   let arrivalDate = (raw.arrivalDate ?? '').trim();
@@ -599,16 +587,9 @@ function migrateScheduleFields(raw: LegacyEtaPlan, scenario: EtaScenario): Pick<
 
   const anchorDate = (raw.anchorDate ?? '').trim();
   const anchorTime = (raw.anchorTime ?? '').trim() || '12:00';
-  if (anchorDate) {
-    if (scenario === 'planEta' || scenario === 'meetEtaByDeparture') {
-      if (!departureDate) {
-        departureDate = anchorDate;
-        departureTime = anchorTime;
-      }
-    } else if (!arrivalDate) {
-      arrivalDate = anchorDate;
-      arrivalTime = anchorTime;
-    }
+  if (anchorDate && !departureDate) {
+    departureDate = anchorDate;
+    departureTime = anchorTime;
   }
 
   return { departureDate, departureTime, arrivalDate, arrivalTime };
@@ -618,7 +599,7 @@ function normalizePlan(raw: unknown, fallbackName: string): EtaPlan {
   const r = raw as LegacyEtaPlan;
   const now = new Date().toISOString();
   const scenario = normalizeScenario(r);
-  const schedule = migrateScheduleFields(r, scenario);
+  const schedule = migrateScheduleFields(r);
   const departureUtcOffsetHours = normalizeUtcOffsetHours(r?.departureUtcOffsetHours, 0);
   const arrivalUtcOffsetHours = normalizeUtcOffsetHours(r?.arrivalUtcOffsetHours, 0);
   const legsRaw =
@@ -630,7 +611,7 @@ function normalizePlan(raw: unknown, fallbackName: string): EtaPlan {
     : [];
   const legs = applyLegacyIntermediatePorts(legsRaw, intermediatePorts);
   const departureFuelRawEvent =
-    typeof r?.departureFuelRawEvent === 'string' ? r.departureFuelRawEvent.trim() : 'SBE';
+    typeof r?.departureFuelRawEvent === 'string' ? r.departureFuelRawEvent.trim() : '';
   return {
     id: (r?.id ?? '').trim() || crypto.randomUUID(),
     name: (r?.name ?? '').trim() || fallbackName,

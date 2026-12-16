@@ -400,17 +400,7 @@
                         [ngModel]="library().showDischarged"
                         (ngModelChange)="toggleShowDischarged($event)"
                       />
-                      <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          fill="currentColor"
-                          d="M2.5 8.2h19v9.6c0 .7-.55 1.2-1.2 1.2H3.7c-.65 0-1.2-.5-1.2-1.2V8.2zm1.4 1.35v7h16.2v-7H3.9zm1.5-3.1h2.35L8.7 5h6.6l.95 1.45H18.6c.55 0 1 .4 1 .95v.55H3.4v-.55c0-.55.45-.95 1-.95z"
-                        />
-                        <path
-                          fill="currentColor"
-                          d="M6.2 11h1.7v4.4H6.2V11zm3.3 0h1.7v4.4H9.5V11zm3.3 0h1.7v4.4H12.8V11zm3.3 0h1.7v4.4H16.1V11z"
-                          opacity="0.55"
-                        />
-                      </svg>
+                      <span class="uf-opt-btn__text">Discharged</span>
                     </label>
 
                     <label
@@ -430,22 +420,7 @@
                         [ngModel]="library().manifestMergeLines"
                         (ngModelChange)="toggleManifestMergeLines($event)"
                       />
-                      <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          fill="currentColor"
-                          d="M12 3.2 20.2 7.4 12 11.6 3.8 7.4 12 3.2zm0 3.1L7.4 8.4 12 10.7l4.6-2.3L12 6.3z"
-                        />
-                        <path
-                          fill="currentColor"
-                          d="M3.8 10.2 12 14.4l8.2-4.2v2.3L12 16.7 3.8 12.5v-2.3z"
-                          opacity="0.7"
-                        />
-                        <path
-                          fill="currentColor"
-                          d="M3.8 14.3 12 18.5l8.2-4.2v2.3L12 20.8 3.8 16.6v-2.3z"
-                          opacity="0.45"
-                        />
-                      </svg>
+                      <span class="uf-opt-btn__text">Merge</span>
                     </label>
                     @if (library().manifestMergeLines) {
                       <span
@@ -516,27 +491,7 @@
                         [ngModel]="library().manifestRoundWeights"
                         (ngModelChange)="toggleManifestRoundWeights($event)"
                       />
-                      <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          fill="currentColor"
-                          d="M4.8 8.4c1.8-1.6 4.1-2.4 7.2-2.4 2.5 0 4.3.6 5.6 1.6l-1.2 1.7c-1-.7-2.4-1.2-4.4-1.2-2.5 0-4.2.6-5.4 1.7L4.8 8.4zm0 5.8c1.8-1.6 4.1-2.4 7.2-2.4 2.5 0 4.3.6 5.6 1.6l-1.2 1.7c-1-.7-2.4-1.2-4.4-1.2-2.5 0-4.2.6-5.4 1.7l-1.8-1.4z"
-                        />
-                        <circle
-                          cx="18.4"
-                          cy="17"
-                          r="3.1"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                        />
-                        <path
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linecap="round"
-                          d="M18.4 15.4v3.2M16.8 17h3.2"
-                        />
-                      </svg>
+                      <span class="uf-opt-btn__text">Round</span>
                     </label>
                   </div>
 

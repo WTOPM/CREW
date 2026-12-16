@@ -174,6 +174,17 @@ export class DgUnifeederInventoryComponent {
   );
 
   /**
+   * Session-only Dagos review highlights: containerNo → field keys.
+   * Cleared per container on cell interaction, or all via green Confirm.
+   * Does not touch await-input PG/PSN highlights.
+   */
+  protected readonly dagosReviewHighlights = signal<ReadonlyMap<string, ReadonlySet<string>>>(
+    new Map(),
+  );
+
+  protected readonly hasDagosReviewHighlights = computed(() => this.dagosReviewHighlights().size > 0);
+
+  /**
    * While a cell is focused: keep that container visible (search must not hide it mid-edit)
    * and freeze list order (sort must not jump the row away on each Backspace).
    */
@@ -927,8 +938,9 @@ export class DgUnifeederInventoryComponent {
         if (this.unifeederLibrary().useGrossWeight) {
           this.dg.updateUnifeederViewSettings({ useGrossWeight: false });
         }
-        const applied = this.dg.applyUnifeederDagosPositions(dagosResult.positions);
-        if (applied.checked === 0 && applied.discharged === 0) {
+        const applied = this.dg.applyUnifeederDagosPositions(dagosResult.lines);
+        this.seedDagosReviewHighlights(applied);
+        if (applied.checked === 0 && applied.discharged === 0 && applied.added === 0) {
           this.toast.showError('No matching onboard containers found for Dagos positions');
         } else if (applied.checked > 0) {
           this.toast.show(
@@ -938,6 +950,12 @@ export class DgUnifeederInventoryComponent {
               `left as-is ${applied.unchanged}`,
             ].join(' · '),
             applied.replaced > 0 ? 'success' : 'info',
+          );
+        }
+        if (applied.added > 0) {
+          this.toast.show(
+            `Added ${applied.added} container(s) from Dagos`,
+            'success',
           );
         }
         if (applied.discharged > 0) {
@@ -951,12 +969,6 @@ export class DgUnifeederInventoryComponent {
           );
         } else {
           this.rowSelection.clear();
-        }
-        if (applied.unmatched.length) {
-          this.toast.show(
-            `${applied.unmatched.length} container(s) in Dagos not found onboard`,
-            'info',
-          );
         }
         await this.reconcileUnifeederDagosNetWeights(dagosResult.lines);
         return;
@@ -1029,6 +1041,80 @@ export class DgUnifeederInventoryComponent {
       return formatDgWeightKgGrossDisplay(value) || '0';
     }
     return formatDgWeightKgDisplay(value) || '0';
+  }
+
+  protected hasDagosReviewHighlight(containerNo: string, field: string): boolean {
+    const key = containerNo.trim().toUpperCase();
+    if (!key) return false;
+    return this.dagosReviewHighlights().get(key)?.has(field) ?? false;
+  }
+
+  protected clearDagosReviewForContainer(containerNo: string): void {
+    const key = containerNo.trim().toUpperCase();
+    if (!key) return;
+    const current = this.dagosReviewHighlights();
+    if (!current.has(key)) return;
+    const next = new Map(current);
+    next.delete(key);
+    this.dagosReviewHighlights.set(next);
+  }
+
+  protected confirmDagosReviewHighlights(): void {
+    if (!this.dagosReviewHighlights().size) return;
+    this.dagosReviewHighlights.set(new Map());
+  }
+
+  private seedDagosReviewHighlights(applied: {
+    replacedContainers: readonly string[];
+    addedRowIds: readonly string[];
+  }): void {
+    const highlights = new Map<string, Set<string>>();
+    for (const ctr of applied.replacedContainers) {
+      const key = ctr.trim().toUpperCase();
+      if (!key) continue;
+      highlights.set(key, new Set(['stow']));
+    }
+
+    if (applied.addedRowIds.length) {
+      const idSet = new Set(applied.addedRowIds);
+      const emptyFields: readonly (keyof DgUnifeederRow | 'weightKg')[] = [
+        'size',
+        'stow',
+        'loadPort',
+        'dischargePort',
+        'loadTerminal',
+        'dischargeTerminal',
+        'unNo',
+        'packingGroup',
+        'weightKg',
+        'lq',
+        'flashPoint',
+        'marinePollutant',
+        'goodsDescription',
+        'dgClass',
+        'subRisk',
+        'fire',
+        'spillage',
+        'fireSchedule',
+        'spillageSchedule',
+      ];
+      for (const row of this.unifeederLibrary().onboard) {
+        if (!idSet.has(row.id)) continue;
+        const key = row.containerNo.trim().toUpperCase();
+        if (!key) continue;
+        const fields = highlights.get(key) ?? new Set<string>();
+        for (const field of emptyFields) {
+          const raw =
+            field === 'weightKg'
+              ? row.netWeightKg || row.grossWeightKg || row.weightKg
+              : row[field];
+          if (!String(raw ?? '').trim()) fields.add(field);
+        }
+        highlights.set(key, fields);
+      }
+    }
+
+    this.dagosReviewHighlights.set(highlights);
   }
 
   protected dagosNetMismatchFor(row: DgUnifeederRowDisplay): UnifeederDagosNetMismatch | null {

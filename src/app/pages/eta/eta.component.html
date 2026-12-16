@@ -64,116 +64,36 @@
   <div class="eta-layout">
     <div class="eta-layout__main">
       <section class="card eta-section">
-        <h2 class="eta-section__title">Route</h2>
         <div class="eta-route-grid">
           <div class="eta-route-block eta-route-block--dep" [title]="etaTips.routeDepBlock">
-            <label class="eta-field" [title]="etaTips.fromPort">
-              <span class="eta-field__label">From</span>
-              <app-port-select
-                [ports]="ports()"
-                [value]="draft().fromPort"
-                (valueChange)="setFromPort($event)"
-              />
-            </label>
-            <label class="eta-field eta-field--tz" [title]="etaTips.departureUtc">
-              <span class="eta-field__label">Departure UTC</span>
-              <input
-                type="text"
-                class="eta-input eta-input--tz eta-route-tz"
-                inputmode="decimal"
-                [ngModel]="utcOffsetModel('departureUtcOffsetHours')"
-                (ngModelChange)="onUtcOffsetChange('departureUtcOffsetHours', $event)"
-                (mousedown)="onUtcOffsetMouseDown($event)"
-                (focus)="onUtcOffsetFocus('departureUtcOffsetHours', $event)"
-                (blur)="onUtcOffsetBlur('departureUtcOffsetHours')"
-                (keydown)="onUtcOffsetKeydown('departureUtcOffsetHours', $event)"
-                (keydown.enter)="onUtcOffsetEnter('departureUtcOffsetHours', $event)"
-                placeholder="+2"
-              />
-            </label>
-          </div>
-          <div class="eta-route-block eta-route-block--arr" [title]="etaTips.routeArrBlock">
-            <label class="eta-field" [title]="etaTips.toPort">
-              <span class="eta-field__label">To</span>
-              <app-port-select
-                [ports]="ports()"
-                [value]="draft().toPort"
-                (valueChange)="setToPort($event)"
-              />
-            </label>
-            <label class="eta-field eta-field--tz" [title]="etaTips.arrivalUtc">
-              <span class="eta-field__label">Arrival UTC</span>
-              <input
-                type="text"
-                class="eta-input eta-input--tz eta-route-tz"
-                inputmode="decimal"
-                [ngModel]="utcOffsetModel('arrivalUtcOffsetHours')"
-                (ngModelChange)="onUtcOffsetChange('arrivalUtcOffsetHours', $event)"
-                (mousedown)="onUtcOffsetMouseDown($event)"
-                (focus)="onUtcOffsetFocus('arrivalUtcOffsetHours', $event)"
-                (blur)="onUtcOffsetBlur('arrivalUtcOffsetHours')"
-                (keydown)="onUtcOffsetKeydown('arrivalUtcOffsetHours', $event)"
-                (keydown.enter)="onUtcOffsetEnter('arrivalUtcOffsetHours', $event)"
-                placeholder="+1"
-              />
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <section class="card eta-section">
-        <h2 class="eta-section__title">Calculation mode</h2>
-        <div
-          class="choice-segmented choice-segmented--row eta-scenario-segmented"
-          role="radiogroup"
-          aria-label="Calculation mode"
-        >
-          <label
-            class="choice-segmented__item eta-scenario-plan"
-            [title]="scenarioTooltip('planEta')"
-          >
-            <input
-              type="radio"
-              name="eta-scenario"
-              value="planEta"
-              [checked]="draft().scenario === 'planEta'"
-              (change)="setScenario('planEta')"
-            />
-            <span class="choice-segmented__text">ETA</span>
-          </label>
-          <label
-            class="choice-segmented__item eta-scenario-speed"
-            [title]="scenarioTooltip('meetEtaByDeparture')"
-          >
-            <input
-              type="radio"
-              name="eta-scenario"
-              value="meetEtaByDeparture"
-              [checked]="draft().scenario === 'meetEtaByDeparture'"
-              (change)="setScenario('meetEtaByDeparture')"
-            />
-            <span class="choice-segmented__text">SPEED</span>
-          </label>
-          <label
-            class="choice-segmented__item eta-scenario-dep"
-            [title]="scenarioTooltip('meetEtaBySpeed')"
-          >
-            <input
-              type="radio"
-              name="eta-scenario"
-              value="meetEtaBySpeed"
-              [checked]="draft().scenario === 'meetEtaBySpeed'"
-              (change)="setScenario('meetEtaBySpeed')"
-            />
-            <span class="choice-segmented__text">ETD</span>
-          </label>
-        </div>
-        <p class="eta-hint">{{ scenarioHint(draft().scenario) }}</p>
-
-        <div class="eta-schedule-grid">
-          <div class="eta-schedule-block eta-schedule-block--dep" [class.eta-schedule-block--computed]="!isDepartureEditable()">
-            <h3 class="eta-schedule-block__title">Departure</h3>
-            @if (isDepartureEditable()) {
+            <div class="eta-route-block__top">
+              <span class="eta-field__label" [title]="etaTips.fromPort">From</span>
+              <span class="eta-field__label" [title]="etaTips.departureUtc">UTC</span>
+              <div class="eta-route-block__control eta-route-block__control--port" [title]="etaTips.fromPort">
+                <app-port-select
+                  [ports]="ports()"
+                  [value]="draft().fromPort"
+                  (valueChange)="setFromPort($event)"
+                />
+              </div>
+              <div class="eta-route-block__control eta-route-block__control--tz" [title]="etaTips.departureUtc">
+                <input
+                  type="text"
+                  class="eta-input eta-input--tz eta-route-tz"
+                  inputmode="decimal"
+                  [ngModel]="utcOffsetModel('departureUtcOffsetHours')"
+                  (ngModelChange)="onUtcOffsetChange('departureUtcOffsetHours', $event)"
+                  (mousedown)="onUtcOffsetMouseDown($event)"
+                  (focus)="onUtcOffsetFocus('departureUtcOffsetHours', $event)"
+                  (blur)="onUtcOffsetBlur('departureUtcOffsetHours')"
+                  (keydown)="onUtcOffsetKeydown('departureUtcOffsetHours', $event)"
+                  (keydown.enter)="onUtcOffsetEnter('departureUtcOffsetHours', $event)"
+                  placeholder="+2"
+                />
+              </div>
+            </div>
+            <div class="eta-route-block__schedule">
+              <h3 class="eta-route-block__subtitle">Departure</h3>
               <div class="eta-schedule-block__fields">
                 <label class="eta-field" [title]="etaTips.departureDate">
                   <span class="eta-field__label">Date</span>
@@ -186,58 +106,46 @@
                 </label>
                 <label class="eta-field" [title]="etaTips.departureTime">
                   <span class="eta-field__label">Time <span class="eta-sched-lt">LT</span></span>
-                  <div class="eta-sched-time-row">
-                    <app-time-input
-                      class="eta-sched-time"
-                      size="lg"
-                      [value]="draft().departureTime"
-                      (valueChange)="setDepartureTime($event)"
-                    />
-                    <span class="eta-sched-tz" [title]="etaTips.utcBadge">{{ departureOffsetLabel() }}</span>
-                  </div>
-                </label>
-              </div>
-            } @else {
-              @let dep = departureScheduleParts();
-              <p class="eta-computed-value eta-sched-display">
-                @if (dep.empty) {
-                  —
-                } @else {
-                  <span class="eta-sched-date">{{ dep.date }}</span>
-                  <span class="eta-sched-time">{{ dep.time }}</span>
-                  <span class="eta-sched-tz">{{ dep.tz }}</span>
-                }
-              </p>
-            }
-          </div>
-
-          <div class="eta-schedule-block eta-schedule-block--arr" [class.eta-schedule-block--computed]="!isArrivalEditable()">
-            <h3 class="eta-schedule-block__title">Arrival (ETA)</h3>
-            @if (isArrivalEditable()) {
-              <div class="eta-schedule-block__fields">
-                <label class="eta-field" [title]="etaTips.arrivalDate">
-                  <span class="eta-field__label">Date</span>
-                  <app-date-picker
-                    class="eta-sched-date"
+                  <app-time-input
+                    class="eta-sched-time"
                     size="lg"
-                    [value]="draft().arrivalDate"
-                    (valueChange)="setArrivalDate($event)"
+                    [value]="draft().departureTime"
+                    (valueChange)="setDepartureTime($event)"
                   />
                 </label>
-                <label class="eta-field" [title]="etaTips.arrivalTime">
-                  <span class="eta-field__label">Time <span class="eta-sched-lt">LT</span></span>
-                  <div class="eta-sched-time-row">
-                    <app-time-input
-                      class="eta-sched-time"
-                      size="lg"
-                      [value]="draft().arrivalTime"
-                      (valueChange)="setArrivalTime($event)"
-                    />
-                    <span class="eta-sched-tz" [title]="etaTips.utcBadge">{{ arrivalOffsetLabel() }}</span>
-                  </div>
-                </label>
               </div>
-            } @else {
+            </div>
+          </div>
+
+          <div class="eta-route-block eta-route-block--arr" [title]="etaTips.routeArrBlock">
+            <div class="eta-route-block__top">
+              <span class="eta-field__label" [title]="etaTips.toPort">To</span>
+              <span class="eta-field__label" [title]="etaTips.arrivalUtc">UTC</span>
+              <div class="eta-route-block__control eta-route-block__control--port" [title]="etaTips.toPort">
+                <app-port-select
+                  [ports]="ports()"
+                  [value]="draft().toPort"
+                  (valueChange)="setToPort($event)"
+                />
+              </div>
+              <div class="eta-route-block__control eta-route-block__control--tz" [title]="etaTips.arrivalUtc">
+                <input
+                  type="text"
+                  class="eta-input eta-input--tz eta-route-tz"
+                  inputmode="decimal"
+                  [ngModel]="utcOffsetModel('arrivalUtcOffsetHours')"
+                  (ngModelChange)="onUtcOffsetChange('arrivalUtcOffsetHours', $event)"
+                  (mousedown)="onUtcOffsetMouseDown($event)"
+                  (focus)="onUtcOffsetFocus('arrivalUtcOffsetHours', $event)"
+                  (blur)="onUtcOffsetBlur('arrivalUtcOffsetHours')"
+                  (keydown)="onUtcOffsetKeydown('arrivalUtcOffsetHours', $event)"
+                  (keydown.enter)="onUtcOffsetEnter('arrivalUtcOffsetHours', $event)"
+                  placeholder="+1"
+                />
+              </div>
+            </div>
+            <div class="eta-route-block__schedule eta-route-block__schedule--computed">
+              <h3 class="eta-route-block__subtitle">Arrival (ETA)</h3>
               @let arr = arrivalScheduleParts();
               <p class="eta-computed-value eta-sched-display">
                 @if (arr.empty) {
@@ -248,20 +156,23 @@
                   <span class="eta-sched-tz">{{ arr.tz }}</span>
                 }
               </p>
-            }
+            </div>
           </div>
         </div>
       </section>
 
       <section class="card eta-section">
         <div class="eta-section__head">
-          <h2 class="eta-section__title">Distance &amp; speed legs</h2>
-          <button type="button" class="btn btn-secondary btn--compact" [title]="etaTips.addLeg" (click)="addLeg()">+ Add leg</button>
+          <button
+            type="button"
+            class="btn btn-secondary eta-add-leg-btn"
+            [title]="etaTips.addLeg"
+            [attr.aria-label]="etaTips.addLeg"
+            (click)="addLeg()"
+          >
+            +
+          </button>
         </div>
-        <p class="eta-hint">
-          Time = distance ÷ speed (NM ÷ kn). ETA = departure + time. Name intermediate legs yourself if needed.
-          Fuel event = Excel label for Fuel Edit (SBE / BOSP / EOSP / FWE…). Noon at 12:00 Ship LT is added automatically on export.
-        </p>
 
         <div class="table-wrap eta-table-wrap">
           <table class="crew-table eta-legs-table">
@@ -270,7 +181,7 @@
                 <th class="eta-col-no">#</th>
                 <th class="eta-col-route" [title]="etaTips.fromPort">From</th>
                 <th class="eta-col-route" [title]="etaTips.toPort">To</th>
-                <th class="eta-col-nm" [title]="etaTips.legDistance"><span class="eta-col-tag eta-col-tag--nm">NM</span></th>
+                <th class="eta-col-nm"><span class="eta-col-tag eta-col-tag--nm">NM</span></th>
                 <th class="eta-col-kn" [title]="etaTips.legSpeed"><span class="eta-col-tag eta-col-tag--kn">kn</span></th>
                 <th class="eta-col-duration" [title]="etaTips.legDuration">Dur.</th>
                 <th class="eta-col-eta" [title]="etaTips.legEta">ETA</th>
@@ -288,7 +199,6 @@
                     <div class="eta-route-cell">
                       <span class="eta-route-end">{{ calculation().legs[i]?.fromLabel || '—' }}</span>
                       @if (i === 0) {
-                        @let depFuel = departureFuelTarget();
                         <button
                           type="button"
                           class="eta-gps-pin"
@@ -303,31 +213,6 @@
                               d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"
                             />
                           </svg>
-                        </button>
-                        <button
-                          type="button"
-                          class="eta-fuel-pin"
-                          [class.eta-fuel-pin--set]="hasFuelEvent(depFuel)"
-                          [class.eta-fuel-pin--open]="isFuelPanelOpen(depFuel)"
-                          [title]="etaTips.departureFuel"
-                          [attr.aria-label]="
-                            hasFuelEvent(depFuel)
-                              ? 'Fuel event ' + fuelEventValue(depFuel)
-                              : 'Choose Fuel event for departure'
-                          "
-                          (click)="toggleFuelEventPanel(depFuel, $event)"
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path
-                              fill="currentColor"
-                              d="M12 3c-1.2 2.4-3.8 5.2-3.8 8.2A3.8 3.8 0 0 0 12 15a3.8 3.8 0 0 0 3.8-3.8C15.8 8.2 13.2 5.4 12 3zm0 14.5c-3.4 0-6.2-2.2-6.2-5.3 0-.4.1-.8.2-1.2C4.5 12.3 3.5 14.2 3.5 16.2 3.5 19.4 6.7 22 12 22s8.5-2.6 8.5-5.8c0-2-.9-3.8-2.5-5.1.1.4.2.8.2 1.2 0 3.1-2.8 5.2-6.2 5.2z"
-                            />
-                          </svg>
-                          @if (hasFuelEvent(depFuel)) {
-                            <span class="eta-fuel-pin__tag">{{
-                              fuelEventShort(fuelEventValue(depFuel))
-                            }}</span>
-                          }
                         </button>
                       }
                     </div>
@@ -374,44 +259,21 @@
                           />
                         </svg>
                       </button>
-                      @let legFuel = legFuelTarget(
-                        leg.id,
-                        calculation().legs[i]?.toLabel || leg.toLabel || ''
-                      );
-                      <button
-                        type="button"
-                        class="eta-fuel-pin"
-                        [class.eta-fuel-pin--set]="hasFuelEvent(legFuel)"
-                        [class.eta-fuel-pin--open]="isFuelPanelOpen(legFuel)"
-                        [title]="etaTips.legFuel"
-                        [attr.aria-label]="
-                          hasFuelEvent(legFuel)
-                            ? 'Fuel event ' + fuelEventValue(legFuel)
-                            : 'Choose Fuel event for this waypoint'
-                        "
-                        (click)="toggleFuelEventPanel(legFuel, $event)"
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                          <path
-                            fill="currentColor"
-                            d="M12 3c-1.2 2.4-3.8 5.2-3.8 8.2A3.8 3.8 0 0 0 12 15a3.8 3.8 0 0 0 3.8-3.8C15.8 8.2 13.2 5.4 12 3zm0 14.5c-3.4 0-6.2-2.2-6.2-5.3 0-.4.1-.8.2-1.2C4.5 12.3 3.5 14.2 3.5 16.2 3.5 19.4 6.7 22 12 22s8.5-2.6 8.5-5.8c0-2-.9-3.8-2.5-5.1.1.4.2.8.2 1.2 0 3.1-2.8 5.2-6.2 5.2z"
-                          />
-                        </svg>
-                        @if (hasFuelEvent(legFuel)) {
-                          <span class="eta-fuel-pin__tag">{{
-                            fuelEventShort(fuelEventValue(legFuel))
-                          }}</span>
-                        }
-                      </button>
                     </div>
                   </td>
-                  <td class="eta-col-nm" [title]="etaTips.legDistance">
+                  <td
+                    class="eta-col-nm"
+                    (mouseenter)="onNmCumMouseEnter(i)"
+                    (mouseleave)="onNmCumMouseLeave(i)"
+                  >
                     <input
                       type="number"
                       class="eta-input eta-input--num eta-input--nm"
+                      [class.eta-input--nm-cum-hover]="isNmCumHover(i)"
+                      [class.eta-input--nm-cum-sum]="isNmCumContributor(i)"
                       min="0"
                       step="0.1"
-                      [ngModel]="leg.distanceNm || ''"
+                      [ngModel]="nmDistanceDisplay(i, leg.distanceNm)"
                       (ngModelChange)="onLegDistance(leg.id, $event)"
                       (mousedown)="onNmMouseDown($event)"
                       (focus)="onNmFocus($event)"
@@ -419,18 +281,14 @@
                     />
                   </td>
                   <td class="eta-col-kn" [title]="etaTips.legSpeed">
-                    @if (isSpeedEditable()) {
-                      <input
-                        type="text"
-                        class="eta-input eta-input--num eta-input--speed-kn"
-                        inputmode="decimal"
-                        [ngModel]="legSpeedInput(leg.id, i)"
-                        (ngModelChange)="onLegSpeedChange(leg.id, $event)"
-                        (blur)="onLegSpeedBlur(leg.id)"
-                      />
-                    } @else {
-                      <span class="eta-computed-inline eta-computed-inline--kn">{{ legSpeedDisplay(i) || '—' }}</span>
-                    }
+                    <input
+                      type="text"
+                      class="eta-input eta-input--num eta-input--speed-kn"
+                      inputmode="decimal"
+                      [ngModel]="legSpeedInput(leg.id, i)"
+                      (ngModelChange)="onLegSpeedChange(leg.id, $event)"
+                      (blur)="onLegSpeedBlur(leg.id)"
+                    />
                   </td>
                   <td class="eta-col-duration">
                     <span class="eta-leg-result eta-leg-result--dur">
@@ -507,15 +365,8 @@
     <aside class="card eta-summary">
       <div class="eta-summary__head">
         <h2 class="eta-summary__title">RESULT</h2>
-        <p class="eta-summary__mode">{{ scenarioShortLabel(draft().scenario) }}</p>
       </div>
       <dl class="eta-summary-list">
-        @if (calculation().requiredSpeedKnots != null) {
-          <div class="eta-summary-row eta-summary-row--highlight">
-            <dt>Required speed</dt>
-            <dd>{{ calculation().requiredSpeedKnots | number: '1.0-1' }} kn</dd>
-          </div>
-        }
         <div class="eta-summary-row">
           <dt>Total distance</dt>
           <dd>{{ calculation().totalDistanceNm | number: '1.0-1' }} NM</dd>
@@ -796,94 +647,4 @@
     </div>
   </div>
   }
-}
-
-@if (fuelEventPanel(); as fuel) {
-  <div class="eta-fuel-toast" role="dialog" aria-label="Fuel event">
-    <div class="eta-fuel-toast__inner">
-      <button
-        type="button"
-        class="eta-fuel-toast__head"
-        tabindex="-1"
-        (click)="dismissFuelEventPanel()"
-        title="Hide"
-      >
-        <span class="eta-fuel-toast__pin" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path
-              fill="currentColor"
-              d="M12 3c-1.2 2.4-3.8 5.2-3.8 8.2A3.8 3.8 0 0 0 12 15a3.8 3.8 0 0 0 3.8-3.8C15.8 8.2 13.2 5.4 12 3zm0 14.5c-3.4 0-6.2-2.2-6.2-5.3 0-.4.1-.8.2-1.2C4.5 12.3 3.5 14.2 3.5 16.2 3.5 19.4 6.7 22 12 22s8.5-2.6 8.5-5.8c0-2-.9-3.8-2.5-5.1.1.4.2.8.2 1.2 0 3.1-2.8 5.2-6.2 5.2z"
-            />
-          </svg>
-        </span>
-        <span class="eta-fuel-toast__titles">
-          <strong>{{ fuel.target.label }}</strong>
-          <span>{{
-            fuel.selected
-              ? fuel.selected + ' · ' + fuelEventKindLabel(fuel.selected)
-              : 'Choose Fuel event'
-          }}</span>
-        </span>
-        <span class="eta-fuel-toast__hint">hide</span>
-      </button>
-
-      <div class="eta-fuel-toast__body">
-        <div class="eta-fuel-toast__section-label">Common</div>
-        <div class="eta-fuel-toast__chips" role="listbox" aria-label="Common Fuel events">
-          @for (opt of fuelPickerPrimary().primary; track opt) {
-            <button
-              type="button"
-              class="eta-fuel-chip"
-              [class.eta-fuel-chip--active]="fuel.selected === opt"
-              role="option"
-              [attr.aria-selected]="fuel.selected === opt"
-              (click)="selectFuelEvent(opt)"
-            >
-              <span class="eta-fuel-chip__code">{{ opt }}</span>
-              <span class="eta-fuel-chip__kind">{{ fuelEventKindLabel(opt) }}</span>
-            </button>
-          }
-        </div>
-
-        @if (fuelPickerPrimary().rest.length) {
-          <div class="eta-fuel-toast__section-label">More</div>
-          <div class="eta-fuel-toast__list" role="listbox" aria-label="More Fuel events">
-            @for (opt of fuelPickerPrimary().rest; track opt) {
-              <button
-                type="button"
-                class="eta-fuel-list-item"
-                [class.eta-fuel-list-item--active]="fuel.selected === opt"
-                role="option"
-                [attr.aria-selected]="fuel.selected === opt"
-                (click)="selectFuelEvent(opt)"
-              >
-                <span class="eta-fuel-list-item__code">{{ opt }}</span>
-                <span class="eta-fuel-list-item__kind">{{ fuelEventKindLabel(opt) }}</span>
-              </button>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="eta-fuel-toast__foot">
-        <button
-          type="button"
-          class="eta-fuel-toast__clear"
-          tabindex="-1"
-          [disabled]="!fuel.selected"
-          (click)="clearFuelEvent()"
-        >
-          Clear
-        </button>
-        <button
-          type="button"
-          class="eta-fuel-toast__done"
-          tabindex="-1"
-          (click)="dismissFuelEventPanel()"
-        >
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
 }

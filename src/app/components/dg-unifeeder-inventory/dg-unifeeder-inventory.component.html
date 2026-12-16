@@ -170,18 +170,7 @@
               [ngModel]="unifeederLibrary().showDischarged"
               (ngModelChange)="toggleUnifeederShowDischarged($event)"
             />
-            <!-- ISO container silhouette -->
-            <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M2.5 8.2h19v9.6c0 .7-.55 1.2-1.2 1.2H3.7c-.65 0-1.2-.5-1.2-1.2V8.2zm1.4 1.35v7h16.2v-7H3.9zm1.5-3.1h2.35L8.7 5h6.6l.95 1.45H18.6c.55 0 1 .4 1 .95v.55H3.4v-.55c0-.55.45-.95 1-.95z"
-              />
-              <path
-                fill="currentColor"
-                d="M6.2 11h1.7v4.4H6.2V11zm3.3 0h1.7v4.4H9.5V11zm3.3 0h1.7v4.4H12.8V11zm3.3 0h1.7v4.4H16.1V11z"
-                opacity="0.55"
-              />
-            </svg>
+            <span class="uf-opt-btn__text">Discharged</span>
           </label>
 
           <label
@@ -201,18 +190,7 @@
               [ngModel]="unifeederLibrary().showByTerminals"
               (ngModelChange)="toggleUnifeederShowByTerminals($event)"
             />
-            <!-- Pier / quay with bollards -->
-            <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M3 18.8h18v1.6H3v-1.6zm1.2-2.4h15.6V18H4.2v-1.6zM5 6.2h2.2v8.4H5V6.2zm5.9 0H13v8.4h-2.1V6.2zm5.9 0H19v8.4h-2.2V6.2zM4.2 4.5h15.6v1.7H4.2V4.5z"
-              />
-              <path
-                fill="currentColor"
-                d="M6.1 8.4h1.2v1.3H6.1V8.4zm0 2.6h1.2v1.3H6.1v-1.3zm5.9-2.6H13.2v1.3h-1.2V8.4zm0 2.6H13.2v1.3h-1.2v-1.3zm5.9-2.6H19.1v1.3h-1.2V8.4zm0 2.6H19.1v1.3h-1.2v-1.3z"
-                opacity="0.45"
-              />
-            </svg>
+            <span class="uf-opt-btn__text">Terminals</span>
           </label>
 
           <button
@@ -231,19 +209,8 @@
             "
             (click)="toggleUnifeederSizeColumnMode()"
           >
-            <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M4 5.2h16v2.1H4V5.2zm0 5.5h11.2v2.1H4v-2.1zm0 5.5h14v2.1H4v-2.1z"
-              />
-              <path
-                fill="currentColor"
-                d="M17.4 9.6 19.8 12l-5.2 5.2h-2.4v-2.4L17.4 9.6z"
-                opacity="0.7"
-              />
-            </svg>
-            <span class="uf-opt-btn__badge">{{
-              unifeederLibrary().sizeColumnMode === 'size' ? 'Sz' : 'Ty'
+            <span class="uf-opt-btn__text">{{
+              unifeederLibrary().sizeColumnMode === 'size' ? 'Size' : 'Type'
             }}</span>
           </button>
 
@@ -264,23 +231,7 @@
               [ngModel]="unifeederLibrary().mergeLines"
               (ngModelChange)="toggleUnifeederMergeLines($event)"
             />
-            <!-- Stacked layers merging into one -->
-            <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M12 3.2 20.2 7.4 12 11.6 3.8 7.4 12 3.2zm0 3.1L7.4 8.4 12 10.7l4.6-2.3L12 6.3z"
-              />
-              <path
-                fill="currentColor"
-                d="M3.8 10.2 12 14.4l8.2-4.2v2.3L12 16.7 3.8 12.5v-2.3z"
-                opacity="0.7"
-              />
-              <path
-                fill="currentColor"
-                d="M3.8 14.3 12 18.5l8.2-4.2v2.3L12 20.8 3.8 16.6v-2.3z"
-                opacity="0.45"
-              />
-            </svg>
+            <span class="uf-opt-btn__text">Merge</span>
           </label>
           @if (unifeederLibrary().mergeLines) {
             <span
@@ -350,29 +301,23 @@
               [ngModel]="unifeederLibrary().roundWeights"
               (ngModelChange)="toggleUnifeederRoundWeights($event)"
             />
-            <!-- ≈ approx / round mark -->
-            <svg class="uf-opt-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M4.8 8.4c1.8-1.6 4.1-2.4 7.2-2.4 2.5 0 4.3.6 5.6 1.6l-1.2 1.7c-1-.7-2.4-1.2-4.4-1.2-2.5 0-4.2.6-5.4 1.7L4.8 8.4zm0 5.8c1.8-1.6 4.1-2.4 7.2-2.4 2.5 0 4.3.6 5.6 1.6l-1.2 1.7c-1-.7-2.4-1.2-4.4-1.2-2.5 0-4.2.6-5.4 1.7l-1.8-1.4z"
-              />
-              <circle
-                cx="18.4"
-                cy="17"
-                r="3.1"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              />
-              <path
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                d="M18.4 15.4v3.2M16.8 17h3.2"
-              />
-            </svg>
+            <span class="uf-opt-btn__text">Round</span>
           </label>
+
+          @if (hasDagosReviewHighlights()) {
+            <button
+              type="button"
+              class="uf-opt-btn uf-opt-btn--dagos-confirm"
+              aria-label="Confirm Dagos review"
+              appPlainTooltipTitle="CONFIRM DAGOS"
+              [appPlainTooltip]="
+                'Clear Dagos review highlights for all containers. Packing group / description choices stay until you pick a value.'
+              "
+              (click)="confirmDagosReviewHighlights()"
+            >
+              <span class="uf-opt-btn__text">Confirm</span>
+            </button>
+          }
         </div>
 
         <div class="uf-controls-panel__primary">
@@ -755,6 +700,8 @@
                 "
                 (mouseenter)="setUnifeederLineHover(container.key, line.id)"
                 (mouseleave)="onUnifeederContainerGroupLeave($event, container.key)"
+                (pointerdown)="clearDagosReviewForContainer(container.containerNo)"
+                (focusin)="clearDagosReviewForContainer(container.containerNo)"
               >
                 @if (inventoryCopyMode() || first) {
                   <td
@@ -792,6 +739,12 @@
                       <app-container-type-suggest
                         [value]="container.size"
                         [mode]="unifeederLibrary().sizeColumnMode"
+                        [inputClass]="
+                          'dg-cell-input dg-cell-input--mono' +
+                          (hasDagosReviewHighlight(container.containerNo, 'size')
+                            ? ' dg-cell-input--dagos-review'
+                            : '')
+                        "
                         (valueChange)="onUnifeederContainerChange(container, 'size', $event)"
                       />
                     </span>
@@ -806,6 +759,9 @@
                   >
                     <input
                       class="dg-cell-input dg-cell-input--mono"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'stow')
+                      "
                       [ngModel]="container.stow"
                       (ngModelChange)="onUnifeederContainerChange(container, 'stow', $event)"
                     />
@@ -832,7 +788,13 @@
                     [attr.data-uf-container-key]="container.key"
                     (mouseenter)="setUnifeederContainerGroupHover(container.key)"
                   >
-                    <div class="dg-cell-port-select">
+                    <div
+                      class="dg-cell-port-select"
+                      [class.dg-cell-port-select--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'loadPort') ||
+                        hasDagosReviewHighlight(container.containerNo, 'loadTerminal')
+                      "
+                    >
                       @if (unifeederLibrary().showByTerminals) {
                         <app-port-select
                           mode="terminals"
@@ -862,7 +824,13 @@
                     [attr.data-uf-container-key]="container.key"
                     (mouseenter)="setUnifeederContainerGroupHover(container.key)"
                   >
-                    <div class="dg-cell-port-select">
+                    <div
+                      class="dg-cell-port-select"
+                      [class.dg-cell-port-select--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'dischargePort') ||
+                        hasDagosReviewHighlight(container.containerNo, 'dischargeTerminal')
+                      "
+                    >
                       @if (unifeederLibrary().showByTerminals) {
                         <app-port-select
                           mode="terminals"
@@ -892,6 +860,9 @@
                     <input
                       class="dg-cell-input dg-cell-input--mono"
                       [class.dg-cell-input--readonly]="!line.editable"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'unNo')
+                      "
                       [ngModel]="line.unNo"
                       [readonly]="!line.editable"
                       [tabindex]="line.editable ? 0 : -1"
@@ -919,6 +890,9 @@
                         'dg-cell-input dg-cell-input--mono' +
                         (hasUnifeederRefMismatch(line, 'packingGroup')
                           ? ' dg-cell-input--ref-mismatch'
+                          : '') +
+                        (hasDagosReviewHighlight(container.containerNo, 'packingGroup')
+                          ? ' dg-cell-input--dagos-review'
                           : '')
                       "
                       (valueChange)="onUnifeederDisplayRowChange(line, 'packingGroup', $event)"
@@ -931,6 +905,10 @@
                     class="dg-cell-input dg-cell-input--mono dg-cell-input--weight"
                     [class.dg-cell-input--readonly]="!line.editable"
                     [class.dg-cell-input--dagos-net-mismatch]="!!dagosNetMismatchFor(line)"
+                    [class.dg-cell-input--dagos-review]="
+                      !dagosNetMismatchFor(line) &&
+                      hasDagosReviewHighlight(container.containerNo, 'weightKg')
+                    "
                     [attr.title]="
                       dagosNetMismatchFor(line)
                         ? 'Net differs from Dagos (' +
@@ -955,7 +933,12 @@
                     [options]="lqChoices"
                     [toggleWhenSingle]="true"
                     [readonly]="!line.editable"
-                    inputClass="dg-cell-input dg-cell-input--mono dg-cell-input--lq"
+                    [inputClass]="
+                      'dg-cell-input dg-cell-input--mono dg-cell-input--lq' +
+                      (hasDagosReviewHighlight(container.containerNo, 'lq')
+                        ? ' dg-cell-input--dagos-review'
+                        : '')
+                    "
                     (valueChange)="onUnifeederDisplayRowChange(line, 'lq', $event)"
                     (commit)="onUnifeederDisplayRowChange(line, 'lq', $event)"
                   />
@@ -971,7 +954,10 @@
                         ? ' dg-flash--negative'
                         : flashPointTone(line.flashPoint) === 'positive'
                           ? ' dg-flash--positive'
-                          : '')
+                          : '') +
+                      (hasDagosReviewHighlight(container.containerNo, 'flashPoint')
+                        ? ' dg-cell-input--dagos-review'
+                        : '')
                     "
                     (valueChange)="onUnifeederDisplayRowChange(line, 'flashPoint', $event)"
                     (commit)="onUnifeederDisplayRowChange(line, 'flashPoint', $event)"
@@ -983,7 +969,12 @@
                     [options]="mpChoices"
                     [toggleWhenSingle]="true"
                     [readonly]="!line.editable"
-                    inputClass="dg-cell-input dg-cell-input--mono dg-cell-input--mp"
+                    [inputClass]="
+                      'dg-cell-input dg-cell-input--mono dg-cell-input--mp' +
+                      (hasDagosReviewHighlight(container.containerNo, 'marinePollutant')
+                        ? ' dg-cell-input--dagos-review'
+                        : '')
+                    "
                     (valueChange)="onUnifeederDisplayRowChange(line, 'marinePollutant', $event)"
                     (commit)="onUnifeederDisplayRowChange(line, 'marinePollutant', $event)"
                   />
@@ -1007,6 +998,9 @@
                       'dg-cell-input dg-cell-input--name' +
                       (hasUnifeederRefMismatch(line, 'goodsDescription')
                         ? ' dg-cell-input--ref-mismatch'
+                        : '') +
+                      (hasDagosReviewHighlight(container.containerNo, 'goodsDescription')
+                        ? ' dg-cell-input--dagos-review'
                         : '')
                     "
                     (valueChange)="onUnifeederDisplayRowChange(line, 'goodsDescription', $event)"
@@ -1019,6 +1013,9 @@
                       class="dg-cell-input dg-cell-input--mono"
                       [class.dg-cell-input--readonly]="!line.editable"
                       [class.dg-cell-input--ref-mismatch]="hasUnifeederRefMismatch(line, 'dgClass')"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'dgClass')
+                      "
                       [attr.title]="unifeederRefMismatchTitle(line, 'dgClass') || null"
                       [ngModel]="line.dgClass"
                       [readonly]="!line.editable"
@@ -1033,6 +1030,9 @@
                     class="dg-cell-input dg-cell-input--mono"
                     [class.dg-cell-input--readonly]="!line.editable"
                     [class.dg-cell-input--ref-mismatch]="hasUnifeederRefMismatch(line, 'subRisk')"
+                    [class.dg-cell-input--dagos-review]="
+                      hasDagosReviewHighlight(container.containerNo, 'subRisk')
+                    "
                     [attr.title]="unifeederRefMismatchTitle(line, 'subRisk') || null"
                     [ngModel]="line.subRisk"
                     [readonly]="!line.editable"
@@ -1047,6 +1047,9 @@
                       class="dg-cell-input dg-cell-input--mono"
                       [class.dg-cell-input--readonly]="!line.editable"
                       [class.dg-cell-input--ref-mismatch]="hasUnifeederRefMismatch(line, 'fire')"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'fire')
+                      "
                       [attr.title]="unifeederRefMismatchTitle(line, 'fire') || null"
                       [ngModel]="line.fire"
                       [readonly]="!line.editable"
@@ -1062,6 +1065,9 @@
                       class="dg-cell-input dg-cell-input--mono"
                       [class.dg-cell-input--readonly]="!line.editable"
                       [class.dg-cell-input--ref-mismatch]="hasUnifeederRefMismatch(line, 'spillage')"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'spillage')
+                      "
                       [attr.title]="unifeederRefMismatchTitle(line, 'spillage') || null"
                       [ngModel]="line.spillage"
                       [readonly]="!line.editable"
@@ -1076,6 +1082,9 @@
                     <input
                       class="dg-cell-input dg-cell-input--mono"
                       [class.dg-cell-input--readonly]="!line.editable"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'fireSchedule')
+                      "
                       [ngModel]="line.fireSchedule"
                       [readonly]="!line.editable"
                       [tabindex]="line.editable ? 0 : -1"
@@ -1088,6 +1097,9 @@
                     <input
                       class="dg-cell-input dg-cell-input--mono"
                       [class.dg-cell-input--readonly]="!line.editable"
+                      [class.dg-cell-input--dagos-review]="
+                        hasDagosReviewHighlight(container.containerNo, 'spillageSchedule')
+                      "
                       [ngModel]="line.spillageSchedule"
                       [readonly]="!line.editable"
                       [tabindex]="line.editable ? 0 : -1"

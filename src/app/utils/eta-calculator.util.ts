@@ -23,7 +23,6 @@ export interface EtaCalculation {
   totalDistanceNm: number;
   totalHours: number;
   totalDurationLabel: string;
-  requiredSpeedKnots: number | null;
   departureUtcMs: number | null;
   arrivalUtcMs: number | null;
   departureLabel: string;
@@ -181,12 +180,6 @@ export function voyageHours(distanceNm: number, speedKnots: number): number | nu
   return distanceNm / speedKnots;
 }
 
-/** Required speed (kn) = distance (NM) / available time (h). */
-export function computeRequiredSpeedKnots(distanceNm: number, hours: number): number | null {
-  if (!isFinite(distanceNm) || distanceNm <= 0 || !isFinite(hours) || hours <= 0) return null;
-  return distanceNm / hours;
-}
-
 function legDurationFromInputs(leg: EtaLeg): number | null {
   return voyageHours(leg.distanceNm, leg.speedKnots);
 }
@@ -197,7 +190,7 @@ export function calculateEta(plan: EtaPlan): EtaCalculation {
   const legs = plan.legs ?? [];
   const depOffset = plan.departureUtcOffsetHours ?? 0;
   const arrOffset = plan.arrivalUtcOffsetHours ?? 0;
-  const scenario = plan.scenario ?? 'planEta';
+  const scenario: EtaScenario = 'planEta';
   const totalDistanceNm = legs.reduce((sum, leg) => sum + (leg.distanceNm > 0 ? leg.distanceNm : 0), 0);
 
   if (routePoints.length >= 2 && legs.length > 0 && routePoints.length !== legs.length + 1) {
@@ -215,62 +208,21 @@ export function calculateEta(plan: EtaPlan): EtaCalculation {
     warnings.push('Enter distance (NM) for each leg.');
   }
 
-  let departureUtcMs = wallClockToUtcMs(plan.departureDate, plan.departureTime, depOffset);
-  let arrivalUtcMs = wallClockToUtcMs(plan.arrivalDate, plan.arrivalTime, arrOffset);
-  let totalHours = 0;
-  let requiredSpeedKnots: number | null = null;
-  let legDurations: (number | null)[] = [];
-  let legSpeeds: (number | null)[] = [];
-
-  if (scenario === 'planEta') {
-    if (!departureUtcMs) {
-      warnings.push('Enter departure date and time.');
-    }
-    legDurations = legs.map(legDurationFromInputs);
-    if (legDurations.some((h) => h == null) && legs.length > 0) {
-      warnings.push('Enter speed (kn) for each leg.');
-    }
-    totalHours = legDurations.reduce<number>((sum, h) => sum + (h ?? 0), 0);
-    legSpeeds = legs.map((leg) => (leg.speedKnots > 0 ? leg.speedKnots : null));
-    if (departureUtcMs != null && legDurations.every((h) => h != null)) {
-      arrivalUtcMs = departureUtcMs + totalHours * 3_600_000;
-    }
-  } else if (scenario === 'meetEtaBySpeed') {
-    if (!arrivalUtcMs) {
-      warnings.push('Enter target arrival date and time.');
-    }
-    legDurations = legs.map(legDurationFromInputs);
-    if (legDurations.some((h) => h == null) && legs.length > 0) {
-      warnings.push('Enter speed (kn) for each leg.');
-    }
-    totalHours = legDurations.reduce<number>((sum, h) => sum + (h ?? 0), 0);
-    legSpeeds = legs.map((leg) => (leg.speedKnots > 0 ? leg.speedKnots : null));
-    if (arrivalUtcMs != null && legDurations.every((h) => h != null)) {
-      departureUtcMs = arrivalUtcMs - totalHours * 3_600_000;
-    }
-  } else {
-    if (!arrivalUtcMs) {
-      warnings.push('Enter target arrival date and time.');
-    }
-    if (!departureUtcMs) {
-      warnings.push('Enter departure date and time.');
-    }
-    if (departureUtcMs != null && arrivalUtcMs != null) {
-      totalHours = (arrivalUtcMs - departureUtcMs) / 3_600_000;
-      if (totalHours <= 0) {
-        warnings.push('Arrival must be after departure.');
-        totalHours = 0;
-      } else if (totalDistanceNm > 0) {
-        requiredSpeedKnots = computeRequiredSpeedKnots(totalDistanceNm, totalHours);
-        legDurations = legs.map((leg) =>
-          leg.distanceNm > 0 && requiredSpeedKnots != null
-            ? voyageHours(leg.distanceNm, requiredSpeedKnots)
-            : null,
-        );
-        legSpeeds = legs.map((leg) => (leg.distanceNm > 0 ? requiredSpeedKnots : null));
-      }
-    }
+  const departureUtcMs = wallClockToUtcMs(plan.departureDate, plan.departureTime, depOffset);
+  if (!departureUtcMs) {
+    warnings.push('Enter departure date and time.');
   }
+
+  const legDurations = legs.map(legDurationFromInputs);
+  if (legDurations.some((h) => h == null) && legs.length > 0) {
+    warnings.push('Enter speed (kn) for each leg.');
+  }
+  const totalHours = legDurations.reduce<number>((sum, h) => sum + (h ?? 0), 0);
+  const legSpeeds = legs.map((leg) => (leg.speedKnots > 0 ? leg.speedKnots : null));
+  const arrivalUtcMs =
+    departureUtcMs != null && legDurations.every((h) => h != null)
+      ? departureUtcMs + totalHours * 3_600_000
+      : null;
 
   let cursorUtcMs: number | null = departureUtcMs;
   const legResults: EtaLegResult[] = legs.map((leg, index) => {
@@ -314,11 +266,7 @@ export function calculateEta(plan: EtaPlan): EtaCalculation {
     legDurations.length === legs.length &&
     legDurations.every((h) => h != null && h > 0);
 
-  const valid =
-    allLegsValid &&
-    departureUtcMs != null &&
-    arrivalUtcMs != null &&
-    (scenario !== 'meetEtaByDeparture' || requiredSpeedKnots != null);
+  const valid = allLegsValid && departureUtcMs != null && arrivalUtcMs != null;
 
   return {
     scenario,
@@ -327,7 +275,6 @@ export function calculateEta(plan: EtaPlan): EtaCalculation {
     totalDistanceNm,
     totalHours,
     totalDurationLabel: totalHours > 0 ? formatDurationHours(totalHours) : '—',
-    requiredSpeedKnots,
     departureUtcMs,
     arrivalUtcMs,
     departureLabel: formatEtaWallClock(departureUtcMs, depOffset),
@@ -335,50 +282,6 @@ export function calculateEta(plan: EtaPlan): EtaCalculation {
     valid,
     warnings,
   };
-}
-
-export function scenarioShortLabel(scenario: EtaScenario): string {
-  switch (scenario) {
-    case 'planEta':
-      return 'ETA';
-    case 'meetEtaByDeparture':
-      return 'SPEED';
-    case 'meetEtaBySpeed':
-      return 'ETD';
-  }
-}
-
-export function scenarioLabel(scenario: EtaScenario): string {
-  switch (scenario) {
-    case 'planEta':
-      return 'Plan ETA from departure';
-    case 'meetEtaByDeparture':
-      return 'Required speed for target arrival';
-    case 'meetEtaBySpeed':
-      return 'Required departure for target arrival';
-  }
-}
-
-export function scenarioTooltip(scenario: EtaScenario): string {
-  switch (scenario) {
-    case 'planEta':
-      return 'Departure + NM + kn → arrival';
-    case 'meetEtaByDeparture':
-      return 'Arrival + departure + NM → kn';
-    case 'meetEtaBySpeed':
-      return 'Arrival + NM + kn → departure';
-  }
-}
-
-export function scenarioHint(scenario: EtaScenario): string {
-  switch (scenario) {
-    case 'planEta':
-      return 'Fill departure, distance and speed — arrival is calculated.';
-    case 'meetEtaByDeparture':
-      return 'Fill target arrival, departure and distance — required speed is calculated.';
-    case 'meetEtaBySpeed':
-      return 'Fill target arrival, distance and speed — departure is calculated.';
-  }
 }
 
 /** Short hover tips for ETA page fields (shown via TitleTooltipService). */
@@ -398,14 +301,9 @@ export const ETA_FIELD_TOOLTIPS = {
   arrivalTime: 'Arrival time (local time)',
   utcBadge: 'Offset from UTC for local time',
   legWaypoint: 'Name intermediate point on this leg',
-  legDistance: 'Distance in nautical miles (NM)',
   legSpeed: 'Speed in knots (kn)',
   legDuration: 'Leg duration: distance ÷ speed',
   legEta: 'ETA at end of leg (local time). Use ± to step timezone between departure and arrival ports',
   legEtaTz: 'Step this leg ETA timezone through the range between departure and arrival UTC offsets',
-  departureFuel:
-    'Fuel log event at departure (FROM), e.g. SBE. Used when adding the voyage into Fuel Edit',
-  legFuel:
-    'Fuel log event at this waypoint (TO), e.g. BOSP / EOSP / FWE. Empty = skip when exporting to Fuel',
   addLeg: 'Add another distance / speed segment',
 } as const;

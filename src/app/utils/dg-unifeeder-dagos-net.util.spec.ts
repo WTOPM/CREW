@@ -31,9 +31,9 @@ describe('findUnifeederDagosNetMismatches', () => {
       }),
     ];
     const mismatches = findUnifeederDagosNetMismatches(onboard, [
-      { containerNo: 'HLBU1607884', position: '220182', unNo: '3166', netWeightKg: '2010' },
-      { containerNo: 'HLBU1607884', position: '220182', unNo: '3166', netWeightKg: '1971' },
-      { containerNo: 'HLBU1607884', position: '220182', unNo: '3166', netWeightKg: '1673' },
+      { containerNo: 'HLBU1607884', unNo: '3166', netWeightKg: '2010' },
+      { containerNo: 'HLBU1607884', unNo: '3166', netWeightKg: '1971' },
+      { containerNo: 'HLBU1607884', unNo: '3166', netWeightKg: '1673' },
     ]);
     expect(mismatches).toHaveLength(1);
     expect(mismatches[0]?.rowId).toBe('c');
@@ -53,8 +53,8 @@ describe('findUnifeederDagosNetMismatches', () => {
     ];
     expect(
       findUnifeederDagosNetMismatches(onboard, [
-        { containerNo: 'BEAU2367034', position: '150382', unNo: '1325', netWeightKg: '999' },
-        { containerNo: 'NYKU9888653', position: '030184', unNo: '3267', netWeightKg: '' },
+        { containerNo: 'BEAU2367034', unNo: '1325', netWeightKg: '999' },
+        { containerNo: 'NYKU9888653', unNo: '3267', netWeightKg: '' },
       ]),
     ).toEqual([]);
   });
@@ -72,9 +72,9 @@ describe('findUnifeederDagosNetMismatches', () => {
     ];
     expect(
       findUnifeederDagosNetMismatches(onboard, [
-        { containerNo: 'SEKU1159496', position: '030286', unNo: '3267', netWeightKg: '' },
-        { containerNo: 'SEKU1159496', position: '030286', unNo: '3267', netWeightKg: '—' },
-        { containerNo: 'SEKU1159496', position: '030286', unNo: '3267', netWeightKg: '0' },
+        { containerNo: 'SEKU1159496', unNo: '3267', netWeightKg: '' },
+        { containerNo: 'SEKU1159496', unNo: '3267', netWeightKg: '—' },
+        { containerNo: 'SEKU1159496', unNo: '3267', netWeightKg: '0' },
       ]),
     ).toEqual([]);
   });

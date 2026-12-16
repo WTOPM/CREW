@@ -1,8 +1,6 @@
 import type { DgUnifeederRow } from '../models/dg-unifeeder.models';
 import { parseDgWeightKg } from '../models/dg-manifest.models';
 import { normalizeUnNumber } from './dg-un-number.util';
-import type { UnifeederDagosLineRow } from './dg-unifeeder-dagos-pdf.util';
-
 export interface UnifeederDagosNetMismatch {
   rowId: string;
   containerNo: string;
@@ -35,7 +33,11 @@ export function dagosNetWeightIsPresent(raw: string | undefined | null): boolean
  */
 export function findUnifeederDagosNetMismatches(
   onboard: readonly DgUnifeederRow[],
-  dagosLines: readonly UnifeederDagosLineRow[],
+  dagosLines: readonly {
+    containerNo: string;
+    unNo: string;
+    netWeightKg: string;
+  }[],
 ): UnifeederDagosNetMismatch[] {
   const byContainer = new Map<string, DgUnifeederRow[]>();
   for (const row of onboard) {

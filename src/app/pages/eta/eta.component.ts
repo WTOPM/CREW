@@ -10,13 +10,6 @@ import { DatePickerComponent } from '../../components/date-picker/date-picker.co
 import { PortSelectComponent } from '../../components/port-select/port-select.component';
 import { TimeInputComponent } from '../../components/time-input/time-input.component';
 import {
-  classifyFuelEvent,
-  FUEL_EVENT_KIND_LABELS,
-  FUEL_RAW_EVENT_OPTIONS,
-  type FuelEventKind,
-} from '../../models/fuel.models';
-import {
-  EtaScenario,
   legEtaUtcOffsetRange,
   normalizeUtcOffsetHours,
   resolveLegEtaUtcOffsetHours,
@@ -28,7 +21,6 @@ import { EtaStore } from '../../services/eta.store';
 import { StorageService } from '../../services/storage.service';
 import { ToastService } from '../../services/toast.service';
 import {
-  formatSpeedKnotsCalculated,
   formatSpeedKnotsDisplay,
   sanitizeSpeedKnotsInput,
   speedKnotsToTenths,
@@ -41,9 +33,6 @@ import {
   etaLegEndParts,
   etaWallClockParts,
   formatUtcOffsetLabel,
-  scenarioHint,
-  scenarioShortLabel,
-  scenarioTooltip,
 } from '../../utils/eta-calculator.util';
 import {
   convertEtaGpsDraftFormat,
@@ -71,15 +60,7 @@ type EtaGpsTarget =
   | { key: 'toPort'; label: string }
   | { key: `leg:${string}`; legId: string; label: string };
 
-/** Fuel event picker target — departure FROM or a leg's TO. */
-type EtaFuelTarget =
-  | { key: 'departure'; label: string }
-  | { key: `leg:${string}`; legId: string; label: string };
-
 type EtaGpsDmsFieldIdx = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-/** Preferred order in the Fuel picker (then the rest of FUEL_RAW_EVENT_OPTIONS). */
-const ETA_FUEL_PICKER_PRIMARY = ['SBE', 'BOSP', 'EOSP', 'FWE', 'FEW', 'Noon'] as const;
 
 @Component({
   selector: 'app-eta',
@@ -122,6 +103,19 @@ export class EtaComponent implements OnDestroy {
   } | null>(null);
   private readonly legSpeedEdit = signal<{ legId: string; text: string } | null>(null);
 
+  /**
+   * Display-only cumulative NM preview: hover a non-first distance ≥0.5s →
+   * show sum of legs 0..i, highlight contributors yellow / hover red.
+   * Leave → linger 1s; return within that window keeps the same preview (no re-arm).
+   */
+  protected readonly nmCumulativePreview = signal<{
+    hoverIndex: number;
+    sum: number;
+    sumIndices: readonly number[];
+  } | null>(null);
+  private nmCumArmTimer: ReturnType<typeof setTimeout> | null = null;
+  private nmCumLingerTimer: ReturnType<typeof setTimeout> | null = null;
+
   private static readonly GPS_FORMAT_KEY = 'crew.gpsCoordFormat';
 
   /** Sticky GPS card state (in-app toast fallback, or pin highlight while Electron float is open). */
@@ -142,18 +136,6 @@ export class EtaComponent implements OnDestroy {
   private readonly unsubGpsFloat: Array<() => void> = [];
 
   protected readonly etaTips = ETA_FIELD_TOOLTIPS;
-  protected readonly fuelEventPanel = signal<{
-    target: EtaFuelTarget;
-    selected: string;
-  } | null>(null);
-  protected readonly fuelPickerPrimary = computed(() => {
-    const set = new Set<string>(ETA_FUEL_PICKER_PRIMARY);
-    const primary = ETA_FUEL_PICKER_PRIMARY.filter((o) =>
-      (FUEL_RAW_EVENT_OPTIONS as readonly string[]).includes(o),
-    );
-    const rest = FUEL_RAW_EVENT_OPTIONS.filter((o) => !set.has(o));
-    return { primary, rest };
-  });
   protected readonly shipUtcOffsetHours = computed(() => this.etaLibrary().shipUtcOffsetHours);
   protected readonly shipUtcOffsetLabel = computed(() =>
     formatUtcOffsetLabel(this.shipUtcOffsetHours()),
@@ -180,80 +162,14 @@ export class EtaComponent implements OnDestroy {
     this.destroyRef.onDestroy(() => {
       for (const unsub of this.unsubGpsFloat) unsub();
       if (this.gpsFloatMode()) void window.electronAPI?.closeGpsFloat?.();
+      this.clearNmCumulativeTimers();
     });
   }
 
   ngOnDestroy(): void {
     this.commitGpsPanel();
+    this.clearNmCumulativeTimers();
     // Draft stays in memory until SAVE; tab switch / close still flush via App shell.
-  }
-
-  protected departureFuelTarget(): EtaFuelTarget {
-    const from = this.draft().fromPort.trim() || 'Departure';
-    return { key: 'departure', label: from };
-  }
-
-  protected legFuelTarget(legId: string, label: string): EtaFuelTarget {
-    return { key: `leg:${legId}`, legId, label: label.trim() || 'Waypoint' };
-  }
-
-  protected fuelEventValue(target: EtaFuelTarget): string {
-    if (target.key === 'departure') return this.draft().departureFuelRawEvent ?? '';
-    const leg = this.draft().legs.find((l) => l.id === target.legId);
-    return leg?.fuelRawEvent ?? '';
-  }
-
-  protected hasFuelEvent(target: EtaFuelTarget): boolean {
-    return !!this.fuelEventValue(target).trim();
-  }
-
-  protected isFuelPanelOpen(target: EtaFuelTarget): boolean {
-    return this.fuelEventPanel()?.target.key === target.key;
-  }
-
-  protected fuelEventShort(raw: string): string {
-    const t = raw.trim();
-    if (!t) return '';
-    // Show first token (SBE, BOSP, Noon…)
-    return t.split(/[\s/]+/)[0]!.slice(0, 4).toUpperCase();
-  }
-
-  protected fuelEventKindLabel(raw: string): string {
-    const kind = classifyFuelEvent(raw) as FuelEventKind;
-    return FUEL_EVENT_KIND_LABELS[kind] ?? 'Other';
-  }
-
-  protected toggleFuelEventPanel(target: EtaFuelTarget, event?: Event): void {
-    event?.preventDefault();
-    event?.stopPropagation();
-    // Close GPS panel so only one floating card is open.
-    if (this.gpsPanel()) this.dismissGpsPanel();
-    const open = this.fuelEventPanel();
-    if (open?.target.key === target.key) {
-      this.fuelEventPanel.set(null);
-      return;
-    }
-    this.fuelEventPanel.set({ target, selected: this.fuelEventValue(target) });
-  }
-
-  protected selectFuelEvent(raw: string): void {
-    const open = this.fuelEventPanel();
-    if (!open) return;
-    const value = raw.trim();
-    if (open.target.key === 'departure') {
-      this.etaStore.setDraftField('departureFuelRawEvent', value);
-    } else {
-      this.etaStore.updateLeg(open.target.legId, { fuelRawEvent: value });
-    }
-    this.fuelEventPanel.set(null);
-  }
-
-  protected clearFuelEvent(): void {
-    this.selectFuelEvent('');
-  }
-
-  protected dismissFuelEventPanel(): void {
-    this.fuelEventPanel.set(null);
   }
 
   protected shipUtcOffsetModel(): string {
@@ -317,24 +233,12 @@ export class EtaComponent implements OnDestroy {
     if (hours != null) this.utcOffsetEdit.set(null);
   }
 
-  protected setScenario(scenario: EtaScenario): void {
-    this.etaStore.setScenario(scenario);
-  }
-
   protected setDepartureDate(value: string): void {
     this.etaStore.setDraftField('departureDate', value);
   }
 
   protected setDepartureTime(value: string): void {
     this.etaStore.setDraftField('departureTime', value);
-  }
-
-  protected setArrivalDate(value: string): void {
-    this.etaStore.setDraftField('arrivalDate', value);
-  }
-
-  protected setArrivalTime(value: string): void {
-    this.etaStore.setDraftField('arrivalTime', value);
   }
 
   protected utcOffsetModel(field: 'departureUtcOffsetHours' | 'arrivalUtcOffsetHours'): string {
@@ -436,14 +340,6 @@ export class EtaComponent implements OnDestroy {
     return hours > 0 ? `+${hours}` : String(hours);
   }
 
-  protected departureOffsetLabel(): string {
-    return formatUtcOffsetLabel(this.draft().departureUtcOffsetHours);
-  }
-
-  protected arrivalOffsetLabel(): string {
-    return formatUtcOffsetLabel(this.draft().arrivalUtcOffsetHours);
-  }
-
   protected departureScheduleParts() {
     return etaWallClockParts(
       this.calculation().departureUtcMs,
@@ -453,27 +349,6 @@ export class EtaComponent implements OnDestroy {
 
   protected arrivalScheduleParts() {
     return etaWallClockParts(this.calculation().arrivalUtcMs, this.draft().arrivalUtcOffsetHours);
-  }
-
-  protected isDepartureEditable(): boolean {
-    return this.draft().scenario !== 'meetEtaBySpeed';
-  }
-
-  protected isArrivalEditable(): boolean {
-    return this.draft().scenario !== 'planEta';
-  }
-
-  protected isSpeedEditable(): boolean {
-    return this.draft().scenario !== 'meetEtaByDeparture';
-  }
-
-  protected legSpeedDisplay(legIndex: number): string {
-    const leg = this.calculation().legs[legIndex];
-    if (!this.isSpeedEditable()) {
-      const speed = leg?.effectiveSpeedKnots ?? this.calculation().requiredSpeedKnots;
-      return speed != null && speed > 0 ? formatSpeedKnotsCalculated(speed) : '';
-    }
-    return this.legSpeedInput(this.draft().legs[legIndex]?.id ?? '', legIndex);
   }
 
   protected legSpeedInput(legId: string, legIndex: number): string {
@@ -505,6 +380,7 @@ export class EtaComponent implements OnDestroy {
 
   /** Select all on click/focus so typing replaces the distance immediately. */
   protected onNmMouseDown(event: MouseEvent): void {
+    this.clearNmCumulativePreview();
     const el = event.target as HTMLInputElement;
     if (document.activeElement !== el) {
       event.preventDefault();
@@ -514,6 +390,7 @@ export class EtaComponent implements OnDestroy {
   }
 
   protected onNmFocus(event: FocusEvent): void {
+    this.clearNmCumulativePreview();
     const el = event.target as HTMLInputElement;
     queueMicrotask(() => el.select());
   }
@@ -522,6 +399,106 @@ export class EtaComponent implements OnDestroy {
   protected blurOnEnter(event: Event): void {
     event.preventDefault();
     (event.target as HTMLInputElement).blur();
+  }
+
+  protected nmDistanceDisplay(legIndex: number, distanceNm: number): string | number {
+    const preview = this.nmCumulativePreview();
+    if (preview?.hoverIndex === legIndex) {
+      return this.formatNmCumulativeSum(preview.sum);
+    }
+    return distanceNm || '';
+  }
+
+  protected isNmCumHover(legIndex: number): boolean {
+    return this.nmCumulativePreview()?.hoverIndex === legIndex;
+  }
+
+  protected isNmCumContributor(legIndex: number): boolean {
+    const preview = this.nmCumulativePreview();
+    if (!preview || preview.hoverIndex === legIndex) return false;
+    return preview.sumIndices.includes(legIndex);
+  }
+
+  protected onNmCumMouseEnter(legIndex: number): void {
+    const current = this.nmCumulativePreview();
+    // Still in linger for this same cell — cancel fade-out, keep the frozen sum.
+    if (current?.hoverIndex === legIndex) {
+      this.clearNmCumLingerTimer();
+      return;
+    }
+
+    this.clearNmCumArmTimer();
+    this.clearNmCumLingerTimer();
+    if (current) this.nmCumulativePreview.set(null);
+
+    if (legIndex <= 0) return;
+    const dist = this.draft().legs[legIndex]?.distanceNm ?? 0;
+    if (!Number.isFinite(dist) || dist <= 0) return;
+
+    this.nmCumArmTimer = setTimeout(() => {
+      this.nmCumArmTimer = null;
+      this.activateNmCumulativePreview(legIndex);
+    }, 500);
+  }
+
+  protected onNmCumMouseLeave(legIndex: number): void {
+    this.clearNmCumArmTimer();
+    const current = this.nmCumulativePreview();
+    if (!current || current.hoverIndex !== legIndex) return;
+
+    this.clearNmCumLingerTimer();
+    this.nmCumLingerTimer = setTimeout(() => {
+      this.nmCumLingerTimer = null;
+      this.nmCumulativePreview.set(null);
+    }, 1000);
+  }
+
+  private activateNmCumulativePreview(legIndex: number): void {
+    const legs = this.draft().legs;
+    if (legIndex <= 0 || legIndex >= legs.length) return;
+    const hoverDist = legs[legIndex]?.distanceNm ?? 0;
+    if (!Number.isFinite(hoverDist) || hoverDist <= 0) return;
+
+    let sum = 0;
+    const sumIndices: number[] = [];
+    for (let i = 0; i <= legIndex; i++) {
+      const d = legs[i]?.distanceNm ?? 0;
+      if (!Number.isFinite(d) || d <= 0) continue;
+      sum += d;
+      sumIndices.push(i);
+    }
+    if (!sumIndices.includes(legIndex)) return;
+
+    this.nmCumulativePreview.set({ hoverIndex: legIndex, sum, sumIndices });
+  }
+
+  private formatNmCumulativeSum(sum: number): string {
+    const rounded = Math.round(sum * 10) / 10;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  }
+
+  private clearNmCumulativePreview(): void {
+    this.clearNmCumulativeTimers();
+    if (this.nmCumulativePreview()) this.nmCumulativePreview.set(null);
+  }
+
+  private clearNmCumulativeTimers(): void {
+    this.clearNmCumArmTimer();
+    this.clearNmCumLingerTimer();
+  }
+
+  private clearNmCumArmTimer(): void {
+    if (this.nmCumArmTimer != null) {
+      clearTimeout(this.nmCumArmTimer);
+      this.nmCumArmTimer = null;
+    }
+  }
+
+  private clearNmCumLingerTimer(): void {
+    if (this.nmCumLingerTimer != null) {
+      clearTimeout(this.nmCumLingerTimer);
+      this.nmCumLingerTimer = null;
+    }
   }
 
   protected onLegDistance(legId: string, raw: string): void {
@@ -591,7 +568,6 @@ export class EtaComponent implements OnDestroy {
   protected toggleGpsPanel(target: EtaGpsTarget, event?: Event): void {
     event?.preventDefault();
     event?.stopPropagation();
-    this.dismissFuelEventPanel();
     const open = this.gpsPanel();
     if (open?.target.key === target.key) {
       this.dismissGpsPanel();
@@ -1019,10 +995,6 @@ export class EtaComponent implements OnDestroy {
   protected legEtaTitle(legIndex: number): string {
     return this.calculation().legs[legIndex]?.arrivalAtLegEndLabel ?? '';
   }
-
-  protected scenarioShortLabel = scenarioShortLabel;
-  protected scenarioHint = scenarioHint;
-  protected scenarioTooltip = scenarioTooltip;
 
   protected trackLegId(_index: number, leg: { id: string }): string {
     return leg.id;

@@ -18,7 +18,6 @@ import {
   type EtaLeg,
   type EtaLibrarySettings,
   type EtaPlan,
-  type EtaScenario,
   type EtaWaypointGpsEntry,
 } from '../models/eta.models';
 import { AppStateStore } from './app-state.store';
@@ -70,29 +69,14 @@ export class EtaStore {
     this.updateDraft({ [field]: value } as Partial<EtaPlan>);
   }
 
-  setScenario(scenario: EtaScenario): void {
-    this.updateDraft({ scenario });
-  }
-
   addLeg(): void {
-    this.updateLibrary((lib) => {
-      const prev = lib.draft.legs;
-      // Previous last was arrival (FWE) — become intermediate (EOSP); new last = FWE.
-      const adjusted = prev.map((leg, i) => {
-        if (i !== prev.length - 1) return leg;
-        if (!leg.fuelRawEvent.trim() || leg.fuelRawEvent.trim() === 'FWE') {
-          return { ...leg, fuelRawEvent: 'EOSP' };
-        }
-        return leg;
-      });
-      return {
-        ...lib,
-        draft: this.touchDraft({
-          ...lib.draft,
-          legs: [...adjusted, createEtaLeg({ fuelRawEvent: 'FWE' })],
-        }),
-      };
-    });
+    this.updateLibrary((lib) => ({
+      ...lib,
+      draft: this.touchDraft({
+        ...lib.draft,
+        legs: [...lib.draft.legs, createEtaLeg()],
+      }),
+    }));
   }
 
   setShipUtcOffsetHours(hours: number): void {
@@ -120,7 +104,7 @@ export class EtaStore {
     partial: Partial<
       Pick<
         EtaLeg,
-        'distanceNm' | 'speedKnots' | 'toLabel' | 'etaUtcOffsetHours' | 'toGps' | 'fuelRawEvent'
+        'distanceNm' | 'speedKnots' | 'toLabel' | 'etaUtcOffsetHours' | 'toGps'
       >
     >,
   ): void {

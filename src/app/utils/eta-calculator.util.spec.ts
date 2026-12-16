@@ -79,34 +79,6 @@ describe('eta-calculator.util', () => {
     expect(result.legs[0]?.durationHours).toBeCloseTo(12, 1);
   });
 
-  it('meetEtaBySpeed: arrival + distance + speed → departure', () => {
-    const plan = createDefaultEtaPlan('Test');
-    plan.scenario = 'meetEtaBySpeed';
-    plan.arrivalDate = '2026-06-10';
-    plan.arrivalTime = '12:00';
-    plan.legs = [createEtaLeg({ distanceNm: 300, speedKnots: 15 })];
-
-    const result = calculateEta(plan);
-    expect(result.arrivalUtcMs).toBe(wallClockToUtcMs('2026-06-10', '12:00', 0));
-    expect(result.departureUtcMs).toBe(result.arrivalUtcMs! - 20 * 3_600_000);
-    expect(result.totalHours).toBe(20);
-  });
-
-  it('meetEtaByDeparture: arrival + departure + distance → required speed', () => {
-    const plan = createDefaultEtaPlan('Test');
-    plan.scenario = 'meetEtaByDeparture';
-    plan.departureDate = '2026-06-01';
-    plan.departureTime = '00:00';
-    plan.arrivalDate = '2026-06-02';
-    plan.arrivalTime = '00:00';
-    plan.legs = [createEtaLeg({ distanceNm: 240, speedKnots: 0 })];
-
-    const result = calculateEta(plan);
-    expect(result.requiredSpeedKnots).toBe(10);
-    expect(result.totalHours).toBe(24);
-    expect(result.legs[0]?.effectiveSpeedKnots).toBe(10);
-  });
-
   it('applies different departure and arrival UTC offsets', () => {
     const plan = createDefaultEtaPlan('TZ');
     plan.scenario = 'planEta';
