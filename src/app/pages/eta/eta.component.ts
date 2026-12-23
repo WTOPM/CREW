@@ -20,6 +20,10 @@ import { PortSelectComponent } from '../../components/port-select/port-select.co
 import { TimeInputComponent } from '../../components/time-input/time-input.component';
 import { etaRouteCsvPointCoords, parseEtaRouteCsv } from '../../utils/eta-route-csv.util';
 import {
+  formatEtaRouteIdentity,
+  parseEtaRouteIdentityFromPath,
+} from '../../utils/eta-route-identity.util';
+import {
   legEtaUtcOffsetRange,
   normalizeUtcOffsetHours,
   resolveLegEtaUtcOffsetHours,
@@ -72,6 +76,19 @@ type EtaGpsTarget =
 
 type EtaGpsDmsFieldIdx = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+/** Click-to-sum state for NM / duration columns. */
+type EtaCumPreview =
+  | { phase: 'anchor'; anchorIndex: number }
+  | {
+      phase: 'sum';
+      anchorIndex: number;
+      endIndex: number;
+      sum: number;
+      sumIndices: readonly number[];
+    };
+
+type EtaCumKind = 'nm' | 'dur';
+
 @Component({
   selector: 'app-eta',
   imports: [
@@ -114,6 +131,8 @@ export class EtaComponent implements OnDestroy {
   protected readonly showRouteCsvModal = signal(false);
   protected readonly routeCsvFocusIndex = signal<number | null>(null);
   protected readonly importedRoute = computed(() => this.etaLibrary().importedRoute);
+  /** ECDIS route title: `/UF2025 - 0049 - LVRIX - DEHAM` */
+  protected readonly routeIdentityTitle = computed(() => formatEtaRouteIdentity(this.draft()));
   private readonly utcOffsetEdit = signal<{
     field: 'departureUtcOffsetHours' | 'arrivalUtcOffsetHours';
     text: string;
@@ -121,17 +140,16 @@ export class EtaComponent implements OnDestroy {
   private readonly legSpeedEdit = signal<{ legId: string; text: string } | null>(null);
 
   /**
-   * Display-only cumulative NM preview: hover a non-first distance ≥0.5s →
-   * show sum of legs 0..i, highlight contributors yellow / hover red.
-   * Leave → linger 1s; return within that window keeps the same preview (no re-arm).
+   * Click-to-sum preview (NM + duration):
+   * 1st click = anchor (stays ~1s), 2nd click on a later leg = sum anchor..end.
+   * No backward sums. Mouse leave the highlighted range → restore values.
    */
-  protected readonly nmCumulativePreview = signal<{
-    hoverIndex: number;
-    sum: number;
-    sumIndices: readonly number[];
-  } | null>(null);
-  private nmCumArmTimer: ReturnType<typeof setTimeout> | null = null;
-  private nmCumLingerTimer: ReturnType<typeof setTimeout> | null = null;
+  protected readonly nmCumPreview = signal<EtaCumPreview | null>(null);
+  protected readonly durCumPreview = signal<EtaCumPreview | null>(null);
+  private nmCumAnchorTimer: ReturnType<typeof setTimeout> | null = null;
+  private nmCumLeaveTimer: ReturnType<typeof setTimeout> | null = null;
+  private durCumAnchorTimer: ReturnType<typeof setTimeout> | null = null;
+  private durCumLeaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   private static readonly GPS_FORMAT_KEY = 'crew.gpsCoordFormat';
 
@@ -179,13 +197,13 @@ export class EtaComponent implements OnDestroy {
     this.destroyRef.onDestroy(() => {
       for (const unsub of this.unsubGpsFloat) unsub();
       if (this.gpsFloatMode()) void window.electronAPI?.closeGpsFloat?.();
-      this.clearNmCumulativeTimers();
+      this.clearAllCumTimers();
     });
   }
 
   ngOnDestroy(): void {
     this.commitGpsPanel();
-    this.clearNmCumulativeTimers();
+    this.clearAllCumTimers();
     // Draft stays in memory until SAVE; tab switch / close still flush via App shell.
   }
 
@@ -446,11 +464,14 @@ export class EtaComponent implements OnDestroy {
         this.toast.showError(parsed.warnings[0] ?? 'No waypoints found in CSV');
         return;
       }
+      const diskPath = window.electronAPI?.getPathForFile?.(file)?.trim() || '';
+      const identity = parseEtaRouteIdentityFromPath(diskPath || file.name);
       this.etaStore.setImportedRoute({
         sourceName: file.name,
         importedAt: new Date().toISOString(),
         points: parsed.points,
         bindings: [],
+        ...identity,
       });
       if (parsed.warnings.length) {
         this.toast.show(parsed.warnings[0]!, 'info');
@@ -479,7 +500,6 @@ export class EtaComponent implements OnDestroy {
 
   /** Select all on click/focus so typing replaces the distance immediately. */
   protected onNmMouseDown(event: MouseEvent): void {
-    this.clearNmCumulativePreview();
     const el = event.target as HTMLInputElement;
     if (document.activeElement !== el) {
       event.preventDefault();
@@ -489,7 +509,6 @@ export class EtaComponent implements OnDestroy {
   }
 
   protected onNmFocus(event: FocusEvent): void {
-    this.clearNmCumulativePreview();
     const el = event.target as HTMLInputElement;
     queueMicrotask(() => el.select());
   }
@@ -501,74 +520,196 @@ export class EtaComponent implements OnDestroy {
   }
 
   protected nmDistanceDisplay(legIndex: number, distanceNm: number): string | number {
-    const preview = this.nmCumulativePreview();
-    if (preview?.hoverIndex === legIndex) {
+    const preview = this.nmCumPreview();
+    if (preview?.phase === 'sum' && preview.endIndex === legIndex) {
       return this.formatNmCumulativeSum(preview.sum);
     }
     return distanceNm || '';
   }
 
-  protected isNmCumHover(legIndex: number): boolean {
-    return this.nmCumulativePreview()?.hoverIndex === legIndex;
+  protected isNmCumEnd(legIndex: number): boolean {
+    const p = this.nmCumPreview();
+    return p?.phase === 'sum' && p.endIndex === legIndex;
   }
 
   protected isNmCumContributor(legIndex: number): boolean {
-    const preview = this.nmCumulativePreview();
-    if (!preview || preview.hoverIndex === legIndex) return false;
-    return preview.sumIndices.includes(legIndex);
+    const p = this.nmCumPreview();
+    if (!p) return false;
+    if (p.phase === 'anchor') return p.anchorIndex === legIndex;
+    if (p.endIndex === legIndex) return false;
+    return p.sumIndices.includes(legIndex);
+  }
+
+  protected isNmCumAnchor(legIndex: number): boolean {
+    const p = this.nmCumPreview();
+    return !!p && p.anchorIndex === legIndex && p.phase === 'anchor';
+  }
+
+  /** True while a finished NM sum covers this leg (for faded hand cursor). */
+  protected isNmCumSumRange(legIndex: number): boolean {
+    const p = this.nmCumPreview();
+    return !!p && this.isInCumSumRange(p, legIndex);
+  }
+
+  protected onNmCumClick(legIndex: number, event: MouseEvent): void {
+    // Allow normal edit when already focused / typing; still register sum clicks.
+    event.stopPropagation();
+    this.onCumClick('nm', legIndex);
   }
 
   protected onNmCumMouseEnter(legIndex: number): void {
-    const current = this.nmCumulativePreview();
-    // Still in linger for this same cell — cancel fade-out, keep the frozen sum.
-    if (current?.hoverIndex === legIndex) {
-      this.clearNmCumLingerTimer();
-      return;
-    }
-
-    this.clearNmCumArmTimer();
-    this.clearNmCumLingerTimer();
-    if (current) this.nmCumulativePreview.set(null);
-
-    if (legIndex <= 0) return;
-    const dist = this.draft().legs[legIndex]?.distanceNm ?? 0;
-    if (!Number.isFinite(dist) || dist <= 0) return;
-
-    this.nmCumArmTimer = setTimeout(() => {
-      this.nmCumArmTimer = null;
-      this.activateNmCumulativePreview(legIndex);
-    }, 500);
+    this.onCumRangeMouseEnter('nm', legIndex);
   }
 
   protected onNmCumMouseLeave(legIndex: number): void {
-    this.clearNmCumArmTimer();
-    const current = this.nmCumulativePreview();
-    if (!current || current.hoverIndex !== legIndex) return;
-
-    this.clearNmCumLingerTimer();
-    this.nmCumLingerTimer = setTimeout(() => {
-      this.nmCumLingerTimer = null;
-      this.nmCumulativePreview.set(null);
-    }, 1000);
+    this.onCumRangeMouseLeave('nm', legIndex);
   }
 
-  private activateNmCumulativePreview(legIndex: number): void {
-    const legs = this.draft().legs;
-    if (legIndex <= 0 || legIndex >= legs.length) return;
-    const hoverDist = legs[legIndex]?.distanceNm ?? 0;
-    if (!Number.isFinite(hoverDist) || hoverDist <= 0) return;
-
-    let sum = 0;
-    const sumIndices: number[] = [];
-    for (let i = 0; i <= legIndex; i++) {
-      const d = legs[i]?.distanceNm ?? 0;
-      if (!Number.isFinite(d) || d <= 0) continue;
-      sum += d;
-      sumIndices.push(i);
+  protected legDurationParts(legIndex: number) {
+    const preview = this.durCumPreview();
+    if (preview?.phase === 'sum' && preview.endIndex === legIndex) {
+      return durationPartsFromHours(preview.sum);
     }
-    if (!sumIndices.includes(legIndex)) return;
+    const leg = this.calculation().legs[legIndex];
+    return durationPartsFromHours(leg?.durationHours ?? -1);
+  }
 
-    this.nmCumulativePreview.set({ hoverIndex: legIndex, sum, sumIndices });
+  protected isDurCumEnd(legIndex: number): boolean {
+    const p = this.durCumPreview();
+    return p?.phase === 'sum' && p.endIndex === legIndex;
+  }
+
+  protected isDurCumContributor(legIndex: number): boolean {
+    const p = this.durCumPreview();
+    if (!p) return false;
+    if (p.phase === 'anchor') return p.anchorIndex === legIndex;
+    if (p.endIndex === legIndex) return false;
+    return p.sumIndices.includes(legIndex);
+  }
+
+  protected isDurCumAnchor(legIndex: number): boolean {
+    const p = this.durCumPreview();
+    return !!p && p.anchorIndex === legIndex && p.phase === 'anchor';
+  }
+
+  /** True while a finished Dur. sum covers this leg (for faded hand cursor). */
+  protected isDurCumSumRange(legIndex: number): boolean {
+    const p = this.durCumPreview();
+    return !!p && this.isInCumSumRange(p, legIndex);
+  }
+
+  protected onDurCumClick(legIndex: number, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.onCumClick('dur', legIndex);
+  }
+
+  protected onDurCumMouseEnter(legIndex: number): void {
+    this.onCumRangeMouseEnter('dur', legIndex);
+  }
+
+  protected onDurCumMouseLeave(legIndex: number): void {
+    this.onCumRangeMouseLeave('dur', legIndex);
+  }
+
+  private onCumClick(kind: EtaCumKind, legIndex: number): void {
+    const legs = this.draft().legs;
+    if (legIndex < 0 || legIndex >= legs.length) return;
+
+    const current = this.cumSignal(kind)();
+    this.clearCumLeaveTimer(kind);
+
+    if (current?.phase === 'anchor') {
+      if (legIndex === current.anchorIndex) {
+        this.clearCum(kind);
+        return;
+      }
+      if (legIndex < current.anchorIndex) {
+        // No backward sum — retarget anchor.
+        this.setCumAnchor(kind, legIndex);
+        return;
+      }
+      this.activateCumSum(kind, current.anchorIndex, legIndex);
+      return;
+    }
+
+    // Fresh anchor (or restart after a finished sum).
+    this.setCumAnchor(kind, legIndex);
+  }
+
+  private setCumAnchor(kind: EtaCumKind, anchorIndex: number): void {
+    this.clearCumAnchorTimer(kind);
+    this.clearCumLeaveTimer(kind);
+    this.cumSignal(kind).set({ phase: 'anchor', anchorIndex });
+    // Keep selected ~1s so the user can click a later leg.
+    const timer = setTimeout(() => {
+      this.setCumAnchorTimer(kind, null);
+      const cur = this.cumSignal(kind)();
+      if (cur?.phase === 'anchor' && cur.anchorIndex === anchorIndex) {
+        this.cumSignal(kind).set(null);
+      }
+    }, 1000);
+    this.setCumAnchorTimer(kind, timer);
+  }
+
+  private activateCumSum(kind: EtaCumKind, anchorIndex: number, endIndex: number): void {
+    this.clearCumAnchorTimer(kind);
+    this.clearCumLeaveTimer(kind);
+    if (endIndex <= anchorIndex) return;
+
+    const sumIndices: number[] = [];
+    let sum = 0;
+    if (kind === 'nm') {
+      const legs = this.draft().legs;
+      for (let i = anchorIndex; i <= endIndex; i++) {
+        const d = legs[i]?.distanceNm ?? 0;
+        if (!Number.isFinite(d) || d < 0) continue;
+        sum += d;
+        sumIndices.push(i);
+      }
+    } else {
+      const calcLegs = this.calculation().legs;
+      for (let i = anchorIndex; i <= endIndex; i++) {
+        const h = calcLegs[i]?.durationHours ?? 0;
+        if (!Number.isFinite(h) || h <= 0) continue;
+        sum += h;
+        sumIndices.push(i);
+      }
+    }
+    if (!sumIndices.length) {
+      this.cumSignal(kind).set(null);
+      return;
+    }
+
+    this.cumSignal(kind).set({
+      phase: 'sum',
+      anchorIndex,
+      endIndex,
+      sum,
+      sumIndices,
+    });
+  }
+
+  private isInCumSumRange(p: EtaCumPreview, legIndex: number): boolean {
+    return p.phase === 'sum' && legIndex >= p.anchorIndex && legIndex <= p.endIndex;
+  }
+
+  private onCumRangeMouseEnter(kind: EtaCumKind, legIndex: number): void {
+    const p = this.cumSignal(kind)();
+    if (!p || !this.isInCumSumRange(p, legIndex)) return;
+    this.clearCumLeaveTimer(kind);
+  }
+
+  private onCumRangeMouseLeave(kind: EtaCumKind, legIndex: number): void {
+    const p = this.cumSignal(kind)();
+    if (!p || !this.isInCumSumRange(p, legIndex)) return;
+    this.clearCumLeaveTimer(kind);
+    const timer = setTimeout(() => {
+      this.setCumLeaveTimer(kind, null);
+      const cur = this.cumSignal(kind)();
+      if (cur?.phase === 'sum') this.cumSignal(kind).set(null);
+    }, 200);
+    this.setCumLeaveTimer(kind, timer);
   }
 
   private formatNmCumulativeSum(sum: number): string {
@@ -576,31 +717,45 @@ export class EtaComponent implements OnDestroy {
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   }
 
-  private clearNmCumulativePreview(): void {
-    this.clearNmCumulativeTimers();
-    if (this.nmCumulativePreview()) this.nmCumulativePreview.set(null);
+  private cumSignal(kind: EtaCumKind) {
+    return kind === 'nm' ? this.nmCumPreview : this.durCumPreview;
   }
 
-  private clearNmCumulativeTimers(): void {
-    this.clearNmCumArmTimer();
-    this.clearNmCumLingerTimer();
+  private clearCum(kind: EtaCumKind): void {
+    this.clearCumAnchorTimer(kind);
+    this.clearCumLeaveTimer(kind);
+    this.cumSignal(kind).set(null);
   }
 
-  private clearNmCumArmTimer(): void {
-    if (this.nmCumArmTimer != null) {
-      clearTimeout(this.nmCumArmTimer);
-      this.nmCumArmTimer = null;
-    }
+  private clearAllCumTimers(): void {
+    this.clearCum('nm');
+    this.clearCum('dur');
   }
 
-  private clearNmCumLingerTimer(): void {
-    if (this.nmCumLingerTimer != null) {
-      clearTimeout(this.nmCumLingerTimer);
-      this.nmCumLingerTimer = null;
-    }
+  private clearCumAnchorTimer(kind: EtaCumKind): void {
+    const t = kind === 'nm' ? this.nmCumAnchorTimer : this.durCumAnchorTimer;
+    if (t != null) clearTimeout(t);
+    this.setCumAnchorTimer(kind, null);
+  }
+
+  private clearCumLeaveTimer(kind: EtaCumKind): void {
+    const t = kind === 'nm' ? this.nmCumLeaveTimer : this.durCumLeaveTimer;
+    if (t != null) clearTimeout(t);
+    this.setCumLeaveTimer(kind, null);
+  }
+
+  private setCumAnchorTimer(kind: EtaCumKind, timer: ReturnType<typeof setTimeout> | null): void {
+    if (kind === 'nm') this.nmCumAnchorTimer = timer;
+    else this.durCumAnchorTimer = timer;
+  }
+
+  private setCumLeaveTimer(kind: EtaCumKind, timer: ReturnType<typeof setTimeout> | null): void {
+    if (kind === 'nm') this.nmCumLeaveTimer = timer;
+    else this.durCumLeaveTimer = timer;
   }
 
   protected onLegDistance(legId: string, raw: string): void {
+    this.clearCum('nm');
     const distanceNm = parseFloat(raw);
     this.etaStore.updateLeg(legId, { distanceNm: isFinite(distanceNm) ? distanceNm : 0 });
   }
@@ -1056,11 +1211,6 @@ export class EtaComponent implements OnDestroy {
   protected openLoad(): void {
     this.showSaveModal.set(false);
     this.showLoadModal.set(true);
-  }
-
-  protected legDurationParts(legIndex: number) {
-    const leg = this.calculation().legs[legIndex];
-    return durationPartsFromHours(leg?.durationHours ?? -1);
   }
 
   protected legEtaParts(legIndex: number) {

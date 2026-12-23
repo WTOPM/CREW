@@ -13,6 +13,40 @@ import {
 } from '../models/eta.models';
 
 describe('eta waypoints catalog', () => {
+  it('keeps per-plan imported CSV through normalize', () => {
+    const plan = {
+      ...createDefaultEtaPlan('CSV voyage'),
+      routeFolder: 'UF2025',
+      routeNo: '0049',
+      importedRoute: {
+        sourceName: 'route.csv',
+        importedAt: '2026-01-01T00:00:00.000Z',
+        routeFolder: 'UF2025',
+        routeNo: '0049',
+        routeName: 'A - B',
+        points: [
+          {
+            index: 1,
+            name: 'WP1',
+            lat: 1,
+            lon: 2,
+            course: null,
+            distanceNm: 0,
+            ttlDistNm: 0,
+          },
+        ],
+        bindings: [],
+      },
+    };
+    const lib = normalizeEtaLibrary({
+      draft: createDefaultEtaPlan(),
+      plans: [plan],
+      activePlanId: null,
+    });
+    expect(lib.plans[0]!.importedRoute?.sourceName).toBe('route.csv');
+    expect(lib.plans[0]!.importedRoute?.points).toHaveLength(1);
+  });
+
   it('normalizes keys case-insensitively', () => {
     expect(etaWaypointGpsKey('  Weser   Pilot ')).toBe('weser pilot');
   });

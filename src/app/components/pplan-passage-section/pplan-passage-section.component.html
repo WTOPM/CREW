@@ -1,0 +1,111 @@
+<div class="pps">
+  <div class="pps-toolbar">
+    <span class="pps-count">{{ rows().length }} / {{ meta().maxRows }}</span>
+    <button
+      type="button"
+      class="pps-add-btn"
+      title="Add row"
+      aria-label="Add row"
+      [disabled]="atCap()"
+      (click)="addRow.emit()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M12 5v14M5 12h14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <div class="pps-table-wrap">
+    <table class="pps-table">
+      <thead>
+        <tr>
+          @for (col of meta().columns; track col.key) {
+            <th>{{ col.label }}</th>
+          }
+          <th class="pps-table__actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!rows().length) {
+          <tr>
+            <td [attr.colspan]="meta().columns.length + 1" class="pps-empty">Empty</td>
+          </tr>
+        }
+        @for (row of rows(); track $index; let i = $index) {
+          <tr>
+            @for (col of meta().columns; track col.key) {
+              <td>
+                @if (isReportingPosition(col.key)) {
+                  <app-pplan-waypoint-pick
+                    [waypoints]="waypointChoices()"
+                    [value]="row[col.key] || ''"
+                    (valueChange)="onCell(i, col.key, $event)"
+                  />
+                } @else if (isClearance(col.key)) {
+                  <input
+                    type="text"
+                    [appDecimalStep]="0.1"
+                    [appDecimalStepMin]="0"
+                    [ngModel]="row[col.key] || ''"
+                    (ngModelChange)="onCell(i, col.key, $event)"
+                  />
+                } @else {
+                  <input
+                    type="text"
+                    [class.pps-need]="channelMissing(row, col.key)"
+                    [ngModel]="row[col.key] || ''"
+                    (ngModelChange)="onCell(i, col.key, $event)"
+                  />
+                }
+              </td>
+            }
+            <td class="pps-table__actions">
+              <button
+                type="button"
+                class="btn btn-ghost pps-icon-btn"
+                title="Save as preset"
+                aria-label="Save as preset"
+                (click)="saveRowToCatalog.emit(i)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M5 3h11.2L21 7.8V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 1.2v5.3h8.2V4.2H7zm1.4 1.2h5.4v2.9H8.4V5.4zM8 13.2h8V19H8v-5.8z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost pps-icon-btn"
+                title="Remove"
+                (click)="removeRow.emit(i)"
+              >
+                ✕
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (showMinClearance()) {
+    <label class="pps-min-clearance">
+      Min. vertical clearance
+      <input
+        type="text"
+        class="pps-min-clearance__input"
+        readonly
+        [ngModel]="minBridgeClearance()"
+      />
+      m
+      <span class="pps-min-clearance__hint">Air draft</span>
+    </label>
+  }
+</div>

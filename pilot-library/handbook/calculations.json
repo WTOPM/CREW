@@ -1,0 +1,140 @@
+{
+  "source": {
+    "book": "NP100",
+    "title": "The Mariner's Handbook",
+    "edition": "13th Edition 2023",
+    "note": "Formulas below are taken from the uploaded NP100. The 2M-0101 form still prints the older restricted/unrestricted squat pair; this edition does not give that pair."
+  },
+  "catzoc": {
+    "paragraph": "2.2",
+    "page": "18",
+    "alsoSee": "NP100 page 19 ZOC table",
+    "meaning": "CATZOC describes position accuracy, depth accuracy and seafloor coverage of the survey behind an ENC or chart.",
+    "zones": {
+      "A1": {
+        "positionAccuracy": "±5 m + 5% depth",
+        "depthAccuracy": "0.50 m + 1% depth",
+        "seafloorCoverage": "Full area search. Significant seafloor features detected and depths measured."
+      },
+      "A2": {
+        "positionAccuracy": "±20 m",
+        "depthAccuracy": "1.00 m + 2% depth",
+        "seafloorCoverage": "Full area search. Significant seafloor features detected and depths measured."
+      },
+      "B": {
+        "positionAccuracy": "±50 m",
+        "depthAccuracy": "1.00 m + 2% depth",
+        "seafloorCoverage": "Full area search not achieved; uncharted hazardous features not expected but may exist."
+      },
+      "C": {
+        "positionAccuracy": "±500 m",
+        "depthAccuracy": "2.00 m + 5% depth",
+        "seafloorCoverage": "Full area search not achieved; uncharted hazardous features not expected but may exist."
+      },
+      "D": {
+        "positionAccuracy": "Worse than ZOC C",
+        "depthAccuracy": "Worse than ZOC C",
+        "seafloorCoverage": "Full area search not achieved; large depth anomalies may be expected."
+      },
+      "U": {
+        "positionAccuracy": "Unassessed",
+        "depthAccuracy": "Unassessed",
+        "seafloorCoverage": "Quality not assessed; other means are required."
+      }
+    },
+    "ukcUse": "For UKC, the depth-accuracy figure is applied as a negative allowance. D and U have no fixed formula in this table and need a user value.",
+    "mobileSeabed": "A ZOC class is valid for the survey date. In mobile seabed the actual depth may differ even if the survey is recent. NP100 1.14."
+  },
+  "blockCoefficient": {
+    "paragraph": "11.80",
+    "page": "231",
+    "cb": "Volume of displacement / (Length × Beam × Draught)",
+    "volumeOfDisplacement": "Displacement weight (tonnes) / water density",
+    "squatSense": "If Cb < 0.7 and the ship is on even keel, squat is usually greater aft. If Cb > 0.7, squat is usually greater forward. If trimmed, squat is generally greater at the end that was deeper when stopped."
+  },
+  "shallowWaterOnset": {
+    "paragraph": "11.79",
+    "page": "231",
+    "formula": "100% Onset Depth (m) = Speed (kn) × 0.17 × cubeRoot(Displacement (tonnes))",
+    "notes": [
+      "Applies to a single vessel in open water.",
+      "Speed loss starts to appear around 50% onset depth.",
+      "Effect becomes significant around 25–30% onset depth.",
+      "Steering is impaired, and acceleration or stopping takes longer."
+    ]
+  },
+  "squat": {
+    "paragraph": "11.80",
+    "page": "231",
+    "definition": "Squat is the decrease in under-keel clearance, or increase in draught, when a vessel is making way, or is stopped in moving water.",
+    "speedRelation": "Squat varies with the square of speed. A small speed reduction gives a large squat reduction.",
+    "veryShallowOpenWater": {
+      "appliesWhen": "Water depth about 1.1 to 1.4 times draught",
+      "formula": "Squat (m) = Cb × (Speed (kn))^2 / 100",
+      "status": "NP100 says this formula is not fully proven and gives only an estimate. Use with particular care."
+    },
+    "deeperWater": {
+      "above": "1.4 × draught",
+      "note": "NP100 says reliable formulae are not available above 1.4 × draught.",
+      "experience": [
+        "At depth 2 × draught, squat reduces to about 50–75% of the very-shallow formula.",
+        "At depth 3 × draught, squat reduces to about 25–50% of the very-shallow formula."
+      ]
+    },
+    "notInThisEdition": "This NP100 edition does not state the company-formulas 2×Cb×V^2/100 for restricted water and Cb×V^2/100 for unrestricted shallow water."
+  },
+  "underKeelClearance": {
+    "paragraph": "11.83",
+    "page": "233-234",
+    "formula": "Under-keel allowance + squat + draught = least charted depth + predicted tide + meteorological effect on tide height",
+    "allowanceIncludes": [
+      "Chart reliability, especially mobile seabed and sandwaves",
+      "Obstructions; depth over pipelines may stand as much as 2 m above the seabed",
+      "Movement in waves and swell. A ship of 50 m beam can increase draught by about 0.5 m for every 1 degree of roll",
+      "Excessive trim or list",
+      "Negative tidal surge",
+      "Long-period swell",
+      "Squat at the planned speed",
+      "Offshore tide-prediction error",
+      "Draught change from water density"
+    ],
+    "localRules": "If a port or national authority lays down a UKC or under-keel allowance, use that for the stated leg and speed. Do not transfer it to a different offshore passage."
+  },
+  "densityAndDraught": {
+    "paragraph": "6.33",
+    "page": "114",
+    "typicalOpenOceanSurface": "about 1.021 to 1.0275 g/cm3, lower near coasts",
+    "sinkageSaltToFresh": "Sinkage = ((densitySalt − densityFresh) / densityFresh) × (Displacement / TPC)",
+    "freshDraught": "DraughtFresh = (densitySalt / densityFresh) × DraughtSalt",
+    "symbols": {
+      "densitySalt": "Δs",
+      "densityFresh": "Δf",
+      "displacement": "W",
+      "tpc": "T, tons per unit immersion"
+    }
+  },
+  "northSeaDensityNP55": {
+    "book": "NP55",
+    "paragraph": "1.165",
+    "winterFebruary": {
+      "nwArea": "1.02750 g/cm3",
+      "ukCoast": "1.02725 g/cm3",
+      "netherlandsGermany": "1.02000–1.02700 g/cm3",
+      "skagerrak": "1.02700 g/cm3"
+    },
+    "summerAugust": {
+      "nwArea": "1.02600 g/cm3",
+      "ukCoast": "1.02550 g/cm3",
+      "netherlandsGermany": "1.02000–1.02500 g/cm3",
+      "skagerrak": "1.02300 g/cm3"
+    },
+    "note": "Coastal values off the Netherlands and Germany are lowered by river water. Port density still comes from the port paragraph when the pilot gives one."
+  },
+  "swedishSafeVerticalClearance": {
+    "book": "NP18",
+    "paragraph": "1.15",
+    "rule": "In Swedish waters, safe vertical clearance is the distance from mean high water to the lowest part of the bridge or overhead obstruction, reduced by a safety margin.",
+    "bridgeMargin": "0.5–2 m, depending on expected swell",
+    "powerCableMargin": "1.5–2.75 m, depending on voltage"
+  }
+}

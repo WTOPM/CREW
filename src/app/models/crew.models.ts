@@ -726,6 +726,8 @@ export interface AppData {
   ship: ShipInfo;
   /** Vessel telegraph / sea-speed table (Settings) — independent of Home voyage snapshots. */
   shipSpeeds: import('./ship-speeds.models').ShipSpeedTable;
+  /** ME RPM → FO mt/h chart points. Intermediate RPM is interpolated. */
+  shipFoCurve: import('./ship-speeds.models').ShipFoCurveRow[];
   crew: CrewMember[];
   /** Home/PDF arrival order when lists diverge (member ids). */
   crewArrivalOrder?: string[];
@@ -776,6 +778,8 @@ export interface AppData {
   reeferLibrary: import('./reefer.models').ReeferLibrarySettings;
   /** ETA voyage calculator — saved plans and working draft. */
   etaLibrary: import('./eta.models').EtaLibrarySettings;
+  /** Passage plan / UKC working library — independent of Home voyage snapshots. */
+  pplanLibrary: import('./pplan.models').PplanLibrarySettings;
   /** Fuel log from FO-VPC / SHAPOLI Excel (VPS report prep). */
   fuelLibrary: import('./fuel.models').FuelLibrarySettings;
   /** A&D report workspace (folder + draft under Fuel → A&D). */

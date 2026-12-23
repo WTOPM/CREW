@@ -1,6 +1,7 @@
 @if (open()) {
   <div class="modal-backdrop ship-speeds-backdrop">
     <div
+      #speedsModal
       class="modal ship-speeds-modal"
       role="dialog"
       aria-labelledby="ship-speeds-title"
@@ -20,8 +21,8 @@
         <div class="ship-speeds-modal__intro">
           <h3 id="ship-speeds-title">Ship speeds</h3>
           <p>
-            Fill once for this vessel — RPM, speed (kn) and FO consumption (mt/h, ME+AE) for each
-            telegraph order. Kept with Settings (not tied to voyage Save/Load).
+            Ahead and stop: RPM, speed (kn) and FO (mt/h, ME+AE). Astern: RPM and speed.
+            Intermediate RPM consumption is calculated. Kept with Settings (not tied to voyage Save/Load).
           </p>
         </div>
         <span class="ship-speeds-modal__chip"
@@ -49,7 +50,10 @@
                   <input
                     type="text"
                     class="ship-speeds-table__input"
-                    inputmode="decimal"
+                    [appDecimalStep]="1"
+                    [appDecimalStepMin]="0"
+                    [attr.data-speed-id]="row.id"
+                    data-speed-field="rpm"
                     [ngModel]="row.rpm"
                     (ngModelChange)="onRpmChange(row.id, $event)"
                     (blur)="onRpmBlur(row.id, $event)"
@@ -61,7 +65,10 @@
                   <input
                     type="text"
                     class="ship-speeds-table__input"
-                    inputmode="decimal"
+                    [appDecimalStep]="0.1"
+                    [appDecimalStepMin]="0"
+                    [attr.data-speed-id]="row.id"
+                    data-speed-field="speedKn"
                     [ngModel]="row.speedKn"
                     (ngModelChange)="onSpeedChange(row.id, $event)"
                     (blur)="onSpeedBlur(row.id, $event)"
@@ -70,25 +77,90 @@
                   />
                 </td>
                 <td class="ship-speeds-table__fo">
-                  <input
-                    type="text"
-                    class="ship-speeds-table__input"
-                    inputmode="decimal"
-                    [ngModel]="row.foMtH"
-                    (ngModelChange)="onFoChange(row.id, $event)"
-                    (blur)="onFoBlur(row.id, $event)"
-                    placeholder="—"
-                    [attr.aria-label]="row.label + ' FO mt per hour'"
-                  />
+                  @if (usesFo(row.id)) {
+                    <input
+                      type="text"
+                      class="ship-speeds-table__input"
+                      [appDecimalStep]="0.01"
+                      [appDecimalStepMin]="0"
+                      [attr.data-speed-id]="row.id"
+                      data-speed-field="foMtH"
+                      [ngModel]="row.foMtH"
+                      (ngModelChange)="onFoChange(row.id, $event)"
+                      (blur)="onFoBlur(row.id, $event)"
+                      [placeholder]="foPlaceholder(row.rpm, row.foMtH)"
+                      [attr.aria-label]="row.label + ' FO mt per hour'"
+                    />
+                  }
                 </td>
               </tr>
             }
           </tbody>
         </table>
+
+        <div class="ship-fo-curve">
+          <div class="ship-fo-curve__head">
+            <h4>FO consumption by RPM</h4>
+            <button
+              type="button"
+              class="ship-fo-curve__add"
+              title="Add RPM"
+              (click)="addFoRow()"
+            >
+              +
+            </button>
+          </div>
+          <p class="ship-fo-curve__hint">
+            Enter the main RPM and consumption. Leave FO empty on a middle RPM — it is filled from the
+            neighbours.
+          </p>
+          @if (!foCurve().length) {
+            <p class="ship-fo-curve__empty">No extra RPM points. Telegraph FO above is enough, or add the vessel chart rows.</p>
+          }
+          @for (row of foCurve(); track row.id) {
+            <div class="ship-fo-curve__row">
+              <span>ME</span>
+              <input
+                type="text"
+                [appDecimalStep]="1"
+                [appDecimalStepMin]="0"
+                [attr.data-fo-id]="row.id"
+                data-fo-field="rpm"
+                [ngModel]="row.rpm"
+                (ngModelChange)="onFoCurveRpm(row.id, $event)"
+                placeholder="RPM"
+                aria-label="ME RPM"
+              />
+              <span>RPM + AE ~</span>
+              <input
+                type="text"
+                [appDecimalStep]="0.01"
+                [appDecimalStepMin]="0"
+                [attr.data-fo-id]="row.id"
+                data-fo-field="foMtH"
+                [ngModel]="row.foMtH"
+                (ngModelChange)="onFoCurveFo(row.id, $event)"
+                [placeholder]="foPlaceholder(row.rpm, row.foMtH)"
+                aria-label="FO mt per hour"
+              />
+              <span>mt/h</span>
+              <button
+                type="button"
+                class="ship-fo-curve__remove"
+                title="Remove"
+                (click)="removeFoRow(row.id)"
+              >
+                ×
+              </button>
+            </div>
+          }
+        </div>
       </div>
 
       <div class="modal-actions ship-speeds-modal__actions">
-        <button type="button" class="btn btn-primary" (click)="onClose()">Done</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="onClose()">
+          Done
+        </button>
       </div>
     </div>
   </div>

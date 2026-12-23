@@ -1,0 +1,82 @@
+<div class="ppl">
+  @if (error()) {
+    <p class="ppl-error">{{ error() }}</p>
+  } @else if (!ready()) {
+    <p class="ppl-hint">Loading port library…</p>
+  } @else {
+    <p class="ppl-lead">
+      Departure and arrival ports from Home. If the name does not match, choose the pilot port.
+    </p>
+    <div class="ppl-grid">
+      <article class="ppl-card">
+        <span class="ppl-side">From</span>
+        <strong>{{ depQuery() || '—' }}</strong>
+        <label>
+          Pilot port
+          <app-pplan-pilot-port-select
+            [ports]="portOptions()"
+            [homePorts]="homePorts()"
+            [value]="depOverrideId() || depPort()?.id || ''"
+            (valueChange)="onDep($event)"
+          />
+        </label>
+        @if (depPort(); as port) {
+          <p class="ppl-match">
+            @if (portCode(port)) {
+              <span class="ppl-code">{{ portCode(port) }}</span>
+            }
+            {{ port.name }} · {{ port.book }} {{ port.paragraph }}
+          </p>
+          @if (port.position) {
+            <p>{{ port.position }}</p>
+          }
+          @if (port.depthNote) {
+            <p class="ppl-note">{{ port.depthNote }}</p>
+          }
+        } @else {
+          <p class="ppl-miss">No pilot port matched</p>
+        }
+      </article>
+
+      <article class="ppl-card">
+        <span class="ppl-side">To</span>
+        <strong>{{ arrQuery() || '—' }}</strong>
+        <label>
+          Pilot port
+          <app-pplan-pilot-port-select
+            [ports]="portOptions()"
+            [homePorts]="homePorts()"
+            [value]="arrOverrideId() || arrPort()?.id || ''"
+            (valueChange)="onArr($event)"
+          />
+        </label>
+        @if (arrPort(); as port) {
+          <p class="ppl-match">
+            @if (portCode(port)) {
+              <span class="ppl-code">{{ portCode(port) }}</span>
+            }
+            {{ port.name }} · {{ port.book }} {{ port.paragraph }}
+          </p>
+          @if (port.position) {
+            <p>{{ port.position }}</p>
+          }
+          @if (port.depthNote) {
+            <p class="ppl-note">{{ port.depthNote }}</p>
+          }
+        } @else {
+          <p class="ppl-miss">No pilot port matched</p>
+        }
+      </article>
+    </div>
+
+    <div class="ppl-actions">
+      <button type="button" class="btn btn-secondary" (click)="fillPublications.emit()">
+        Fill publications from ports
+      </button>
+    </div>
+    <p class="ppl-hint">
+      Reporting, bridges, pilotage and anchorages are chosen in those sections with From ports.
+      VHF channels are often only in ALRS Volume 6.
+    </p>
+  }
+</div>

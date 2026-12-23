@@ -1,0 +1,1027 @@
+<div class="page pplan-page">
+  <header class="pplan-page-header">
+    <div class="pplan-page-header__text">
+      <a routerLink="/" class="back-link">Home</a>
+      <h1>P.PLAN</h1>
+    </div>
+    <div class="pplan-page-header__actions">
+      <button
+        type="button"
+        class="btn btn-secondary pplan-archive-btn pplan-archive-btn--new"
+        title="Start a new voyage plan and keep reports and bridges"
+        (click)="startNewPlan()"
+      >
+        <span>New plan</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary pplan-archive-btn pplan-archive-btn--save"
+        title="Save this voyage plan"
+        (click)="archiveSaveOpen.set(true)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"
+          />
+        </svg>
+        <span>Save plan</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary pplan-archive-btn pplan-archive-btn--load"
+        title="Load a saved voyage plan"
+        (click)="archiveLoadOpen.set(true)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v2H8v-2zm0 4h8v2H8v-2zm0-8h5v2H8V9z"
+          />
+        </svg>
+        <span>Load plan</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary pplan-settings-btn"
+        title="Settings"
+        aria-label="Settings"
+        (click)="openSettings()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"
+          />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  @if (portEtaMismatch()) {
+    <div class="pplan-banner pplan-banner--warn" role="status">
+      Home ports do not match ETA ({{ headerPorts().etaFrom }} → {{ headerPorts().etaTo }}).
+    </div>
+  }
+
+  <section class="pplan-drop-row pplan-drop-row--condition" aria-label="Condition Summary import">
+    <div
+      class="pplan-drop"
+      [class.pplan-drop--over]="dropOver() === 'condition'"
+      [class.pplan-drop--filled]="!!draft().conditionSummarySourceName"
+      role="button"
+      tabindex="0"
+      (click)="pickConditionFile()"
+      (keydown.enter)="pickConditionFile()"
+      (keydown.space)="$event.preventDefault(); pickConditionFile()"
+      (dragover)="onDropOver($event, 'condition')"
+      (dragleave)="onDropLeave($event, 'condition')"
+      (drop)="onConditionDrop($event)"
+    >
+      <strong>Condition Summary</strong>
+      <span class="pplan-drop__hint">
+        {{ draft().conditionSummarySourceName || 'Drop MACS3 PDF here' }}
+      </span>
+    </div>
+    <input
+      #conditionFile
+      type="file"
+      accept=".pdf,application/pdf"
+      hidden
+      (change)="onConditionFileInput($event)"
+    />
+  </section>
+
+  <section class="pplan-drop-row" aria-label="Tide tables by port">
+    <div
+      class="pplan-drop pplan-drop--tide"
+      [class.pplan-drop--over]="dropOver() === 'tideDep'"
+      [class.pplan-drop--filled]="tideDrop('dep').loaded"
+      [class.pplan-drop--missing]="!tideDrop('dep').loaded"
+      role="button"
+      tabindex="0"
+      (click)="pickTideFile('dep')"
+      (keydown.enter)="pickTideFile('dep')"
+      (keydown.space)="$event.preventDefault(); pickTideFile('dep')"
+      (dragover)="onDropOver($event, 'tideDep')"
+      (dragleave)="onDropLeave($event, 'tideDep')"
+      (drop)="onTideDrop($event, 'dep')"
+    >
+      <span class="pplan-drop__top">
+        <strong>Dep {{ headerPorts().depPort }}</strong>
+        <span class="pplan-drop__badge" [class.pplan-drop__badge--on]="tideDrop('dep').loaded">
+          {{ tideDrop('dep').loaded ? 'Loaded' : 'Not loaded' }}
+        </span>
+      </span>
+      <span class="pplan-drop__hint">{{ tideDrop('dep').detail }}</span>
+      @if (tideDrop('dep').files) {
+        <span class="pplan-drop__file">{{ tideDrop('dep').files }}</span>
+      }
+    </div>
+    <div
+      class="pplan-drop pplan-drop--tide"
+      [class.pplan-drop--over]="dropOver() === 'tideArr'"
+      [class.pplan-drop--filled]="tideDrop('arr').loaded"
+      [class.pplan-drop--missing]="!tideDrop('arr').loaded"
+      role="button"
+      tabindex="0"
+      (click)="pickTideFile('arr')"
+      (keydown.enter)="pickTideFile('arr')"
+      (keydown.space)="$event.preventDefault(); pickTideFile('arr')"
+      (dragover)="onDropOver($event, 'tideArr')"
+      (dragleave)="onDropLeave($event, 'tideArr')"
+      (drop)="onTideDrop($event, 'arr')"
+    >
+      <span class="pplan-drop__top">
+        <strong>Arr {{ headerPorts().arrPort }}</strong>
+        <span class="pplan-drop__badge" [class.pplan-drop__badge--on]="tideDrop('arr').loaded">
+          {{ tideDrop('arr').loaded ? 'Loaded' : 'Not loaded' }}
+        </span>
+      </span>
+      <span class="pplan-drop__hint">{{ tideDrop('arr').detail }}</span>
+      @if (tideDrop('arr').files) {
+        <span class="pplan-drop__file">{{ tideDrop('arr').files }}</span>
+      }
+    </div>
+    <input
+      #tideDepFile
+      type="file"
+      accept=".pdf,application/pdf"
+      multiple
+      hidden
+      (change)="onTideFileInput($event, 'dep')"
+    />
+    <input
+      #tideArrFile
+      type="file"
+      accept=".pdf,application/pdf"
+      multiple
+      hidden
+      (change)="onTideFileInput($event, 'arr')"
+    />
+  </section>
+
+  <div class="pplan-accordions" role="list">
+    <section class="pplan-acc" [class.pplan-acc--open]="isOpen('voyage')" role="listitem">
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('voyage')"
+        (click)="togglePanel('voyage')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">Voyage</span>
+        <span class="pplan-acc__meta"
+          >{{ headerPorts().voyage }} · {{ headerPorts().depPort }} →
+          {{ headerPorts().arrPort }}</span
+        >
+      </button>
+      @if (isOpen('voyage')) {
+        <div class="pplan-acc__body">
+          <div class="pplan-voyage-meta">
+            <label class="pplan-voyage-field">
+              <span class="pplan-meta-label">Voyage</span>
+              <input
+                type="text"
+                [ngModel]="ship().voyageNumber"
+                (ngModelChange)="onVoyageNumber($event)"
+              />
+            </label>
+            <div>
+              <span class="pplan-meta-label">From</span>
+              <strong>{{ headerPorts().depPort }}</strong>
+            </div>
+            <div>
+              <span class="pplan-meta-label">Departure</span>
+              <strong>{{ headerPorts().depDate }}</strong>
+            </div>
+            <div>
+              <span class="pplan-meta-label">To</span>
+              <strong>{{ headerPorts().arrPort }}</strong>
+            </div>
+            <div>
+              <span class="pplan-meta-label">Arrival</span>
+              <strong>{{ headerPorts().arrDate }}</strong>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="pplan-acc" [class.pplan-acc--open]="isOpen('ports')" role="listitem">
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('ports')"
+        (click)="togglePanel('ports')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">Port library</span>
+        <span class="pplan-acc__meta">{{ portLibrarySummary() }}</span>
+      </button>
+      @if (isOpen('ports')) {
+        <div class="pplan-acc__body">
+          <app-pplan-port-library
+            [ready]="pilotReady()"
+            [error]="pilotError()"
+            [depQuery]="headerPorts().depPort"
+            [arrQuery]="headerPorts().arrPort"
+            [depPort]="matchedDepPort()"
+            [arrPort]="matchedArrPort()"
+            [portOptions]="pilotPorts()"
+            [homePorts]="ports()"
+            [depOverrideId]="draft().libraryDepPortId"
+            [arrOverrideId]="draft().libraryArrPortId"
+            (depOverride)="onLibraryDepPort($event)"
+            (arrOverride)="onLibraryArrPort($event)"
+            (fillPublications)="fillPublicationsFromPorts()"
+          />
+        </div>
+      }
+    </section>
+
+    <section class="pplan-acc" [class.pplan-acc--open]="isOpen('security')" role="listitem">
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('security')"
+        (click)="togglePanel('security')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.7 Ship security</span>
+        <span class="pplan-acc__meta">{{ securitySummary() }}</span>
+      </button>
+      @if (isOpen('security')) {
+        <div class="pplan-acc__body">
+          <p class="pplan-security-lead">
+            Security measures during the passage (implementing higher security level, etc)
+          </p>
+          <label class="pplan-security-field">
+            MARSEC level
+            <select
+              [ngModel]="draft().marsecLevel"
+              (ngModelChange)="onMarsecLevel($event)"
+            >
+              @for (lvl of marsecLevels; track lvl) {
+                <option [value]="lvl">{{ marsecLabel(lvl) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--condition"
+      [class.pplan-acc--open]="isOpen('condition')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('condition')"
+        (click)="togglePanel('condition')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">Condition</span>
+        <span class="pplan-acc__meta">{{ conditionSummary() }}</span>
+      </button>
+      @if (isOpen('condition')) {
+        <div class="pplan-acc__body">
+          <div class="pplan-shared-grid">
+            <label>
+              Draft FWD [m]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="ukc().draftFwdM"
+                (ngModelChange)="onDraftEnd('draftFwdM', $event)"
+              />
+            </label>
+            <label>
+              Draft AFT [m]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="ukc().draftAftM"
+                (ngModelChange)="onDraftEnd('draftAftM', $event)"
+              />
+            </label>
+            <label>
+              Draft Mid [m]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().draftMidM"
+                (ngModelChange)="patchLoading('draftMidM', $event)"
+              />
+            </label>
+            <label>
+              Displacement [t]
+              <input
+                type="text"
+                [appDecimalStep]="1"
+                [appDecimalStepMin]="0"
+                [ngModel]="ukc().displacementT"
+                (ngModelChange)="patchUkcShared('displacementT', $event)"
+              />
+            </label>
+            <label>
+              Density Dep
+              <input
+                type="text"
+                [appDecimalStep]="0.001"
+                [appDecimalStepMin]="0"
+                [ngModel]="ukc().densityDep"
+                (ngModelChange)="patchUkcShared('densityDep', $event)"
+              />
+            </label>
+            <label>
+              Density Sea
+              <input
+                type="text"
+                [appDecimalStep]="0.001"
+                [appDecimalStepMin]="0"
+                [ngModel]="ukc().densitySea"
+                (ngModelChange)="patchUkcShared('densitySea', $event)"
+              />
+            </label>
+            <label>
+              Density Arr
+              <input
+                type="text"
+                [appDecimalStep]="0.001"
+                [appDecimalStepMin]="0"
+                [ngModel]="ukc().densityArr"
+                (ngModelChange)="patchUkcShared('densityArr', $event)"
+              />
+            </label>
+            <label>
+              Bunkers [mt]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().bunkersMt"
+                (ngModelChange)="patchLoading('bunkersMt', $event)"
+              />
+            </label>
+            <label>
+              GM' [m]
+              <input
+                type="text"
+                [appDecimalStep]="0.01"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().gmCorrectedM"
+                (ngModelChange)="patchLoading('gmCorrectedM', $event)"
+              />
+            </label>
+            <label>
+              Cargo [t]
+              <input
+                type="text"
+                [appDecimalStep]="1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().cargoMt"
+                (ngModelChange)="patchLoading('cargoMt', $event)"
+              />
+            </label>
+            <label>
+              Ballast [t]
+              <input
+                type="text"
+                [appDecimalStep]="1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().ballastWaterT"
+                (ngModelChange)="patchLoading('ballastWaterT', $event)"
+              />
+            </label>
+            <label>
+              Fresh water [t]
+              <input
+                type="text"
+                [appDecimalStep]="1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().freshWaterT"
+                (ngModelChange)="patchLoading('freshWaterT', $event)"
+              />
+            </label>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="pplan-acc" [class.pplan-acc--open]="isOpen('bunkers')" role="listitem">
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('bunkers')"
+        (click)="togglePanel('bunkers')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.2 Bunker reserve</span>
+        <span class="pplan-acc__meta">{{ bunkerSummary() }}</span>
+      </button>
+      @if (isOpen('bunkers')) {
+        <div class="pplan-acc__body">
+          <app-pplan-bunker-reserve />
+        </div>
+      }
+    </section>
+
+    <section class="pplan-acc" [class.pplan-acc--open]="isOpen('ukc')" role="listitem">
+      <div class="pplan-acc__bar">
+        <button
+          type="button"
+          class="pplan-acc__trigger"
+          [attr.aria-expanded]="isOpen('ukc')"
+          (click)="togglePanel('ukc')"
+        >
+          <span class="pplan-acc__chevron" aria-hidden="true"></span>
+          <span class="pplan-acc__title">UKC</span>
+          <span class="pplan-acc__meta">{{ ukcSummary() }}</span>
+        </button>
+      </div>
+      @if (isOpen('ukc')) {
+        <div class="pplan-acc__body">
+          <div class="pplan-acc__toolbar">
+            <button type="button" class="btn btn-ghost" (click)="applyCsvPresets()">
+              Fill WP Dep / Sea / Arr
+            </button>
+          </div>
+
+          @if (!csvPoints().length) {
+            <p class="pplan-hint">Import Route CSV in ETA</p>
+          }
+
+          <div class="pplan-ukc-scroll">
+            <table class="pplan-ukc-table">
+              <thead>
+                <tr>
+                  <th class="pplan-ukc-table__name">Parameter</th>
+                  <th>Unit</th>
+                  @for (leg of legs; track leg) {
+                    <th>{{ legLabels[leg] }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Max transit speed</td>
+                  <td>[kn]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <select
+                        [ngModel]="ukc().legs[leg].speedOrderId"
+                        (ngModelChange)="onSpeedOrder(leg, $event)"
+                      >
+                        @for (id of speedOrderIds; track id) {
+                          <option [value]="id">{{ speedLabels[id] }}</option>
+                        }
+                      </select>
+                      <input
+                        class="pplan-ukc-kn"
+                        type="text"
+                        [appDecimalStep]="0.1"
+                        [appDecimalStepMin]="0"
+                        [ngModel]="resolvedSpeedKn(leg)"
+                        (ngModelChange)="patchLeg(leg, { maxTransitSpeedKn: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Max static draft</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input type="text" [value]="staticDraft()" readonly class="pplan-ro" />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>List / heel</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.01"
+                        [appDecimalStepMin]="0"
+                        [ngModel]="ukc().legs[leg].listAllowanceM"
+                        (ngModelChange)="patchLeg(leg, { listAllowanceM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>CSV WP (min depth)</td>
+                  <td>[#]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <select
+                        [ngModel]="ukc().legs[leg].csvPointIndex"
+                        (ngModelChange)="onCsvPoint(leg, $event)"
+                        [disabled]="!csvPoints().length"
+                      >
+                        <option value="">—</option>
+                        @for (pt of csvPoints(); track pt.index) {
+                          <option [value]="pt.index">
+                            {{ pt.index }} — {{ pt.name || 'WP' }}
+                          </option>
+                        }
+                      </select>
+                      @if (csvCoordsLabel(leg).lat) {
+                        <div class="pplan-coords">
+                          {{ csvCoordsLabel(leg).lat }}
+                          <br />
+                          {{ csvCoordsLabel(leg).lon }}
+                        </div>
+                      }
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Chart depth</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.1"
+                        [appDecimalStepMin]="0"
+                        [ngModel]="ukc().legs[leg].chartDepthM"
+                        (ngModelChange)="onChartDepth(leg, $event)"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>CATZOC</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <select
+                        [ngModel]="ukc().legs[leg].catzoc"
+                        (ngModelChange)="onCatzoc(leg, $event)"
+                      >
+                        @for (c of catzocCodes; track c) {
+                          <option [value]="c">{{ catzocLabels[c] }}</option>
+                        }
+                      </select>
+                      <input
+                        type="text"
+                        class="pplan-ukc-kn"
+                        [appDecimalStep]="0.01"
+                        [ngModel]="ukc().legs[leg].catzocAllowanceM"
+                        (ngModelChange)="patchLeg(leg, { catzocAllowanceM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Tide height</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.1"
+                        [ngModel]="ukc().legs[leg].tideHeightM"
+                        (ngModelChange)="patchLeg(leg, { tideHeightM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Sea state</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.1"
+                        [appDecimalStepMin]="0"
+                        [ngModel]="ukc().legs[leg].seaStateAllowanceM"
+                        (ngModelChange)="patchLeg(leg, { seaStateAllowanceM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Master correction</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.01"
+                        [ngModel]="ukc().legs[leg].masterCorrectionM"
+                        (ngModelChange)="patchLeg(leg, { masterCorrectionM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Overhead</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.1"
+                        [appDecimalStepMin]="0"
+                        [ngModel]="ukc().legs[leg].overheadObstructionM"
+                        (ngModelChange)="patchLeg(leg, { overheadObstructionM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td>Required UHC</td>
+                  <td>[m]</td>
+                  @for (leg of legs; track leg) {
+                    <td>
+                      <input
+                        type="text"
+                        [appDecimalStep]="0.1"
+                        [appDecimalStepMin]="0"
+                        [ngModel]="ukc().legs[leg].requiredUhcM"
+                        (ngModelChange)="patchLeg(leg, { requiredUhcM: $event })"
+                      />
+                    </td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--publications"
+      [class.pplan-acc--open]="isOpen('publications')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('publications')"
+        (click)="togglePanel('publications')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">Publications</span>
+        <span class="pplan-acc__meta">{{ publicationsSummary() }}</span>
+      </button>
+      @if (isOpen('publications')) {
+        <div class="pplan-acc__body">
+          <div class="pplan-shared-grid">
+            <label class="pplan-span2">
+              Admiralty Sailing Directions
+              <input
+                type="text"
+                [ngModel]="publications().admiraltySailingDirections"
+                (ngModelChange)="patchPublication('admiraltySailingDirections', $event)"
+              />
+            </label>
+            <label class="pplan-span2">
+              List of Lights
+              <input
+                type="text"
+                [ngModel]="publications().admiraltyListOfLights"
+                (ngModelChange)="patchPublication('admiraltyListOfLights', $event)"
+              />
+            </label>
+            <label class="pplan-span2">
+              List of Radio Signals
+              <input
+                type="text"
+                [ngModel]="publications().admiraltyListOfRadioSignals"
+                (ngModelChange)="patchPublication('admiraltyListOfRadioSignals', $event)"
+              />
+            </label>
+            <label>
+              NAVTEX Areas
+              <input
+                type="text"
+                [ngModel]="publications().navtexAreas"
+                (ngModelChange)="patchPublication('navtexAreas', $event)"
+              />
+            </label>
+            <label>
+              Tide Tables
+              <input
+                type="text"
+                [ngModel]="publications().admiraltyTideTables"
+                (ngModelChange)="patchPublication('admiraltyTideTables', $event)"
+              />
+            </label>
+            <label class="pplan-span2">
+              Pilot / Routeing Charts
+              <input
+                type="text"
+                [ngModel]="publications().pilotRouteingCharts"
+                (ngModelChange)="patchPublication('pilotRouteingCharts', $event)"
+              />
+            </label>
+            <label class="pplan-span2">
+              Others
+              <input
+                type="text"
+                [ngModel]="publications().others"
+                (ngModelChange)="patchPublication('others', $event)"
+              />
+            </label>
+            <label class="pplan-span2">
+              NAVAREA note
+              <input
+                type="text"
+                [ngModel]="publications().navareaNote"
+                (ngModelChange)="patchPublication('navareaNote', $event)"
+              />
+            </label>
+            <label>
+              Weather routeing
+              <select
+                [ngModel]="publications().weatherRouteing"
+                (ngModelChange)="patchPublication('weatherRouteing', $event)"
+              >
+                <option value="">—</option>
+                <option value="available">available</option>
+                <option value="not available">not available</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      }
+    </section>
+
+    @for (sec of passageSections; track sec.id) {
+      <section
+        class="pplan-acc pplan-acc--passage"
+        [class.pplan-acc--open]="isOpen(sec.id)"
+        role="listitem"
+      >
+        <div class="pplan-acc__bar">
+          <button
+            type="button"
+            class="pplan-acc__trigger"
+            [attr.aria-expanded]="isOpen(sec.id)"
+            (click)="togglePanel(sec.id)"
+          >
+            <span class="pplan-acc__chevron" aria-hidden="true"></span>
+            <span class="pplan-acc__title">{{ sec.title }}</span>
+            <span class="pplan-acc__meta">{{ passageSummary(sec.id) }}</span>
+          </button>
+          @if (sec.id === 'reporting' || sec.id === 'bridges') {
+            <button
+              type="button"
+              class="pplan-acc__ports"
+              title="From route"
+              (click)="fillFromRoute(sec.id, $event)"
+            >
+              From route
+            </button>
+          }
+          <button
+            type="button"
+            class="pplan-acc__ports"
+            title="From ports"
+            (click)="openLibraryPicks(sec.id, $event)"
+          >
+            From ports
+            @if (libraryCount(sec.id)) {
+              <span class="pplan-acc__badge">{{ libraryCount(sec.id) }}</span>
+            }
+          </button>
+          <button
+            type="button"
+            class="pplan-acc__presets"
+            title="Presets"
+            aria-label="Presets"
+            (click)="openPresets(sec.id, $event)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                fill="currentColor"
+                d="M5 3h11.2L21 7.8V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 1.2v5.3h8.2V4.2H7zm1.4 1.2h5.4v2.9H8.4V5.4zM8 13.2h8V19H8v-5.8z"
+              />
+            </svg>
+            @if (catalogs()[sec.id].length) {
+              <span class="pplan-acc__badge">{{ catalogs()[sec.id].length }}</span>
+            }
+          </button>
+        </div>
+        @if (isOpen(sec.id)) {
+          <div class="pplan-acc__body">
+            <app-pplan-passage-section
+              [meta]="sec"
+              [rows]="passageRows(sec.id)"
+              [showMinClearance]="sec.id === 'bridges'"
+              [minBridgeClearance]="requiredBridgeClearance()"
+              [waypointChoices]="reportingWaypointChoices()"
+              (addRow)="onAddPassageRow(sec.id)"
+              (removeRow)="onRemovePassageRow(sec.id, $event)"
+              (patchRow)="onPatchPassageRow(sec.id, $event)"
+              (saveRowToCatalog)="onSaveRowToCatalog(sec.id, $event)"
+            />
+          </div>
+        }
+      </section>
+    }
+
+    <section
+      class="pplan-acc pplan-acc--tides"
+      [class.pplan-acc--open]="isOpen('tides')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('tides')"
+        (click)="togglePanel('tides')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.21 Tide schedule</span>
+        <span class="pplan-acc__meta">{{ tideSummary() }}</span>
+      </button>
+      @if (isOpen('tides')) {
+        <div class="pplan-acc__body">
+          @if (!tideDrop('arr').loaded) {
+            <p class="pplan-hint">Arrival tide table is not loaded. The schedule stays empty and arrival UKC tide is 0.</p>
+          } @else if (tide().station) {
+            <p class="pplan-tide-station">{{ tide().station }}</p>
+          }
+          @if (tideDrop('arr').loaded && !tide().days.length) {
+            <p class="pplan-hint">Hourly table is loaded. Drop the HW/LW PDF on the arrival zone for the schedule.</p>
+          }
+          @if (tideDrop('arr').loaded && tide().days.length) {
+            <div class="pplan-ukc-scroll">
+              <table class="pplan-tide-table">
+                <thead>
+                  <tr>
+                    <th class="pplan-tide-table__corner">HW / LW<br />Date</th>
+                    @for (d of tideGrid().shortDates; track d; let c = $index) {
+                      <th>{{ d }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of tideGrid().rows; track row.label) {
+                    <tr>
+                      <td class="pplan-tide-table__date">{{ row.label }}</td>
+                      @for (cell of row.cells; track cell.date) {
+                        <td>
+                          @if (cell.eventIndex != null) {
+                            <div class="pplan-tide-cell">
+                              <input
+                                type="text"
+                                appTimeStep
+                                [ngModel]="cell.time"
+                                (ngModelChange)="
+                                  onPatchTideEvent(cell.date, cell.eventIndex, 'time', $event)
+                                "
+                              />
+                              <span>/</span>
+                              <input
+                                type="text"
+                                class="pplan-tide-h"
+                                [appDecimalStep]="0.1"
+                                [appDecimalStepButtons]="false"
+                                [ngModel]="cell.heightM"
+                                (ngModelChange)="
+                                  onPatchTideEvent(cell.date, cell.eventIndex, 'heightM', $event)
+                                "
+                              />
+                            </div>
+                          } @else {
+                            <span class="pplan-tide-dash">{{ cell.text }}</span>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--waypoints"
+      [class.pplan-acc--open]="isOpen('waypoints')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('waypoints')"
+        (click)="togglePanel('waypoints')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.25 Waypoint list</span>
+        <span class="pplan-acc__meta">{{ waypointSummary() }}</span>
+      </button>
+      @if (isOpen('waypoints')) {
+        <div class="pplan-acc__body">
+          <app-pplan-waypoint-list
+            [list]="waypointList()"
+            [etaCsvCount]="csvPoints().length"
+            (syncFromEta)="syncWaypointsFromEta()"
+            (toggleHidden)="onToggleWaypointHidden($event)"
+            (patchRow)="onPatchWaypoint($event)"
+          />
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--generate"
+      [class.pplan-acc--open]="isOpen('generate')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('generate')"
+        (click)="togglePanel('generate')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">Generate</span>
+        <span class="pplan-acc__meta">2M-0103 · 2M-0101</span>
+      </button>
+      @if (isOpen('generate')) {
+        <div class="pplan-acc__body">
+          <div class="pplan-gen-folder">
+            <div class="pplan-gen-folder__path">
+              <span class="pplan-meta-label">Folder</span>
+              <strong>{{ outputFolder() || '—' }}</strong>
+            </div>
+            <button type="button" class="btn btn-ghost" (click)="pickOutputFolder()">
+              Choose
+            </button>
+          </div>
+
+          <div class="pplan-gen-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="generateBusy()"
+              (click)="generateUkc()"
+            >
+              UKC Excel
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="generateBusy()"
+              (click)="generateVoyagePlan()"
+            >
+              Voyage Plan Word
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+<app-pplan-settings-modal [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+
+<app-pplan-library-pick-modal
+  [open]="!!libraryPickSection()"
+  [meta]="libraryPickMeta()"
+  [choices]="libraryPickChoices()"
+  [atCap]="libraryPickAtCap()"
+  [depLabel]="matchedDepPort()?.name || headerPorts().depPort"
+  [arrLabel]="matchedArrPort()?.name || headerPorts().arrPort"
+  (closed)="libraryPickSection.set(null)"
+  (apply)="onLibraryPick($event)"
+/>
+
+<app-pplan-preset-modal
+  [open]="!!presetSection()"
+  [meta]="presetMeta()"
+  [catalog]="presetCatalog()"
+  [portOptions]="portNames()"
+  [atCap]="presetAtCap()"
+  [defaultPort]="presetDefaultPort()"
+  (closed)="presetSection.set(null)"
+  (apply)="onPresetApply($event)"
+  (add)="onPresetAdd($event)"
+  (update)="onPresetUpdate($event)"
+  (remove)="onPresetRemove($event)"
+/>
+
+<app-pplan-archive-modals
+  [showSave]="archiveSaveOpen()"
+  [showLoad]="archiveLoadOpen()"
+  (closeSave)="archiveSaveOpen.set(false)"
+  (closeLoad)="archiveLoadOpen.set(false)"
+/>

@@ -1,0 +1,110 @@
+@if (open() && meta(); as section) {
+  <div class="modal-backdrop">
+    <div
+      class="modal pplan-preset-modal"
+      role="dialog"
+      [attr.aria-label]="section.title + ' presets'"
+      appClickOutside
+      (appClickOutside)="onClose()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="ppm-head">
+        <h3>{{ section.title }}</h3>
+        <button type="button" class="btn btn-ghost" (click)="onClose()">Close</button>
+      </header>
+
+      <div class="ppm-toolbar">
+        <input
+          class="ppm-filter"
+          type="text"
+          list="ppm-port-filter"
+          [ngModel]="portFilter()"
+          (ngModelChange)="portFilter.set($event)"
+          placeholder="Filter by port"
+        />
+        <datalist id="ppm-port-filter">
+          @for (p of uniquePorts(); track p) {
+            <option [value]="p"></option>
+          }
+        </datalist>
+        <button type="button" class="btn btn-primary" (click)="startAdd()">Add</button>
+      </div>
+
+      @if (showForm()) {
+        <div class="ppm-form">
+          <label>
+            Port
+            <input
+              type="text"
+              list="ppm-port-draft"
+              [ngModel]="draftNearPort()"
+              (ngModelChange)="draftNearPort.set($event)"
+            />
+          </label>
+          <datalist id="ppm-port-draft">
+            @for (p of uniquePorts(); track p) {
+              <option [value]="p"></option>
+            }
+          </datalist>
+          @for (col of section.columns; track col.key) {
+            <label>
+              {{ col.label }}
+              @if (isClearance(col.key)) {
+                <input
+                  type="text"
+                  [appDecimalStep]="0.1"
+                  [appDecimalStepMin]="0"
+                  [ngModel]="draftFields()[col.key] || ''"
+                  (ngModelChange)="patchDraft(col.key, $event)"
+                />
+              } @else {
+                <input
+                  type="text"
+                  [ngModel]="draftFields()[col.key] || ''"
+                  (ngModelChange)="patchDraft(col.key, $event)"
+                />
+              }
+            </label>
+          }
+          <div class="ppm-form__actions">
+            <button type="button" class="btn btn-primary" (click)="submitForm()">
+              {{ editingId() ? 'Save' : 'Add' }}
+            </button>
+            <button type="button" class="btn btn-ghost" (click)="cancelForm()">Cancel</button>
+          </div>
+        </div>
+      }
+
+      @if (!filtered().length) {
+        <p class="ppm-empty">No presets</p>
+      } @else {
+        <ul class="ppm-list">
+          @for (item of filtered(); track item.id) {
+            <li class="ppm-item">
+              <div class="ppm-item__text">
+                @if (item.nearPort) {
+                  <span class="ppm-port">{{ item.nearPort }}</span>
+                }
+                <span>{{ summary(item) }}</span>
+              </div>
+              <div class="ppm-item__actions">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="atCap()"
+                  (click)="apply.emit(item.id)"
+                >
+                  Use
+                </button>
+                <button type="button" class="btn btn-ghost" (click)="startEdit(item)">Edit</button>
+                <button type="button" class="btn btn-ghost" (click)="remove.emit(item.id)">
+                  Delete
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}

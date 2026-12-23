@@ -1490,6 +1490,25 @@ ipcMain.handle('pick-save-excel-file', async (_event, defaultPath) => {
   return filePath.toLowerCase().endsWith('.xlsx') ? filePath : `${filePath}.xlsx`;
 });
 
+ipcMain.handle('pick-save-docx-file', async (_event, defaultPath) => {
+  const win = BrowserWindow.getFocusedWindow();
+  const opts = {
+    title: 'Save Word document',
+    filters: [{ name: 'Word', extensions: ['docx'] }],
+  };
+  const hint = String(defaultPath || '').trim();
+  if (hint) {
+    try {
+      opts.defaultPath = hint.toLowerCase().endsWith('.docx') ? hint : `${hint}.docx`;
+    } catch {
+      opts.defaultPath = hint;
+    }
+  }
+  const { canceled, filePath } = await dialog.showSaveDialog(win ?? undefined, opts);
+  if (canceled || !filePath) return null;
+  return filePath.toLowerCase().endsWith('.docx') ? filePath : `${filePath}.docx`;
+});
+
 function normalizeFsPath(filePath) {
   const raw = String(filePath || '').trim();
   if (!raw) return '';

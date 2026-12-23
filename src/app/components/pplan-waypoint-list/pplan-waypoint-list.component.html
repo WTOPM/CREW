@@ -1,0 +1,167 @@
+<div class="pwl">
+  <div class="pwl-toolbar">
+    <div class="pwl-meta">
+      <span>{{ totals().visibleCount }} / {{ totals().totalCount }}</span>
+      <span>{{ totals().totalNm }} NM</span>
+      @if (totals().visibleCount > wordMax) {
+        <span class="pwl-meta__warn">{{ totals().visibleCount }} > {{ wordMax }}</span>
+      }
+    </div>
+    <div class="pwl-toolbar__actions">
+      <button type="button" class="btn btn-primary" (click)="syncFromEta.emit()">
+        {{ list().rows.length ? 'Reload waypoints' : 'Load waypoints' }}
+      </button>
+      <label class="pwl-check">
+        <input
+          type="checkbox"
+          [ngModel]="showHidden()"
+          (ngModelChange)="showHidden.set($event)"
+        />
+        Hidden
+      </label>
+    </div>
+  </div>
+
+  @if (!displayRows().length) {
+    <p class="pwl-empty">
+      {{ etaCsvCount() ? 'Load waypoints' : 'Import Route CSV in ETA' }}
+    </p>
+  } @else {
+    <div class="pwl-table-wrap">
+      <table class="pwl-table">
+        <thead>
+          <tr>
+            <th class="pwl-col-vis">On</th>
+            <th>#</th>
+            <th>Name</th>
+            <th>Lat</th>
+            <th>Lon</th>
+            <th>Course</th>
+            <th>Dist</th>
+            <th>DTG</th>
+            <th>UKC</th>
+            <th>Fixing</th>
+            <th>Interval</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of displayRows(); track item.row.id) {
+            <tr [class.pwl-row--hidden]="item.row.hidden">
+              <td class="pwl-col-vis">
+                <input
+                  type="checkbox"
+                  [checked]="!item.row.hidden"
+                  (change)="
+                    toggleHidden.emit({
+                      id: item.row.id,
+                      hidden: $any($event.target).checked === false,
+                    })
+                  "
+                />
+              </td>
+              <td class="pwl-col-no">
+                @if (item.vis) {
+                  {{ item.vis.displayNo }}
+                } @else {
+                  <span class="pwl-muted">—</span>
+                }
+              </td>
+              <td>
+                <input
+                  type="text"
+                  [ngModel]="item.row.name"
+                  (ngModelChange)="onText(item.row.id, 'name', $event)"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="pwl-num"
+                  [appDecimalStep]="0.0001"
+                  [appDecimalStepMin]="-90"
+                  [appDecimalStepMax]="90"
+                  [appDecimalStepButtons]="false"
+                  [ngModel]="item.row.lat ?? ''"
+                  (ngModelChange)="onLat(item.row.id, $event)"
+                  [title]="formatCoord(item.row.lat, item.row.lon).lat"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="pwl-num"
+                  [appDecimalStep]="0.0001"
+                  [appDecimalStepMin]="-180"
+                  [appDecimalStepMax]="180"
+                  [appDecimalStepButtons]="false"
+                  [ngModel]="item.row.lon ?? ''"
+                  (ngModelChange)="onLon(item.row.id, $event)"
+                  [title]="formatCoord(item.row.lat, item.row.lon).lon"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="pwl-num pwl-num--sm"
+                  [appDecimalStep]="0.1"
+                  [appDecimalStepMin]="0"
+                  [appDecimalStepMax]="360"
+                  [appDecimalStepButtons]="false"
+                  [ngModel]="item.row.course ?? ''"
+                  (ngModelChange)="onCourse(item.row.id, $event)"
+                  [disabled]="item.row.hidden"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="pwl-num pwl-num--sm"
+                  [appDecimalStep]="0.1"
+                  [appDecimalStepMin]="0"
+                  [appDecimalStepButtons]="false"
+                  [ngModel]="item.vis ? item.vis.distanceNm : ''"
+                  (ngModelChange)="onDistance(item.row.id, $event)"
+                  [disabled]="item.row.hidden"
+                />
+              </td>
+              <td class="pwl-col-ro">
+                {{ item.vis ? item.vis.distanceToGoNm : '—' }}
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="pwl-num pwl-num--sm"
+                  [appDecimalStep]="0.1"
+                  [appDecimalStepButtons]="false"
+                  [ngModel]="item.row.ukc"
+                  (ngModelChange)="onText(item.row.id, 'ukc', $event)"
+                  [disabled]="item.row.hidden"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  [ngModel]="item.row.fixingMethod"
+                  (ngModelChange)="onText(item.row.id, 'fixingMethod', $event)"
+                  [disabled]="item.row.hidden"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="pwl-num pwl-num--sm"
+                  [appDecimalStep]="1"
+                  [appDecimalStepMin]="0"
+                  [appDecimalStepButtons]="false"
+                  [ngModel]="item.row.fixIntervalMin"
+                  (ngModelChange)="onText(item.row.id, 'fixIntervalMin', $event)"
+                  [disabled]="item.row.hidden"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -22,11 +22,14 @@ import {
   type EtaWaypointGpsEntry,
 } from '../models/eta.models';
 import {
+  applyCsvBindingNamesToLegs,
   canBindRouteCsvIndex,
   computeBoundLegDistancesNm,
+  csvBindingPointName,
   etaRouteCsvPointCoords,
   type EtaRouteCsvPoint,
 } from '../utils/eta-route-csv.util';
+import { etaPlansShareRouteKey } from '../utils/eta-route-identity.util';
 import { AppStateStore } from './app-state.store';
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +63,27 @@ export class EtaStore {
   /** Flush pending ETA (+ rest of AppData) to disk. */
   flushPersist(notify: 'silent' | 'saved' = 'silent'): void {
     void this.state.flushPersist(notify);
+  }
+
+  /** Restore the working ETA voyage saved with a P.PLAN archive. */
+  restoreWorkingVoyage(
+    draft: EtaPlan,
+    importedRoute: EtaImportedRoute | null,
+    notify: 'silent' | 'saved' = 'silent',
+  ): void {
+    const lib = normalizeEtaLibrary({
+      ...this.data().etaLibrary,
+      draft,
+      importedRoute,
+    });
+    this.updateLibrary(
+      (prev) => ({
+        ...prev,
+        draft: lib.draft,
+        importedRoute: lib.importedRoute,
+      }),
+      notify,
+    );
   }
 
   updateDraft(partial: Partial<EtaPlan>, notify: 'silent' | 'saved' = 'silent'): void {
@@ -274,27 +298,38 @@ export class EtaStore {
       (lib) => ({
         ...lib,
         draft: createDefaultEtaPlan(),
+        importedRoute: null,
         activePlanId: null,
       }),
       'saved',
     );
   }
 
-  /** Saves current draft as a new library entry, or overwrites an existing plan when overwritePlanId is set. */
+  /**
+   * Saves current draft as a library entry.
+   * Unique key is Folder + Route No.: same pair overwrites (name may change).
+   * `overwritePlanId` forces a specific target when provided.
+   */
   saveAs(name: string, options?: { overwritePlanId?: string }): void {
     const trimmed = name.trim();
     if (!trimmed) return;
     this.updateLibrary((lib) => {
       const now = new Date().toISOString();
-      const existing = options?.overwritePlanId
-        ? lib.plans.find((p) => p.id === options.overwritePlanId)
-        : undefined;
+      const draft = cloneEtaPlan(lib.draft);
+      // Persist the working CSV with this voyage (folder/no/name synced from draft).
+      const importedRoute = this.snapshotImportedRouteForPlan(lib.importedRoute, draft);
+      const existing =
+        (options?.overwritePlanId
+          ? lib.plans.find((p) => p.id === options.overwritePlanId)
+          : undefined) ??
+        this.findPlanInListByFolderAndRouteNo(lib.plans, draft.routeFolder, draft.routeNo);
 
       if (existing) {
         const saved: EtaPlan = {
-          ...cloneEtaPlan(lib.draft),
+          ...draft,
           id: existing.id,
           name: trimmed,
+          importedRoute,
           createdAt: existing.createdAt,
           updatedAt: now,
         };
@@ -306,9 +341,10 @@ export class EtaStore {
       }
 
       const saved: EtaPlan = {
-        ...cloneEtaPlan(lib.draft),
+        ...draft,
         id: crypto.randomUUID(),
         name: trimmed,
+        importedRoute,
         createdAt: now,
         updatedAt: now,
       };
@@ -328,17 +364,51 @@ export class EtaStore {
     );
   }
 
+  /** Unique slot: one route number per folder. */
+  findPlanByFolderAndRouteNo(folder: string, routeNo: string): EtaPlan | undefined {
+    return this.findPlanInListByFolderAndRouteNo(
+      normalizeEtaLibrary(this.data().etaLibrary).plans,
+      folder,
+      routeNo,
+    );
+  }
+
+  private findPlanInListByFolderAndRouteNo(
+    plans: readonly EtaPlan[],
+    folder: string,
+    routeNo: string,
+  ): EtaPlan | undefined {
+    const needle = { routeFolder: folder, routeNo };
+    return plans.find((p) => etaPlansShareRouteKey(p, needle));
+  }
+
   /** Loads a saved plan into the editor (new draft id — edits won't overwrite the saved copy). */
   loadPlan(planId: string): void {
     this.updateLibrary((lib) => {
       const plan = lib.plans.find((p) => p.id === planId);
       if (!plan) return lib;
-      const draft = hydrateEtaPlanWaypointGps(cloneEtaPlan(plan), lib);
+      let draft = hydrateEtaPlanWaypointGps(cloneEtaPlan(plan), lib);
       draft.id = crypto.randomUUID();
       draft.name = '';
+      // Restore this voyage's CSV (or clear if the save had none).
+      const importedRoute = plan.importedRoute
+        ? structuredClone(plan.importedRoute)
+        : null;
+      // Names only from this voyage's CSV (not the old shared WPT catalog).
+      if (importedRoute?.bindings.length) {
+        draft = {
+          ...draft,
+          legs: applyCsvBindingNamesToLegs(
+            draft.legs,
+            importedRoute.points,
+            importedRoute.bindings,
+          ),
+        };
+      }
       return {
         ...lib,
         draft: this.touchDraft(draft),
+        importedRoute,
         activePlanId: null,
       };
     });
@@ -355,17 +425,70 @@ export class EtaStore {
     );
   }
 
-  /** Replace imported ECDIS route CSV (keeps empty bindings). */
-  setImportedRoute(route: Omit<EtaImportedRoute, 'bindings'> & { bindings?: EtaImportedRoute['bindings'] }): void {
+  /** Replace imported ECDIS route CSV (keeps empty bindings). Seeds draft route identity. */
+  setImportedRoute(
+    route: Omit<EtaImportedRoute, 'bindings' | 'routeFolder' | 'routeNo' | 'routeName'> & {
+      bindings?: EtaImportedRoute['bindings'];
+      routeFolder?: string;
+      routeNo?: string;
+      routeName?: string;
+    },
+  ): void {
+    const routeFolder = String(route.routeFolder ?? '').trim().replace(/^[\\/]+/, '');
+    const routeNo = String(route.routeNo ?? '').trim();
+    const routeName = String(route.routeName ?? '').trim();
     this.updateLibrary((lib) => ({
       ...lib,
       importedRoute: {
         sourceName: route.sourceName,
         importedAt: route.importedAt,
+        routeFolder,
+        routeNo,
+        routeName,
         points: route.points.map((p) => ({ ...p })),
         bindings: route.bindings ? route.bindings.map((b) => ({ ...b })) : [],
       },
+      draft: this.touchDraft({
+        ...lib.draft,
+        // Prefer freshly parsed identity; keep draft values if import had none.
+        routeFolder: routeFolder || lib.draft.routeFolder,
+        routeNo: routeNo || lib.draft.routeNo,
+        routeName: routeName || lib.draft.routeName,
+      }),
     }));
+  }
+
+  /** Edit ECDIS route identity (folder / no / name) on draft + imported CSV together. */
+  updateRouteIdentity(partial: {
+    routeFolder?: string;
+    routeNo?: string;
+    routeName?: string;
+  }): void {
+    this.updateLibrary((lib) => {
+      const nextFolder =
+        partial.routeFolder !== undefined
+          ? String(partial.routeFolder).trim().replace(/^[\\/]+/, '')
+          : undefined;
+      const nextNo = partial.routeNo !== undefined ? String(partial.routeNo).trim() : undefined;
+      const nextName = partial.routeName !== undefined ? String(partial.routeName).trim() : undefined;
+      const draftPatch: Partial<EtaPlan> = {};
+      if (nextFolder !== undefined) draftPatch.routeFolder = nextFolder;
+      if (nextNo !== undefined) draftPatch.routeNo = nextNo;
+      if (nextName !== undefined) draftPatch.routeName = nextName;
+      const imported = lib.importedRoute
+        ? {
+            ...lib.importedRoute,
+            ...(nextFolder !== undefined ? { routeFolder: nextFolder } : {}),
+            ...(nextNo !== undefined ? { routeNo: nextNo } : {}),
+            ...(nextName !== undefined ? { routeName: nextName } : {}),
+          }
+        : null;
+      return {
+        ...lib,
+        importedRoute: imported,
+        draft: this.touchDraft({ ...lib.draft, ...draftPatch }),
+      };
+    });
   }
 
   clearImportedRoute(): void {
@@ -384,14 +507,22 @@ export class EtaStore {
       const cur = current.importedRoute;
       if (!cur) return current;
       const rest = cur.bindings.filter((b) => b.legId !== legId);
+      const bindings = [...rest, { legId, csvIndex }].sort(
+        (a, b) => legIds.indexOf(a.legId) - legIds.indexOf(b.legId),
+      );
+      // Intermediate waypoint name ← this CSV row only (no shared WPT list).
+      const csvName = csvBindingPointName(cur.points, bindings, legId);
+      const lastId = current.draft.legs[current.draft.legs.length - 1]?.id;
+      const legs =
+        csvName && legId !== lastId
+          ? current.draft.legs.map((leg) =>
+              leg.id === legId ? { ...leg, toLabel: csvName } : leg,
+            )
+          : current.draft.legs;
       return {
         ...current,
-        importedRoute: {
-          ...cur,
-          bindings: [...rest, { legId, csvIndex }].sort(
-            (a, b) => legIds.indexOf(a.legId) - legIds.indexOf(b.legId),
-          ),
-        },
+        importedRoute: { ...cur, bindings },
+        draft: this.touchDraft({ ...current.draft, legs }),
       };
     });
     return { ok: true };
@@ -441,7 +572,9 @@ export class EtaStore {
       const draft = current.draft;
       const lastId = draft.legs[draft.legs.length - 1]?.id;
       let nextToGps = draft.toGps;
-      const nextLegs = draft.legs.map((leg) => {
+      // Names from this imported CSV only.
+      let nextLegs = applyCsvBindingNamesToLegs(draft.legs, points, route.bindings);
+      nextLegs = nextLegs.map((leg) => {
         let next = leg;
         const nm = distByLeg.get(leg.id);
         if (nm != null) next = { ...next, distanceNm: nm };
@@ -482,5 +615,19 @@ export class EtaStore {
   importedRouteCoordsForLeg(legId: string): EtaGpsCoords | null {
     const point = this.importedRoutePointForLeg(legId);
     return point ? etaRouteCsvPointCoords(point) : null;
+  }
+
+  /** Clone working CSV onto a plan; keep identity aligned with the voyage. */
+  private snapshotImportedRouteForPlan(
+    route: EtaImportedRoute | null,
+    draft: EtaPlan,
+  ): EtaImportedRoute | null {
+    if (!route) return null;
+    return {
+      ...structuredClone(route),
+      routeFolder: draft.routeFolder,
+      routeNo: draft.routeNo,
+      routeName: draft.routeName,
+    };
   }
 }

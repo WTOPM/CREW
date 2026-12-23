@@ -1,0 +1,91 @@
+.pplan-bunker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pplan-bunker__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  align-items: flex-end;
+}
+
+.pplan-bunker__toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.pplan-bunker__toolbar select,
+.pplan-bunker__toolbar input,
+.pplan-bunker__table input {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+  font: inherit;
+  background: #f0fdf4;
+}
+
+.pplan-bunker__toolbar .num-input {
+  display: flex;
+  width: 8.6rem;
+}
+
+.pplan-bunker__toolbar input {
+  width: 7.5rem;
+}
+
+.pplan-bunker__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.pplan-bunker__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.pplan-bunker__table th,
+.pplan-bunker__table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.4rem 0.5rem;
+  vertical-align: middle;
+}
+
+.pplan-bunker__table thead th {
+  background: #f8fafc;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.pplan-bunker__table tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: #0f172a;
+  width: 52%;
+}
+
+.pplan-bunker__table tbody th span {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 500;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.pplan-bunker__table td {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pplan-bunker__table input {
+  width: 4.6rem;
+  text-align: center;
+  margin-right: 0.25rem;
+}

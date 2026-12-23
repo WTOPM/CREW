@@ -1,0 +1,1980 @@
+[
+  {
+    "paragraph": "1.1",
+    "page": 1,
+    "heading": "Area covered",
+    "topics": [
+      "pilotage",
+      "directions"
+    ],
+    "coordinates": [
+      {
+        "text": "57°43.00'N 10°30.00'E",
+        "lat": 57.716667,
+        "lon": 10.5
+      },
+      {
+        "text": "55°21.00'N 13°25.00'E",
+        "lat": 55.35,
+        "lon": 13.416667
+      },
+      {
+        "text": "54°40.77'N 13°25.96'E",
+        "lat": 54.6795,
+        "lon": 13.432667
+      },
+      {
+        "text": "56°59.24'N 10°18.27'E",
+        "lat": 56.987333,
+        "lon": 10.3045
+      }
+    ],
+    "facts": [
+      "This volume contains Sailing Directions for Kattegat and the several channels leading into the Baltic Sea within the limits defined below: Bounded NW by the Skagen peninsula from a position on the NW coast at 57°43'.00N 10°30'.00E; Thence N to 57°50'.00N and E along this parallel of latitude to the coast of Sweden; Thence S along the coast of Sweden to position 55°21'.00N 13°25'.00E; 2 Thence S to Kap Arkona (54°40'…",
+      "Der Nord- Ostsee Kanal is not described in this volume; for details see North Sea (East) Pilot."
+    ]
+  },
+  {
+    "paragraph": "1.4",
+    "page": 1,
+    "heading": "General information",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In the area covered by this Pilot winters are less cold than in the N part of the country; summers are warm and rainfall is generally well- distributed throughout the year."
+    ]
+  },
+  {
+    "paragraph": "1.6",
+    "page": 1,
+    "heading": "General information",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The part of Denmark described in this Pilot is bounded W by the North Sea, NW and N by Skagerrak and Kattegat, and S by Germany."
+    ]
+  },
+  {
+    "paragraph": "1.10",
+    "page": 2,
+    "heading": "General information",
+    "topics": [
+      "depth",
+      "hazard",
+      "traffic",
+      "density",
+      "ice",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In general, the deepest water is found on the E side of the Baltic Sea, whilst in the W part of the S Baltic Sea depths do not usually exceed 30 m.",
+      "For vessels in transit through Fehmarn Belt the 20 m depth contours on each side of the channel provide a good guide.",
+      "When rounding the E coast of Fehmarn and Staberhuk, the 20 m depth contour will again be found useful.",
+      "Weather conditions in winter, when gales, fog, ice and snow storms are experienced, place heavy demands on vessels and mariners.",
+      "During the winter months buoyage may prove unreliable; many buoys are removed or are replaced by winter buoyage, whilst others may be damaged or break adrift. 3 There is a high risk of collision caused by the density of traffic following recommended routes; this is especially so at the junctions of these various routes; TSS have been established at particularly dangerous points. 4 Ferry traffic is extensive across t…",
+      "In general, ferries crossing the main directions of fairways will endeavour to navigate so that risk of collision is minimised.",
+      "However, should such a risk arise, then International Regulations for Preventing Collisions at Sea (1972) must be observed. 5 Concentrations of fishing vessels may be encountered in many areas, particularly during the herring and mackerel season when the fleets follow the shoals; for general remarks on fishing see 1.21."
+    ]
+  },
+  {
+    "paragraph": "1.11",
+    "page": 2,
+    "heading": "Seaweed",
+    "topics": [
+      "depth",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "It grows most abundantly on a sandy bottom in depths of up to 9 m in places where it is afforded some protection; concentrations of weed may extend to within 1 or 2 m of the surface and thus present a danger to the hull intakes of small craft."
+    ]
+  },
+  {
+    "paragraph": "1.12",
+    "page": 2,
+    "heading": "General information",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Ice conditions peculiar to the Baltic Sea, within the area covered by this volume, are described at 1.136.",
+      "Accumulation of ice on ships.",
+      "The resultant accumulation of ice on a vessel's hull and superstructure can constitute a serious danger, as described in The Mariner's Handbook, which also contains advice on the appropriate avoiding action. 3 Icebreaking service.",
+      "Signals for use with icebreakers are given at 1.111. 4 Ice Reporting System.",
+      "Website. www.baltice.org 5 The Baltic Ice Code is intended to be used for the reporting of ice conditions in fairways, harbour areas, coastal areas and selected sea routes.",
+      "Ice reports are broadcast daily, and on request, by Swedish, Danish and German coast radio stations.",
+      "The reports, in English in addition to the national language, provide details of ice conditions in Baltic Sea areas covered by this volume, the daily positions and availability of icebreakers in those areas, and may also contain useful information on traffic restrictions, routes and other details.",
+      "For full details of reporting services and the Baltic Sea Ice Code, see ADMIRALTY List of Radio Signals Volume 3(1)."
+    ]
+  },
+  {
+    "paragraph": "1.14",
+    "page": 3,
+    "heading": "Mine danger areas",
+    "topics": [
+      "reporting",
+      "anchorage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In the area covered by this volume a risk still exists from large numbers of unswept ground mines laid during World War II (1939- 1945).",
+      "These mines, which are of the magnetic, acoustic or pressure types, lie on or under the sea bed, and are no longer considered to be dangerous to surface shipping on passage. 2 Further details of danger areas are given in Appendix I.",
+      "However, mariners are advised that within these areas there remains a risk with respect to anchoring, fishing, or any form of submarine or seabed activity.",
+      "Mariners encountering drifting mines should report the details to Göteborg Radio."
+    ]
+  },
+  {
+    "paragraph": "1.15",
+    "page": 3,
+    "heading": "Vertical clearances",
+    "topics": [
+      "bridge",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In Swedish waters the safe vertical clearance under bridges, overhead power cables or other overhead obstructions is the vertical distance between mean high water (MHW) and the lowest part of the bridge or obstruction within the navigable waterway, reduced by a safety margin. 2 The level of MHW is the average of the highest water levels over a large number of years.",
+      "The safety margin for bridges is between 0.5 m- 2 m, depending on expected swell in the area.",
+      "For overhead power cables the safety margin is 1.5 m- 2.75 m depending on the voltage.",
+      "The safe vertical clearance is displayed on signs at the obstruction and may be shown on the chart."
+    ]
+  },
+  {
+    "paragraph": "1.16",
+    "page": 3,
+    "heading": "High voltage cables",
+    "topics": [
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Magnetic compass deviations of up to 70°can occur in the vicinity of high voltage direct current submarine cables.",
+      "The size of the deflection depends on current intensity, water depth, height of the compass onboard ship, lateral distance between the ship and the cable, and the direction of the cable route relative to the horizontal component of the geomagnetic field.",
+      "The intensity of the deflection decreases rapidly with increasing lateral distance from the cable.",
+      "If using a magnetic compass autopilot, it should be switched off prior to crossing such cables and, whenever possible, the cables should be crossed quickly and at right angles."
+    ]
+  },
+  {
+    "paragraph": "1.18",
+    "page": 3,
+    "heading": "Deep- draught vessels",
+    "topics": [
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Mariners are reminded that deep- draught vessels may not be able to alter course in critical areas without risking the danger of running aground.",
+      "A good lookout must be kept for vessels constrained by their draught and showing the signals laid down in Rule 28 of International Regulations for Preventing Collisions at Sea (1972). 2 Certain sections of Route T have been designated deep- water routes and are solely for the use of such vessels; alternative routes are made available for vessels of lesser draught."
+    ]
+  },
+  {
+    "paragraph": "1.20",
+    "page": 3,
+    "heading": "Dredgers",
+    "topics": [
+      "reporting",
+      "anchorage",
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In order to maintain charted depths dredging is carried out all the year round in shipping channels, port approaches and harbours.",
+      "Dredgers, in particular those without their own means of propulsion, may lay anchors, or fix lines to the shore, in order to manoeuvre, thus possibly creating an obstruction in a fairway.",
+      "Details of dredging operations are usually promulgated in position reports or are announced by harbour authorities."
+    ]
+  },
+  {
+    "paragraph": "1.21",
+    "page": 3,
+    "heading": "General remarks",
+    "topics": [
+      "anchorage",
+      "depth",
+      "hazard",
+      "ice",
+      "directions"
+    ],
+    "coordinates": [
+      {
+        "text": "56°17.57'N 12°29.62'E",
+        "lat": 56.292833,
+        "lon": 12.493667
+      }
+    ],
+    "facts": [
+      "Drift nets, up to nearly 2 miles in length, are used for catching salmon, herring and mackerel, and may be laid out in a straight line or on the perimeter of a circle, their effective depth, usually between 6 and 8 m, being regulated by float lines.",
+      "From May to October fishing for herring is carried out extensively off the S shore of the W part of the Baltic Sea; in shallow water, nets marked by buoys displaying flags are moored, but the marks may carry no lights. 2 In the Baltic Sea, Swedish boats may fish for salmon using nets composed of up to 20 sections, with each section about 6 cables in length, giving a total net length of up to 12 miles.",
+      "Each section is marked by radar reflector, light and buoy, and vessels should leave at least 6 cables clearance from the nearest radar echo. 3 Trawling takes place all the year round in depths of from 25 to 350 m.",
+      "The trawl, which may either be dragged along the bottom or set to run at a pre- determined depth, may be towed either by a single vessel using otter- boards, or between two vessels using kites.",
+      "Crab and lobster pots are laid in the vicinity of, and N of, Kullen (56°17'.57N 12°29'.62E), and on some of the shoals in Kattegat, during summer and autumn. 5 Seine net fishing is popular in Swedish waters; various methods are employed: Shore seine fishing involves the nets being laid some distance from the shore and then hauled towards it.",
+      "This form of fishing is also carried out below the ice, for which purpose holes are cut in the ice in series extending up to 1 km from the shore. 6 Purse seine fishing occurs to a limited extent at sea in N Kattegat and S and E Skagerrak; the nets are about 750 m long and about 200 m deep, and are laid in a circle around the herring shoal. 7 Seine net fishing is carried out along the whole W coast of Sweden and in S…",
+      "These seines are used all the year round in depths varying from 25 to 300 m. 8 In Danish waters, seine nets are laid close inshore, but clear of the navigation channels, along the length of the E coast of Denmark.",
+      "The nets, which used to be made fast to piles driven into the seabed, are nowadays more frequently moored by anchors and buoys, and are thus more difficult to detect.",
+      "Although the nets are not laid in the white sectors of harbour entrance lights, nor on the alignment of leading lights, caution must be exercised on approaching harbours, particularly at night; it is prudent to keep at least 1½ miles offshore in areas where eel fishing is known to take place."
+    ]
+  },
+  {
+    "paragraph": "1.24",
+    "page": 4,
+    "heading": "Marking of fixed gear",
+    "topics": [
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The catchment area often extends over several kilometres from the shore, or the appliances may be established in shoal areas away from the land. 2 In Danish waters marking is in accordance with the direction of navigation for in- going vessels; in general where the outermost pile in a series of nets stands in depths over 2 m, the pile must be marked by two black flags and two light- reflectors.",
+      "Where applicable, fixed fishing appliances when required to be kept to starboard when in- going, exhibit a quick flashing green light from the outermost main pile; those to be kept to port exhibit a quick flashing red light from the outermost main pile."
+    ]
+  },
+  {
+    "paragraph": "1.27",
+    "page": 5,
+    "heading": "Oil and gas fields",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Production platforms and associated structures including tanker moorings, storage tankers and platforms on pipelines, generally exhibit Mo (U) lights, aircraft obstruction lights and sound fog signals."
+    ]
+  },
+  {
+    "paragraph": "1.28",
+    "page": 5,
+    "heading": "Dredging",
+    "topics": [
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Depths within these areas must be considered unreliable."
+    ]
+  },
+  {
+    "paragraph": "1.30",
+    "page": 5,
+    "heading": "ADMIRALTY charts",
+    "topics": [
+      "pilotage",
+      "depth",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "British ADMIRALTY charts covering the area of these Sailing Directions are adequate for use on passage, for entry into the principal ports and harbours, and to reach a required pilot station.",
+      "ADMIRALTY charts adopted from Danish and Swedish Government charts utilise non standard shallow water depth contours: see 1.31. 3 In Swedish waters ADMIRALTY charts show routes through inshore waters, and into ports, which are authorised for use by vessels drawing 3.6 m or more, although occasionally routes authorised for less than 3.6 m may be shown, especially on charts adopted from other countries. 4 ADMIRALTY ch…"
+    ]
+  },
+  {
+    "paragraph": "1.31",
+    "page": 5,
+    "heading": "Foreign charts",
+    "topics": [
+      "depth",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "For certain smaller ports and/or navigational areas where coverage by British ADMIRALTY charts is considered inadequate, or it is a requirement to carry foreign government charts of the area, foreign charts have been used to compile the Sailing Directions.",
+      "They will normally be of a larger scale and will have been used to write the Sailing Directions on the assumption that mariners wishing to navigate in these areas will have provided themselves with suitable charts on which to do so. 2 Caution.",
+      "Attention is drawn to the use of the following non standard shallow water depth contours in Government produced charts, in the below countries: Sweden; depth contours of 3, then 6 m.",
+      "Denmark; depth contours of 2, 4, then 6 m."
+    ]
+  },
+  {
+    "paragraph": "1.35",
+    "page": 5,
+    "heading": "Lights",
+    "topics": [
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Many lighthouses in Danish waters, particularly Kattegat and Storebælt, are constructed on reefs, and have foundations which are not visible below the surface.",
+      "Mariners are advised that shoal depths may exist within a distance of 30 m of the base of such lighthouses. 2 Icing.",
+      "In general, directional sectors lead close to shoal areas, it is therefore imprudent to place too much reliance on them alone for guidance and the vessel's position should be constantly checked by other methods. 3 Caution."
+    ]
+  },
+  {
+    "paragraph": "1.37",
+    "page": 6,
+    "heading": "Beacons",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Denmark - Marking of submarine cables and pipelines.",
+      "Submarine cables are marked by pairs of beacons in the following manner: 2 Front beacon; white circular mark with a red centre.",
+      "In some areas light buoys (special), with the word 'Kabel' in black letters, are laid along the line of the cable and should be given a wide berth. 3 Swedish sea route marks are boards which, by their markings, indicate a caution, a prohibition, an ordinance, or give advice to the mariner."
+    ]
+  },
+  {
+    "paragraph": "1.40",
+    "page": 6,
+    "heading": "Denmark",
+    "topics": [
+      "bridge",
+      "depth"
+    ],
+    "coordinates": [
+      {
+        "text": "57°03.80'N 9°50.65'E",
+        "lat": 57.063333,
+        "lon": 9.844167
+      },
+      {
+        "text": "54°54.66'N 9°47.00'E",
+        "lat": 54.911,
+        "lon": 9.783333
+      },
+      {
+        "text": "55°03.52'N 10°37.29'E",
+        "lat": 55.058667,
+        "lon": 10.6215
+      },
+      {
+        "text": "54°54.32'N 10°36.75'E",
+        "lat": 54.905333,
+        "lon": 10.6125
+      },
+      {
+        "text": "54°59.35'N 12°09.90'E",
+        "lat": 54.989167,
+        "lon": 12.165
+      }
+    ],
+    "facts": [
+      "In Kattegat, The Sound, Storebælt and Lillebælt, a vessel is considered to be entering when approaching from the North Sea and proceeding to a Danish harbour or to the Baltic Sea. 2 In waterways which can be entered from more than one direction the conventional direction of buoyage in that waterway is changed as follows: Limfjorden - at Egholm (57°03'.80N 9°50'.65E).",
+      "Als Sund - at Christian X Bridge (54°54'.66N 9°47'.00E), Sønderborg.",
+      "Waters S of Fyn - at Svendborg Havn (55°03'.52N 10°37'.29E), and S of Strynø (54°54'.32N 10°36'.75E).",
+      "Smålandsfarvandet - at Dronning Alexandrine Bridge (54°59'.35N 12°09'.90E). 3 Local circumstances may dictate that marks for a dredged channel may be placed slightly outside the limits of the channel; such marks should therefore be passed at a suitable distance."
+    ]
+  },
+  {
+    "paragraph": "1.42",
+    "page": 6,
+    "heading": "Winter buoyage",
+    "topics": [
+      "traffic",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "When ice conditions compel the withdrawal of light buoys, they are replaced by winter seamarks fitted with retroreflector material, which, when illuminated, will show the colours in which the seamark is painted.",
+      "In Swedish and Danish waters the method of retroreflective marking is that of the IALA Comprehensive Code. 2 Light buoys marking transit routes, including Route T, and TSS, are maintained on station as long as possible and are only replaced or withdrawn in severe ice conditions; light buoys in less important positions may not be replaced by winter seamarks.",
+      "If light buoys are replaced by winter seamarks, or withdrawn due to severe ice conditions, the information may be announced in Notices to Mariners and, in special cases, as a navigational warning via coast radio stations.",
+      "In German or Swedish waters, if buoyage is routinely withdrawn or replaced due to icing, notices or warnings are not normally issued; but if marks are removed before icing occurs, or in areas which rarely suffer problems due to icing, the information will be promulgated. 3 Radar beacons may be dismantled and removed to avoid damage by ice.",
+      "Mariners should be aware that markings, both on and outside the routes, can be damaged or forced out of position if there is heavy ice movement.",
+      "Ice may wear the colouring off buoys and cause topmarks to be displaced; buoys may be forced under the ice, or sunk."
+    ]
+  },
+  {
+    "paragraph": "1.44",
+    "page": 7,
+    "heading": "Water level gauges",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "A service providing information about water levels along the Swedish coast is maintained by SMHI, and is available on the Internet from www.smhi.se PILOTAGE"
+    ]
+  },
+  {
+    "paragraph": "1.45",
+    "page": 7,
+    "heading": "General",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Information on pilotage procedures at individual ports is given in the text at the port concerned."
+    ]
+  },
+  {
+    "paragraph": "1.46",
+    "page": 7,
+    "heading": "General",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [
+      {
+        "text": "50°24.31'N 3°30.86'W",
+        "lat": 50.405167,
+        "lon": -3.514333
+      },
+      {
+        "text": "49°40.39'N 1°39.31'W",
+        "lat": 49.673167,
+        "lon": -1.655167
+      }
+    ],
+    "facts": [
+      "Licensed deep- sea pilots for ports in NW Europe and the Baltic Sea should be requested through the various pilotage agencies based in the British Isles or other European countries.",
+      "These pilots may be embarked before reaching the complex traffic schemes in the Dover Strait and the S part of the North Sea, in which case embarkation usually takes place off Brixham (50°24'.31N 3°30'.86W), or Cherbourg (49°40'.39N 1°39'.31W).",
+      "Arrangements can also be made through the pilotage agencies to embark deep- sea pilots by helicopter in the English Channel and Dover Strait area.",
+      "Deep- sea pilots often have to travel long distances to their point of embarkation and as much notice as possible should be given to the pilotage agency of the requirement for a pilot."
+    ]
+  },
+  {
+    "paragraph": "1.47",
+    "page": 7,
+    "heading": "Baltic",
+    "topics": [
+      "pilotage",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The services of a licensed deep- sea pilot are strongly recommended by The Baltic Pilotage Authorities Commission, which recommends that: a) Masters of vessels which are constrained by their draught; b) Masters of vessels which are not registered in one of the Baltic States, and who seldom navigate the area; c) Masters of loaded oil and chemical tankers and gas tankers, irrespective of their size; 2 Masters should,…"
+    ]
+  },
+  {
+    "paragraph": "1.48",
+    "page": 7,
+    "heading": "Sweden",
+    "topics": [
+      "pilotage",
+      "bridge"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Swedish Maritime Administration has issued licences to pilots according to IMO and The Baltic Pilotage Authorities Commission agreements and recommendations.",
+      "These pilots are provided for vessels en route to or from Swedish ports or passing through Swedish and adjacent waters. 2 Assistance to ships outside Swedish territorial waters is normally given by placing a single pilot on board.",
+      "The ship's master must make an agreement with the pilot regarding adequate rest periods to be taken during the voyage (mutual rule for open sea pilotages of all countries). 3 If continuous bridge assistance is necessary for voyages exceeding 12 hours, this must be made clear when ordering the pilotage.",
+      "Two pilots will then assist the ship.",
+      "Requests for Swedish Deep- Sea Pilots are made to the pilot ordering centre in Malmö, phone +46 771- 630680. 4 Requests must be made at least 24 hours prior to the starting time of the pilotage.",
+      "The order shall contain information about the ship's destination and whether assistance is required by one or two pilots."
+    ]
+  },
+  {
+    "paragraph": "1.49",
+    "page": 7,
+    "heading": "Denmark",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [
+      {
+        "text": "57°42.87'N 10°35.59'E",
+        "lat": 57.7145,
+        "lon": 10.593167
+      },
+      {
+        "text": "54°56.00'N 10°52.75'E",
+        "lat": 54.933333,
+        "lon": 10.879167
+      },
+      {
+        "text": "56°25.00'N 10°56.00'E",
+        "lat": 56.416667,
+        "lon": 10.933333
+      },
+      {
+        "text": "54°34.27'N 11°55.59'E",
+        "lat": 54.571167,
+        "lon": 11.9265
+      },
+      {
+        "text": "55°42.37'N 12°36.33'E",
+        "lat": 55.706167,
+        "lon": 12.6055
+      }
+    ],
+    "facts": [
+      "Licensed deep- sea pilots may be obtained at: Skagen (57°42'.87N 10°35'.59E).",
+      "Storebælt (54°56'.00N 10°52'.75E).",
+      "Grenaa (56°25'.00N 10°56'.00E).",
+      "Gedser (54°34'.27N 11°55'.59E).",
+      "SOUNDPILOT (55°42'.37N 12°36'.33E). 18 hours notice is required. 2 For administrative purposes the Skagen, Storebælt, Grenaa and Gedser pilotage is combined into a common pilotage known as “Farvandslodseriet” (DANPILOT)."
+    ]
+  },
+  {
+    "paragraph": "1.50",
+    "page": 7,
+    "heading": "Germany",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [
+      {
+        "text": "54°29.98'N 10°16.42'E",
+        "lat": 54.499667,
+        "lon": 10.273667
+      },
+      {
+        "text": "53°57.64'N 10°53.22'E",
+        "lat": 53.960667,
+        "lon": 10.887
+      },
+      {
+        "text": "54°22.15'N 10°08.72'E",
+        "lat": 54.369167,
+        "lon": 10.145333
+      }
+    ],
+    "facts": [
+      "Licensed deep- sea pilots for the Baltic Sea area, North Sea and English Channel, may be obtained: At Kiel Light- tower (54°29'.98N 10°16'.42E).",
+      "Off Travemünde (53°57'.64N 10°53'.22E). 2 Eight hours notice is required for Baltic pilotage, 48 hours for North Sea and English Channel pilotage.",
+      "Pilots for Nord- Ostsee Kanal can be obtained at Kiel/Holtenau (54°22'.15N 10°08'.72E).",
+      "For the procedure to order deep- sea pilots see ADMIRALTY List of Radio Signals Volume 6(2), under the general remarks for each country concerned."
+    ]
+  },
+  {
+    "paragraph": "1.51",
+    "page": 7,
+    "heading": "Sweden",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "bridge",
+      "depth",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is compulsory in Swedish internal waters for vessels with a length of more than 70 m, or a breadth of more than 20 m.",
+      "Vessels carrying the following cargoes must engage a pilot, regardless of the size of the vessel: (a) Vessels carrying irradiated nuclear fuel, plutonium or high- level radioactive waste.",
+      "Vessels described above may be exempted from compulsory pilotage in designated pilotage fairways.",
+      "Further information on pilotage exemptions is available from the Swedish Transport Agency website (www.transportstyrelsen.se).",
+      "For full details of requirements and services see ADMIRALTY List of Radio Signals Volume 6(2). 3 Pilot Ordering Centres.",
+      "Within the area covered by this volume Strömstad, Lysekil, Marstrand, Varberg and Halmstad are controlled from West Coast Pilot Ordering Centre at Göteborg, and Helsingborg is controlled from South Coast Pilot Ordering Centre at Malmö. 4 Requests for pilots in Swedish waters, and any subsequent amendments, are to be made via the online portal (www.mswreportal.se).",
+      "Additional information is available at the Swedish Maritime Administration website (www.sjofartsverket.se) in conjunction with the mandatory reports procedure required for the Vessel Reporting System.",
+      "In exceptional cases the pilot may be ordered by e- mail, telephone or VHF.",
+      "Loaded tankers with a draught of more than 12 m, or carrying more than 50 000 tonnes of petroleum products, must, if owned or chartered by a Swedish oil company, use a Swedish pilot on voyages in the Baltic Sea N of 55°25'.00N. 6 Ice pilotage.",
+      "Requests for ice pilotage should be made 24 hours in advance through the Göteborg or Malmö pilot stations."
+    ]
+  },
+  {
+    "paragraph": "1.52",
+    "page": 8,
+    "heading": "Denmark",
+    "topics": [
+      "pilotage",
+      "anchorage",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is compulsory for the following vessels entering Danish internal and external waters and destined for a Danish port, loading to or from another vessel in Danish territorial waters (ship to ship), or requiring to anchor in Danish territorial waters: (a) Vessels carrying oil or having uncleaned cargo tanks that have not been inerted.",
+      "(e) Vessels carrying highly radioactive material. 2 (f) Vessels being towed, if exceeding 50 m LOA or 20 m in overall breadth, whilst in dredged channels or marked navigational channels leading to or immediately past a port, or when entering or leaving harbour.",
+      "(g) Where the towed vessel is not manned or cannot be propelled by its engines the tugs shall use pilots.",
+      "Vessels being towed within the same harbour area are exempt from pilotage. 3 Within the limits of this volume compulsory pilotage does not apply in the following waters: (a) Waters N of 57°39'.00N where the vessels distance to the baseline is greater than 3 nautical miles.",
+      "(c) Route T to the N of 56°29'.00N if the vessels draught is less than 11 metres.",
+      "(ii) Route T, S of 54°48'.00N. 4 The requirements for compulsory pilotage may vary at individual ports as stated in the text.",
+      "The Danish Pilotage Authority specifies more detailed rules on the exemption of certain ships from the obligation to use a pilot and on the exemption from the obligation to use a pilot in certain waters."
+    ]
+  },
+  {
+    "paragraph": "1.53",
+    "page": 8,
+    "heading": "The Sound",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage in The Sound is reserved for Danish and Swedish pilots from the pilot stations in The Sound.",
+      "Danish pilots do not pilot vessels E of Ven; Swedish pilots do not pilot vessels through Drogden. 2 For more detailed information, see 6.4."
+    ]
+  },
+  {
+    "paragraph": "1.54",
+    "page": 8,
+    "heading": "Germany",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is compulsory for all vessels of 1000 gt and over and all vessels carrying dangerous cargoes (1.96).",
+      "The requirements for compulsory pilotage may vary at individual ports as stated in the text.",
+      "Should a pilot vessel have to leave station due to bad weather, this will be announced in navigational warnings broadcast by Kiel Radio, which also gives positions of pilot vessels on request. 2 Exemption from the need to employ a pilot may be granted by the navigation authority to the master of a specified vessel, when navigating in specified fairways, depending on his familiarity with and frequency of use of those…",
+      "This check list enables the pilot to satisfy himself about the condition of the ship and her equipment for safe operation, or, in the case of deficiencies, to take these into account."
+    ]
+  },
+  {
+    "paragraph": "1.56",
+    "page": 8,
+    "heading": "Racons",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "They are not normally listed in Sailing Directions."
+    ]
+  },
+  {
+    "paragraph": "1.57",
+    "page": 9,
+    "heading": "Automatic Identification System",
+    "topics": [
+      "reporting",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "They are not normally listed in Sailing Directions.",
+      "Vessel traffic services"
+    ]
+  },
+  {
+    "paragraph": "1.58",
+    "page": 9,
+    "heading": "Sweden",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "There is a VTS in operation at Göteborg and compulsory reporting requirements are also in force at the other main ports."
+    ]
+  },
+  {
+    "paragraph": "1.59",
+    "page": 9,
+    "heading": "Denmark",
+    "topics": [
+      "reporting",
+      "depth",
+      "density"
+    ],
+    "coordinates": [],
+    "facts": [
+      "With the object of improving safety and efficiency of navigation and to increase the protection of the marine environment a mandatory ship reporting system (SOUNDREP) has been established in the Sound between Denmark and Sweden.",
+      "All vessels of 300 gt or greater are required to participate when navigating within the operational area of SOUNDREP. 2 The SOUNDREP area is divided into two sectors at latitude 55°50'.00N; Sector 1 lies to the N and sector 2 lies to the S and each sector has been assigned a separate VHF channel.",
+      "Details of the limits of the area, reports required and the positions of the reporting points are given in ADMIRALTY List of Radio Signals Volume 6(2). 3 BELTREP (Great Belt Traffic Area).",
+      "In order to increase maritime safety, safety of navigation and protection of the marine environment in an area of confluence and high traffic density, a mandatory ship reporting system (BELTREP) has been established in the Great Belt Traffic Area. 4 The following vessels are required to participate: Vessels of 50 gt or greater; Vessels with an air draught of 15 m or more.",
+      "Details of the limits of the area, reports required and the positions of the reporting points are given in ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.60",
+    "page": 9,
+    "heading": "Germany",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Vessel traffic service schemes are in operation for the areas covered in this volume. 2 Individual schemes are mentioned briefly in the appropriate geographical chapters.",
+      "Useful information is also contained in: Vessel Traffic Services (VTS) Guide Germany, published in English by the German Hydrographic Office."
+    ]
+  },
+  {
+    "paragraph": "1.66",
+    "page": 9,
+    "heading": "Radio weather reports",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": []
+  },
+  {
+    "paragraph": "1.68",
+    "page": 9,
+    "heading": "Submarine cables and pipelines",
+    "topics": [
+      "anchorage",
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Mariners are advised not to anchor or trawl in the vicinity of pipelines.",
+      "Pipelines are not always buried and their presence may significantly reduce the charted depth.",
+      "For information on submarine cables and pipelines, and on International Convention for the Protection of Submarine Cables, see The Mariner's Handbook. 2 Denmark: In Danish waters, protected zones are established 200 m either side of pipelines and submarine cables.",
+      "Within these zones, anchoring and fishing using any kind of gear which is towed along the seabed is prohibited."
+    ]
+  },
+  {
+    "paragraph": "1.70",
+    "page": 10,
+    "heading": "Pollution",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "For details regarding the reporting of marine pollution see ADMIRALTY List of Radio Signals Volume 1(1)."
+    ]
+  },
+  {
+    "paragraph": "1.71",
+    "page": 10,
+    "heading": "Traffic separation schemes",
+    "topics": [
+      "traffic"
+    ],
+    "coordinates": [
+      {
+        "text": "57°50.00'N 10°35.50'E",
+        "lat": 57.833333,
+        "lon": 10.591667
+      },
+      {
+        "text": "57°47.50'N 10°54.40'E",
+        "lat": 57.791667,
+        "lon": 10.906667
+      },
+      {
+        "text": "57°14.00'N 11°52.0'E",
+        "lat": 57.233333,
+        "lon": 11.866667
+      },
+      {
+        "text": "56°55.75'N 12°04.25'E",
+        "lat": 56.929167,
+        "lon": 12.070833
+      },
+      {
+        "text": "56°10.00'N 12°26.00'E",
+        "lat": 56.166667,
+        "lon": 12.433333
+      },
+      {
+        "text": "56°03.50'N 12°39.00'E",
+        "lat": 56.058333,
+        "lon": 12.65
+      },
+      {
+        "text": "55°18.60'N 12°39.20'E",
+        "lat": 55.31,
+        "lon": 12.653333
+      },
+      {
+        "text": "55°52.00'N 10°53.00'E",
+        "lat": 55.866667,
+        "lon": 10.883333
+      },
+      {
+        "text": "55°20.00'N 11°02.00'E",
+        "lat": 55.333333,
+        "lon": 11.033333
+      },
+      {
+        "text": "54°29.50'N 10°17.60'E",
+        "lat": 54.491667,
+        "lon": 10.293333
+      },
+      {
+        "text": "54°26.00'N 12°10.00'E",
+        "lat": 54.433333,
+        "lon": 12.166667
+      },
+      {
+        "text": "54°51.00'N 13°08.20'E",
+        "lat": 54.85,
+        "lon": 13.136667
+      }
+    ],
+    "facts": [
+      "See IMO publication Ships' Routeing for general provisions on ships' routeing.",
+      "The following TSS in the waters covered by this volume are IMO- adopted and regulations for navigating in these schemes are contained in Rule 10 of International Regulations for Preventing Collisions at Sea (1972): 2 Skagen W (57°50'.00N 10°35'.50E).",
+      "Skagen E (57°47'.50N 10°54'.40E).",
+      "Fladen (57°14'.00N 11°52'.0E).",
+      "Lilla Middelgrund (56°55'.75N 12°04'.25E).",
+      "Entrance to The Sound (56°10'.00N 12°26'.00E).",
+      "In The Sound (56°03'.50N 12°39'.00E). 3 Off Falsterborev (55°18'.60N 12°39'.20E).",
+      "Hatter Barn (55°52'.00N 10°53'.00E).",
+      "Between Korsør and Sprogø (55°20'.00N 11°02'.00E).",
+      "Off Kiel Lighthouse (54°29'.50N 10°17'.60E)."
+    ]
+  },
+  {
+    "paragraph": "1.72",
+    "page": 10,
+    "heading": "Directive 2002/59/EC",
+    "topics": [
+      "reporting",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "This Directive establishes a common vessel traffic monitoring and information system throughout European Community (EC) waters.",
+      "These extracts are for reference purposes only and are not to be regarded as a statement of the applicable law.",
+      "The full text of the regulations is the sole authoritative statement of the applicable law and it is recommended that it is consulted."
+    ]
+  },
+  {
+    "paragraph": "1.73",
+    "page": 10,
+    "heading": "",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "All vessels bound for a port within the EC must report to the port authority at least 24 hours prior arrival, or, if the voyage is less than 24 hours, no later than the time of departure from the previous port.",
+      "The report shall include the following information: Name, call sign, IMO or MMSI number Port of destination ETA and ETD at port of destination Total number of persons onboard. 2 Upon receipt of a ship's report, the port authority will notify the national coastguard authority by the quickest means possible.",
+      "Any amendments to the initial ship report must be notified immediately.",
+      "Mandatory ship reporting systems.",
+      "All vessels shall report to the coastguard authority on entering an IMO- adopted mandatory ship reporting system, the report being made in the recognised format (see ADMIRALTY List of Radio Signals Volume 6(2)).",
+      "The coastguard authority is to be informed of any changes to the initial report."
+    ]
+  },
+  {
+    "paragraph": "1.74",
+    "page": 10,
+    "heading": "",
+    "topics": [
+      "reporting",
+      "traffic"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Vessel traffic services.",
+      "All vessels are to participate in and comply with VTS systems operated by EC member states and also those systems operated by member states in conjunction with co- operating non- member states.",
+      "All vessels must comply with IMO- adopted TSS and Deep Water Route regulations.",
+      "(See IMO publication Ships' Routeing)."
+    ]
+  },
+  {
+    "paragraph": "1.76",
+    "page": 10,
+    "heading": "",
+    "topics": [
+      "reporting",
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "All vessels leaving an EC port are to report dangerous and polluting goods as specified within the Directive to the harbour authority.",
+      "Vessels arriving from outside EC waters must transmit a report to their first EC port or anchorage upon departure from their port of loading.",
+      "If, at the time of departure, the port of destination in the EC is not known, the report must be forwarded immediately such information becomes known.",
+      "Where practical, this report is to be made electronically and must include the information described in Annex 1(3) of the Directive. 2 When a harbour authority receives a dangerous or polluting cargo report, it shall retain the report for use in the event of an incident or accident at sea, forwarding it whenever requested by the national coastguard authority."
+    ]
+  },
+  {
+    "paragraph": "1.77",
+    "page": 11,
+    "heading": "",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Reporting of incidents and accidents."
+    ]
+  },
+  {
+    "paragraph": "1.79",
+    "page": 11,
+    "heading": "",
+    "topics": [
+      "pilotage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "(b) a notification to put an end to the threat to the environment or maritime safety; (c) send an evaluation team aboard a ship to assess the degree of risk and to help the master remedy the situation; (d) instruct the master to put in at a place of refuge in the event of imminent peril, or, cause the ship to be piloted or towed. 2 The owner of the ship and the owner of the dangerous or polluting goods onboard must…"
+    ]
+  },
+  {
+    "paragraph": "1.84",
+    "page": 11,
+    "heading": "Sea surveillance centres and traffic areas",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°26.53'N 12°33.64'E",
+        "lat": 56.442167,
+        "lon": 12.560667
+      },
+      {
+        "text": "55°25.07'N 13°49.07'E",
+        "lat": 55.417833,
+        "lon": 13.817833
+      }
+    ],
+    "facts": [
+      "In the area covered by this volume there are surveillance centres at Göteborg, covering the area from the Norwegian border S to Hallands Väderö (56°26'.53N 12°33'.64E), and Malmö, covering the area from Hallands Väderö to Ystad (55°25'.07N 13°49'.07E). 2 Sea Traffic Areas."
+    ]
+  },
+  {
+    "paragraph": "1.86",
+    "page": 12,
+    "heading": "Special regulations",
+    "topics": [
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "When at anchor in company with Swedish warships the national flag must be hauled down. 2 Vessels may be hailed by Swedish maritime, air or defence authorities using signal SO or L of The International Code of Signals, and required to alter course or stop."
+    ]
+  },
+  {
+    "paragraph": "1.87",
+    "page": 12,
+    "heading": "Speed regulations",
+    "topics": [
+      "bridge",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Special regulations are in force for passage under certain bascule and fixed bridges, and for speed limits to be observed in certain waterways and fairways.",
+      "Jetties, harbour installations and moored boats are to be passed at the slowest possible speed compatible with safe navigation in order to minimise risk of wash damage. 2 In the inner coastal waters of Sweden special rules are in force for the marking of ice channels and ice bridges, and speed restrictions normally apply."
+    ]
+  },
+  {
+    "paragraph": "1.90",
+    "page": 12,
+    "heading": "Rules for navigation in Danish waters",
+    "topics": [
+      "bridge",
+      "anchorage",
+      "depth",
+      "hazard",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Certain additions and modifications to International Regulations for Preventing Collisions at Sea (1972), are authorised in Danish inner waters, a term which includes rivers, lakes, canals, harbour areas, bays and fjords, and those parts of the territorial waters which lie inside and between the islands, islets and reefs which are not always covered by the sea.",
+      "(5) A vessel navigating stern first, other than for a short manoeuvre, shows two black balls, horizontally disposed, clear of the funnel and superstructure; by night she displays the lights required by the International Regulations, placed so as to conform with direction in which the vessel is actually navigating i.e. the stern of the vessel is considered to be her bow. 4 (6) Dredgers, when anchored or under way in…",
+      "In narrow channels vessels must pass each other at a slow speed suitable to the pertaining conditions; a vessel overtaking shall do so on the port side of the vessel being overtaken. 7 (14) In the following channels and fairways it is laid down that the outward- bound vessel shall await passage of the inward- bound vessel: a) Bandholm Rende: the channel from Lindholm Dyb to Bandholm Havn. b) Frederikssund Havn: the…"
+    ]
+  },
+  {
+    "paragraph": "1.91",
+    "page": 13,
+    "heading": "Bridge and speed regulations",
+    "topics": [
+      "bridge"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Special regulations are in force for the passage under certain bascule and fixed bridges, and for speed limits to be observed in certain waterways and fairways; details are given in the appropriate part of the geographical text of this volume."
+    ]
+  },
+  {
+    "paragraph": "1.92",
+    "page": 13,
+    "heading": "Traffic regulations",
+    "topics": [
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Additionally, within the area between the coastline and a limit 3 miles to seaward, and those areas covered by the buoyed seaways seaward of the 3 mile limit, the German Traffic Regulations for Navigable Maritime Waterways (SeeSchStrO) (1.93) also apply. 2 The main difference between the National Regulations and the International Regulations is that vessels navigating in a fairway have the right of way over vessels…"
+    ]
+  },
+  {
+    "paragraph": "1.93",
+    "page": 13,
+    "heading": "Navigable Waterways Ordinance",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The German Traffic Regulations for Navigable Maritime Waterways (Publication Seeschiffahrtsttrassen- Ordnung (SeeSchStrO)) contains special traffic regulations which are in force in the waters of the Federal Republic of Germany; they include a complete section of additional regulations concerning the Nord- Ostsee Kanal; the canal is described in North Sea (East) Pilot."
+    ]
+  },
+  {
+    "paragraph": "1.94",
+    "page": 13,
+    "heading": "",
+    "topics": [
+      "pilotage",
+      "bridge"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In addition to the waters inside the 3 mile limit, the following areas, covered by this Pilot, are also deemed to be navigable waterways for the purpose of the ordinance: River Trave upstream as far as the bridges spanning the Stadttrave at Lübeck, including Pötenitzer Wiek, Dassower See and the old course of River Trave encircling Teerhofinsel Islet. 2 River Warnow including its sidings along the Mühlendamm Dyke an…"
+    ]
+  },
+  {
+    "paragraph": "1.95",
+    "page": 13,
+    "heading": "",
+    "topics": [
+      "pilotage",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Definitions contained in SeeSchStrO which are of particular significance to this pilot are described below. 2 The starboard side of a fairway is that which is on the right hand of a vessel when entering from seaward, and the port hand is that which is on the left hand under the same circumstances.",
+      "Where doubt may exist, due to the tortuous nature of such a channel, the definition as applied to the most N entrance applies throughout the channel. 3 Extraordinarily large vessels are vessels exceeding, in terms of length, breadth or draught, dimensions that have been made known to apply to a given navigable waterway.",
+      "These dimensions, where relevant and known, are given in the appropriate part of the text of this pilot. 4 A 'right- of- way vessel' is one which is obliged by her draught, length, or other characteristic to keep to the deepest part of the fairway; any such vessel shall be deemed a vessel restricted in her ability to manoeuvre in terms of Rule 3(g) of the International Regulations for Preventing Collisions at Sea (1…"
+    ]
+  },
+  {
+    "paragraph": "1.96",
+    "page": 14,
+    "heading": "",
+    "topics": [
+      "bridge",
+      "anchorage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "On meeting at a narrow place, including a narrow bridge or flood barrage opening, the vessel which is proceeding with the stream or current has the right of way.",
+      "Where there is no stream or current the vessel which is obliged by the rules to use the starboard side of the fairway has right of way. d) A vessel proceeding along the course of a fairway channel, irrespective of whether or not she can safely navigate only within the fairway channel, has right of way over vessels entering the fairway, crossing the fairway, turning in the fairway or getting under way from an anchora…",
+      "Specific requirements also apply to certain waterways. g) Other than in the designated roadsteads, anchoring is prohibited in the fairway, in narrow places, within 300 m of wrecks, obstructions, cables and pipelines etc, or (in poor visibility) of overhead cables. h) In narrow channels vessels of 20 m or more in length shall have an anchor cleared for immediate use. i) The prior approval is required for the navigati…"
+    ]
+  },
+  {
+    "paragraph": "1.97",
+    "page": 14,
+    "heading": "Internal Waters (Entering Requirements) Ordinance",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Anlaufbedingungsverordnung (abbreviated to AnlBV) or German Internal Waters (Entering Requirements) Ordinance, applies to vessels while on passage from waters outside the 12- mile limit and bound for the internal waters of Germany, as well as to vessels leaving internal waters. 2 The ordinance does not apply to the following: a) vessels employed for government purposes and serving non- commercial purposes, including…",
+      "The following is a summary of some of the more important regulations contained in AnlBV: Shipping within the German Territorial Sea will be monitored within the framework of maritime traffic control. 4 With a view to ensuring the safe conduct of his vessel, every Master entering or leaving German internal waters shall, as part of his duty to take any precaution which may be required by the ordinary practice of seame…"
+    ]
+  },
+  {
+    "paragraph": "1.100",
+    "page": 15,
+    "heading": "Sweden",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Postal address: Swedish Maritime Administration Ice- breaking Department 601 78 Norrköping.",
+      "Website. www.sjofartsverket.se/winternavigation 2 During ice- breaking season a 24 hour telephone service is in operation at the operating centre.",
+      "It provides a brief account of the ice situation for the day, operating areas of the icebreakers, and instructions for shipping. 3 Local offices.",
+      "Details of their names, call signs and working frequencies, together with the report required are given in ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.101",
+    "page": 15,
+    "heading": "Denmark",
+    "topics": [
+      "pilotage",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Danish Ice Service comes under the authority of the Defence Ministry, and management of the service and the State icebreakers is conducted by the Naval Operational Command.",
+      "Ice breaking in Danish waters is a commercial business between an ice breaking company and the ship or its agent, with the exception of the four areas listed below.",
+      "Limfjord west of Aalborg, see North Sea (East) Pilot.",
+      "Smaalandsfarvandet (11.1). 3 Within these areas the Danish Ice Service may activate icebreaker assistance to shipping from 15 December to 31 March.",
+      "Ships bound for a port in one of these areas must contact the Danish Ice Service in a timely manner, giving their estimated time of arrival, so that the icebreaker service can be coordinated."
+    ]
+  },
+  {
+    "paragraph": "1.102",
+    "page": 15,
+    "heading": "Germany",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The German Ice Service is under the control of the Bundesamt før Seeschiffahrt und Hydrographie (German Hydrographic Office), and provides ice reports, ice charts and station reports using the Baltic Sea Ice Code, information on icebreakers and restrictions to navigation, satellite images and derived thematic maps.",
+      "Website. www.bsis- ice.de 2 Local offices.",
+      "When ice poses a threat to navigation and shipping, local Ice Service Centres are established to provide information on the position of the ice and the availability of icebreakers.",
+      "In the area covered by this volume local Ice Service Centres are located at the following places: Kiel- Holtenau, Lübeck and Stralsund. 3 Icebreakers.",
+      "Details of their names, call signs and working frequencies, together with the report required are given in ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.104",
+    "page": 15,
+    "heading": "Suitability for winter navigation",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following are the minimum requirements for a ship to be considered suitable for winter navigation: a) The ship shall be classified as being of the highest class by a Classification Society approved by the state in question, or shall otherwise have demonstrated that it is of a corresponding construction and strength at an inspection of seaworthiness. 2 b) The ship shall be equipped with propulsion machinery power…"
+    ]
+  },
+  {
+    "paragraph": "1.105",
+    "page": 16,
+    "heading": "Ice- class designations",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In setting requirements for ice- strengthening for the Baltic Sea region covered by this volume, the designation of the Finnish-Swedish ice classes has been established as follows: Ice class Conditions 1A Super Extremely difficult ice conditions 1A Difficult ice conditions 1B Moderately difficult ice conditions 1C Light ice conditions II Very light ice conditions 2 Ice- class comparisons.",
+      "Equivalence of the ice class of a vessel is subject to approval of the Swedish Maritime Administration (1.100)."
+    ]
+  },
+  {
+    "paragraph": "1.106",
+    "page": 16,
+    "heading": "Approaching ice",
+    "topics": [
+      "anchorage",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Before approaching waters in which ice exists, it is recommended to consult the Baltic Icebreaking Management (BIM) Master's Checklist available at baltice.org (1.12).",
+      "Ice waypoints are promulgated to indicate icebreaking assistance routes, although due to ice movement these serve as a general guide only.",
+      "Waypoints help vessels navigate more easily and safely in ice conditions, and enable vessels to navigate unassisted for as long as possible.",
+      "Failure to follow them may lead to delayed icebreaker assistance. 2 When approaching waters in which ice exists it is prudent to establish radio contact with the icebreaker as soon as possible.",
+      "On arriving at the edge of the ice, the Master of each vessel should keep the icebreaker constantly informed of his position until her arrival and, if possible, should await the icebreaker in open water. 3 If a vessel finds herself becoming ice- bound and only able to make slow progress, and if assistance from an icebreaker cannot be expected within a short time, she should not be forced through the ice, but should…"
+    ]
+  },
+  {
+    "paragraph": "1.107",
+    "page": 16,
+    "heading": "Ship reports",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The State Icebreaking Service decides, with regard to the prevailing and expected ice conditions, when compulsory reporting for ships bound to harbours in a certain area is introduced and when such obligation ceases.",
+      "Information on this will be given in the daily ice reports.",
+      "Ship reports, which should be made well before arrival at the ice, should contain the same information as for a request for assistance."
+    ]
+  },
+  {
+    "paragraph": "1.108",
+    "page": 16,
+    "heading": "Icebreaking assistance",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "ice",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Icebreaking Service decides whether a reported vessel can expect assistance from the icebreakers.",
+      "Other vessels. 3 Having accepted a vessel as suitable for assistance, directions for the passage will be passed accordingly.",
+      "These include, if necessary, the requirement for an ice pilot onboard."
+    ]
+  },
+  {
+    "paragraph": "1.109",
+    "page": 16,
+    "heading": "Conduct of icebreaking operations",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The specified VHF channel must be monitored continuously. 4 Propulsion machinery must be ready for immediate manoeuvring at all times; e.g. full power astern may be needed to avoid hitting the icebreaker, or the next vessel ahead, if either should become ice- bound.",
+      "If any vessel springs a leak or suffers any damage which may affect the continued safe navigation of the vessel, it must be reported to the icebreaker immediately. 8 By night, any vessel which is part of a convoy and is unable to follow the icebreaker through becoming ice- bound must extinguish its searchlights."
+    ]
+  },
+  {
+    "paragraph": "1.110",
+    "page": 17,
+    "heading": "Payment for services",
+    "topics": [
+      "pilotage",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "However, this does not apply if the service is regarded as salvage; neither does it apply to the services of an ice pilot, which may be compulsory in some circumstances."
+    ]
+  },
+  {
+    "paragraph": "1.112",
+    "page": 17,
+    "heading": "Visual storm warning signals",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The use of visual storm warning signals in the countries covered by this pilot has been discontinued."
+    ]
+  },
+  {
+    "paragraph": "1.113",
+    "page": 17,
+    "heading": "International port traffic signals",
+    "topics": [
+      "bridge",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The signals may also be used for controlling movements at bridges and locks."
+    ]
+  },
+  {
+    "paragraph": "1.114",
+    "page": 17,
+    "heading": "Special signals by naval vessels",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "There is also information on submarines and minelaying and mine countermeasures exercises in The Mariner's Handbook."
+    ]
+  },
+  {
+    "paragraph": "1.117",
+    "page": 17,
+    "heading": "Sound traffic signals",
+    "topics": [
+      "bridge"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Movable bridges, locks and navigable flood barrages: Signal Meaning ⋅⋅⋅⋅ Passage or entry temporarily forbidden - Request open bridge or lock, or raise lift bridge to first step -⋅ Request raise lift bridge to full extent -⋅- Vessel proceeding seawards may pass or enter -⋅⋅- Vessel proceeding inwards may pass or enter -(twice)"
+    ]
+  },
+  {
+    "paragraph": "1.119",
+    "page": 17,
+    "heading": "General information",
+    "topics": [
+      "bridge",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Meaning Meaning Meaning Meaning Signal (lights) Signal (lights) Movable bridges, locks and navigable flood barrages Prepare to pass or enter; exit from lock prohibited.",
+      "Passage or entry permitted provided there is sufficient vertical clearance and beware oncoming traffic.",
+      "Bridge, lock or flood barrage closed to navigation.",
+      "Lift bridge is at first lift position and may be passed by vessels for which vertical clearance is safe. or Signal (boards or mast hoists) Signal (boards) Signal denoting an unusual obstruction to navigation.",
+      "Indicates waiting position near bridges, locks and flood barrages."
+    ]
+  },
+  {
+    "paragraph": "1.121",
+    "page": 19,
+    "heading": "Rescue services",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°09.00'N 10°08.00'E",
+        "lat": 56.15,
+        "lon": 10.133333
+      },
+      {
+        "text": "57°42.87'N 10°35.59'E",
+        "lat": 57.7145,
+        "lon": 10.593167
+      },
+      {
+        "text": "57°20.00'N 10°32.00'E",
+        "lat": 57.333333,
+        "lon": 10.533333
+      },
+      {
+        "text": "57°19.30'N 11°07.57'E",
+        "lat": 57.321667,
+        "lon": 11.126167
+      },
+      {
+        "text": "56°42.91'N 11°30.70'E",
+        "lat": 56.715167,
+        "lon": 11.511667
+      },
+      {
+        "text": "56°25.00'N 10°56.00'E",
+        "lat": 56.416667,
+        "lon": 10.933333
+      },
+      {
+        "text": "54°34.27'N 11°55.59'E",
+        "lat": 54.571167,
+        "lon": 11.9265
+      }
+    ],
+    "facts": [
+      "The JRCC for the Danish Search and Rescue Region is situated at Brabrand (56°09'.00N 10°08'.00E).",
+      "For details see ADMIRALTY List of Radio Signals Volume 5. 2 Rescue craft are stationed at the following centres: Skagen (57°42'.87N 10°35'.59E) (3.232).",
+      "Sæby (57°20'.00N 10°32'.00E) (3.274). Østerby (57°19'.30N 11°07'.57E) (3.291).",
+      "Anholt (56°42'.91N 11°30'.70E) (5.13).",
+      "Grenaa (56°25'.00N 10°56'.00E) (5.42).",
+      "Gedser (54°34'.27N 11°55'.59E) (12.21)."
+    ]
+  },
+  {
+    "paragraph": "1.122",
+    "page": 19,
+    "heading": "Ports of refuge",
+    "topics": [
+      "anchorage"
+    ],
+    "coordinates": [
+      {
+        "text": "54°37.00'N 12°00.00'E",
+        "lat": 54.616667,
+        "lon": 12.0
+      }
+    ],
+    "facts": [
+      "Københavns Red anchorages (6.78).",
+      "Bøtø Øst (54°37'.00N 12°00'.00E). 3 There are six places of refuge designated for situations which present a low risk of pollution: Pakhusbugt (4.20)."
+    ]
+  },
+  {
+    "paragraph": "1.123",
+    "page": 19,
+    "heading": "Rescue services",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Reporting Centre for Sea Rescue (Sjöfartsveherts Rapport Central) is established within the Maritime Office in Norrköping.",
+      "All rescues carried out by the MRCC are reported to this centre. 2 Mariners are advised that in case of emergencies, early contact should be made with the MRCC either directly or through a coast radio station."
+    ]
+  },
+  {
+    "paragraph": "1.124",
+    "page": 19,
+    "heading": "Rescue services",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [
+      {
+        "text": "54°34.95'N 10°01.64'E",
+        "lat": 54.5825,
+        "lon": 10.027333
+      },
+      {
+        "text": "54°20.12'N 10°38.83'E",
+        "lat": 54.335333,
+        "lon": 10.647167
+      },
+      {
+        "text": "54°26.00'N 10°10.35'E",
+        "lat": 54.433333,
+        "lon": 10.1725
+      },
+      {
+        "text": "54°21.20'N 11°04.66'E",
+        "lat": 54.353333,
+        "lon": 11.077667
+      },
+      {
+        "text": "54°30.38'N 11°13.92'E",
+        "lat": 54.506333,
+        "lon": 11.232
+      },
+      {
+        "text": "54°24.14'N 10°12.84'E",
+        "lat": 54.402333,
+        "lon": 10.214
+      },
+      {
+        "text": "54°22.41'N 10°59.32'E",
+        "lat": 54.3735,
+        "lon": 10.988667
+      },
+      {
+        "text": "54°28.25'N 9°51.76'E",
+        "lat": 54.470833,
+        "lon": 9.862667
+      },
+      {
+        "text": "54°40.89'N 9°59.66'E",
+        "lat": 54.6815,
+        "lon": 9.994333
+      },
+      {
+        "text": "54°30.67'N 9°33.98'E",
+        "lat": 54.511167,
+        "lon": 9.566333
+      },
+      {
+        "text": "54°45.25'N 9°51.88'E",
+        "lat": 54.754167,
+        "lon": 9.864667
+      },
+      {
+        "text": "54°49.31'N 9°39.22'E",
+        "lat": 54.821833,
+        "lon": 9.653667
+      },
+      {
+        "text": "54°08.13'N 10°56.86'E",
+        "lat": 54.1355,
+        "lon": 10.947667
+      },
+      {
+        "text": "53°59.52'N 11°22.50'E",
+        "lat": 53.992,
+        "lon": 11.375
+      },
+      {
+        "text": "54°05.81'N 10°48.80'E",
+        "lat": 54.096833,
+        "lon": 10.813333
+      },
+      {
+        "text": "53°57.64'N 10°53.22'E",
+        "lat": 53.960667,
+        "lon": 10.887
+      },
+      {
+        "text": "54°11.14'N 12°05.38'E",
+        "lat": 54.185667,
+        "lon": 12.089667
+      },
+      {
+        "text": "54°27.55'N 12°34.30'E",
+        "lat": 54.459167,
+        "lon": 12.571667
+      },
+      {
+        "text": "54°20.57'N 12°23.90'E",
+        "lat": 54.342833,
+        "lon": 12.398333
+      },
+      {
+        "text": "54°26.60'N 12°40.90'E",
+        "lat": 54.443333,
+        "lon": 12.681667
+      },
+      {
+        "text": "54°19.09'N 13°06.10'E",
+        "lat": 54.318167,
+        "lon": 13.101667
+      },
+      {
+        "text": "54°35.05'N 13°06.75'E",
+        "lat": 54.584167,
+        "lon": 13.1125
+      },
+      {
+        "text": "54°36.73'N 13°21.36'E",
+        "lat": 54.612167,
+        "lon": 13.356
+      }
+    ],
+    "facts": [
+      "The Maritime Emergency Reporting and Assessment Centre (MERAC), which is based in Cuxhaven, serves as a central reporting point for vessels requiring to register dangerous and polluting goods in accordance with Directive 2002/59/EC (1.72).",
+      "For further details see ADMIRALTY List of Radio Signals Volume 6(2). 2 MERAC is also the National Contact Point to which all reports of marine casualties and pollution are addressed.",
+      "Pollution reports can be transmitted either to the centre directly or via a VTS Centre and should be drafted using the MARPOL reporting format.",
+      "For details see ADMIRALTY List of Radio Signals Volume 5. 3 Rescue craft are stationed at the following centres: Damp (54°34'.95N 10°01'.64E).",
+      "Lippe (54°20'.12N 10°38'.83E).",
+      "Schilksee (54°26'.00N 10°10'.35E).",
+      "Fehmarn/Großenbrode (54°21'.20N 11°04'.66E) (12.88). 4 Puttgarden (54°30'.38N 11°13'.92E) (12.20).",
+      "Laboe (54°24'.14N 10°12'.84E).",
+      "Heiligenhafen (54°22'.41N 10°59'.32E) (12.91).",
+      "Eckernförde (54°28'.25N 9°51'.76E) (12.109)."
+    ]
+  },
+  {
+    "paragraph": "1.125",
+    "page": 20,
+    "heading": "Seabed",
+    "topics": [
+      "depth",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The retreat of the large Baltic Sea glaciers, which during the great Ice Age was interrupted by intervening periods of smaller advances, caused erosion on the one hand and brought various deposits on the other.",
+      "As the large ice mass melted, extensive earth movements began with Scandinavia rising (in the last 10 000 years about 300 m) in the N, while in the S the land was sinking at a comparable rate.",
+      "The development of the S Baltic Sea was not uniform; the E part initially filled with melted ice water followed by an influx of salt water from the North Sea, which occurred about 12 000 BC; the W part, including all of Kieler Bucht was first flooded about 5500 BC, the period for the development of seabed deposits in this area therefore, was comparatively short. 2 The bottom types of the S Baltic are of a varied cha…",
+      "In the SW Baltic, sand movement is often evident in depths of 8 to 10 m, the same forming banks which extend offshore in several steps; occasionally this effect is most marked near Fehmarnsund. 3 All the basins of the S Baltic are collecting sites for very fine grained sand and mud, and also the remains of seaweed and organic plankton which latter collects in the deeper parts of the areas with the weakest currents;…",
+      "Few creatures inhabit the mud where the bottom water is rich in carbonic acid. 4 The thickness of the sandy bottom areas are generally slight but the mud areas are considerably thicker; in the open Kieler Bucht area the mud is up to 8 m in depth, and in Lübecker Bucht, E of Fehmarn it is up to 6 m; in protected deep water areas such as the inner part of Eckernförder Bucht there are places towards the centre of the b…"
+    ]
+  },
+  {
+    "paragraph": "1.127",
+    "page": 20,
+    "heading": "Conditions that affect currents",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "On occasions it is possible for N and S- going currents to co- exist on opposite sides of a channel, and even in different places along it as a result of these various effects. 1kn 1kn 1 - 1/2kn 1/2 - 1kn 1/2 - 1kn 1/2 - 1kn 1/2 - 1kn 1/2kn 1/4kn 1 - 2kn 1 - 2kn 1 - 2kn 1 - 2kn 8° 8° 9° 9° 10° 10° 11° 12° 13° 13° 14° 14° 15° 15° Longitude 11° East from Greenwich 53° 53° 54° 54° 55° 55° 56° 56° 57° 57° 58° 58° 59° 59…"
+    ]
+  },
+  {
+    "paragraph": "1.128",
+    "page": 22,
+    "heading": "Sea level",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "This prevents the sea level from fully adjusting itself to the air pressure; a rapidly rising sea level may often be considered as an indication of a falling barometer and increasing wind. 2 During strong E winds the water from the Baltic Sea is driven out S and W, and this water is dammed up by the shoals in the S parts of The Sound between København, Saltholm, and the Swedish coast near Limhamn, thus causing a mor…",
+      "At the same time the E wind drives the water out of Kattegat, thereby lowering the sea level in the N part of The Sound, so that considerable differences occur in sea levels N and S of these shoals.",
+      "With strong W winds the water in the Baltic Sea is driven E, and, at the same time, the water from Kattegat is pressed into the N part of The Sound, so that in this case there is a high sea level N of the shoals in the S part of The Sound, and a low sea level S of them.",
+      "If the wind changes quickly from E to W, the whole of the SW part of the Baltic Sea with The Sound, Storebælt and Lillebælt, may experience a high sea level within a short space of time, in which considerable changes may occur hourly. 3 Very severe gales, which are rare, may cause such a great rise of water in the narrow fairways that flooding may occur, whilst in other parts shoals which are usually covered by up t…"
+    ]
+  },
+  {
+    "paragraph": "1.129",
+    "page": 22,
+    "heading": "Tides",
+    "topics": [
+      "depth",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Changes of directions from the norm that might be expected from a given wind direction can be experienced due to the shape of the coastlines and the variable water depths; streams may be experienced setting in a direction opposite to that of the prevailing wind."
+    ]
+  },
+  {
+    "paragraph": "1.133",
+    "page": 23,
+    "heading": "Salinity and density",
+    "topics": [
+      "density",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The low values of salinity and density in the SE of the area are the results of a combination of ice melt and river run off.",
+      "Local values of less than those quoted above may be encountered close to the coast. 2 Density.",
+      "The density for the area covered by this volume varies both seasonally and across the area."
+    ]
+  },
+  {
+    "paragraph": "1.135",
+    "page": 23,
+    "heading": "Variability",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": []
+  },
+  {
+    "paragraph": "1.136",
+    "page": 23,
+    "heading": "General remarks",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In the average winter both climate regimes will affect the area in turn so that small amounts of ice temporarily occur along some coasts and in places in the open sea, generally of insufficient thickness to restrict navigation.",
+      "In some winters mild W weather prevails and the area remains virtually ice- free while in other winters cold E weather dominates and the area may be completely covered with ice of sufficient thickness to seriously restrict, or even suspend, navigation for several weeks. 2 Most harbours remain ice- free for four to six winters out of ten, but this ratio is reduced to three out of ten in harbours on the Baltic coast o…",
+      "It is dependant on the somewhat erratic movements of anti- cyclones and depressions so that, of about ten winters, in which sea ice forms, one or even two may be severe.",
+      "For signals regarding icebreaking and reporting conditions, and the consequent withdrawal of aids to navigation, see 1.12 and 1.42. 3 The ice encountered in the W part of the Baltic Sea is either pack- ice drifting in the open sea under the influence of wind and current or fast- ice bordering coasts. 4 The salinity of the water has an effect on the formation of ice in this region.",
+      "As a consequence ice generally forms within, and S of, Lillebælt, Storebælt and The Sound, before it forms in Kattegat."
+    ]
+  },
+  {
+    "paragraph": "1.137",
+    "page": 23,
+    "heading": "Regional ice conditions",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Ice starts forming along the Swedish coast near Göteborg at the beginning of January.",
+      "Some time later, it is possible to find ice of very low concentrations (below 10%) everywhere near the Swedish and Danish coasts.",
+      "By the end of January, ice of very low concentration can be sporadically found in the whole area of the Kattegat. 2 In mid February the concentrations can reach 25% near the Swedish coast but in the rest of the area, values are somewhat lower.",
+      "The frequency of swell from any direction is given according to the scale: 0.1-2.2 2.3-4.2 4.3-6.2 6.3-8.2 8.3+ 3 40 30 20 10 50% 0% 8° 8° 9° 9° 10° 10° 11° 12° 13° 13° 14° 14° 15° 15° Longitude 11° East from Greenwich 53° 54° 54° 55° 55° 56° 56° 57° 57° 58° 58° 59° 59° Swell distribution NOVEMBER (1.132.4) SEPT 2025 2 3 3 3 3 3 4 4 4 4 5 4 3 3 9 10 10 11 11 1 1 1 1 1 2 1 2 1 3 12 11 18 1 8 1 9 19 18 18 17 18 6 9 9…"
+    ]
+  },
+  {
+    "paragraph": "1.138",
+    "page": 29,
+    "heading": "",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In the first days of the year the sea starts freezing in the central part of The Sound creating ice of a very low concentration.",
+      "By mid January ice of a very low concentration can exist within the whole of The Sound.",
+      "At the end of January, ice concentrations as high as 25% can be found in the central part of The Sound. 2 In February and early March it is possible to find concentrations between 10 and 25% in the whole Sound.",
+      "By mid March the concentrations are again below 10% and in April, The Sound is ice free.",
+      "The thickness of the ice is never greater than 10 cm, except possibly in the second half of February, when it can have values between 10 and 20 cm."
+    ]
+  },
+  {
+    "paragraph": "1.139",
+    "page": 29,
+    "heading": "",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In the beginning of January, ice of a very low concentration may exist in the central part of this region and by the middle of the month, it can exist everywhere.",
+      "The thickness of the ice is typically less than 10 cm. 2 During February, ice of 10 to 25% concentration may be found everywhere.",
+      "In the first half of this month the ice is still less than 10 cm thick except in Smålandsfarvandet, where it can have a thickness between 10 and 20 cm.",
+      "In the second half of February and in the first few days of March, the latter values can be found anywhere in the areas covered by ice.",
+      "In Smålandsfarvandet the thickness of ice is typically between 20 and 30 cm. 3 The situation at the beginning of March is similar to that at the end of January and at the end of March, similar to the beginning of January.",
+      "The thickness of ice is below 10 cm throughout the region by the end of March and is ice free in April."
+    ]
+  },
+  {
+    "paragraph": "1.140",
+    "page": 29,
+    "heading": "General information",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Weather reports, ice reports and forecasts, that cover the area, are regularly broadcast in a number of different languages; for details see ADMIRALTY List of Radio Signals Volume 3(1)."
+    ]
+  },
+  {
+    "paragraph": "1.142",
+    "page": 29,
+    "heading": "Average distribution",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "See climate information (1.165) for the average monthly pressure values at a number of reporting stations within the region."
+    ]
+  },
+  {
+    "paragraph": "1.149",
+    "page": 31,
+    "heading": "Average distribution",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Wind roses showing the frequency of winds of various directions and speeds for February, May, August and November are given in diagrams 1.149.1 to 1.149.4."
+    ]
+  },
+  {
+    "paragraph": "1.153",
+    "page": 31,
+    "heading": "Gales",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "For the most part, gales blow most frequently from the directions the winds are most frequent."
+    ]
+  },
+  {
+    "paragraph": "1.165",
+    "page": 38,
+    "heading": "CLIMATE INFORMATION",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following comments briefly list some of the differences to be expected between conditions over the open sea and at reporting stations (see The Mariner's Handbook)."
+    ]
+  },
+  {
+    "paragraph": "1.167",
+    "page": 40,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "57°44'N 10°38'E",
+        "lat": 57.733333,
+        "lon": 10.633333
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July August July August September October September October November December November December The frequency of wind is given by scale: 40 30 20 10 50% 0% 0 0 0 0 1 1 0 0 1 1 1 1 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 25°C Mean annual minimum = -8°C Period maximum = 28°C Period minimum = -16…"
+    ]
+  },
+  {
+    "paragraph": "1.168",
+    "page": 41,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°43'N 11°31'E",
+        "lat": 56.716667,
+        "lon": 11.516667
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 0 0 0 0 2 1 0 2 1 0 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 32 yr period Mean annual maximum = 26°C Mean annual minimum = -6°C Period maximum = 30°C Period minimum = -10…"
+    ]
+  },
+  {
+    "paragraph": "1.169",
+    "page": 42,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°27'N 12°33'E",
+        "lat": 56.45,
+        "lon": 12.55
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 1 0 0 0 0 0 0 0 0 0 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 26 yr period Mean annual maximum = 27°C Mean annual minimum = -7°C Period maximum = 32°C Period minimum = -11…"
+    ]
+  },
+  {
+    "paragraph": "1.170",
+    "page": 43,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°18'N 12°51'E",
+        "lat": 56.3,
+        "lon": 12.85
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July August July August September October September October November December November December The frequency of wind is given by scale: 40 30 20 10 50% 0% 3 1 1 1 2 4 2 0 0 2 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 41 yr period Mean annual maximum = 29°C Mean annual minimum = -13°C Period maximum = 34°C Period minimum = -2…"
+    ]
+  },
+  {
+    "paragraph": "1.171",
+    "page": 44,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°02'N 12°46'E",
+        "lat": 56.033333,
+        "lon": 12.766667
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July August July August September October September October November December November December The frequency of wind is given by scale: 40 30 20 10 50% 0% 2 1 0 0 1 2 2 0 0 2 1 1 120 5 9 30 Mean maximum and minimum temperatures (°C) 28 yr period Mean annual maximum = 29°C Mean annual minimum = -13°C Period maximum = 33°C Period minimum = -2…"
+    ]
+  },
+  {
+    "paragraph": "1.172",
+    "page": 45,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "55°23'N 12°49'E",
+        "lat": 55.383333,
+        "lon": 12.816667
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 2 1 1 1 1 1 1 1 1 1 2 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 38 yr period Mean annual maximum = 26°C Mean annual minimum = -9°C Period maximum = 30°C Period minimum = -20…"
+    ]
+  },
+  {
+    "paragraph": "1.173",
+    "page": 46,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "55°37'N 12°39'E",
+        "lat": 55.616667,
+        "lon": 12.65
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 0 0 0 0 0 0 0 0 0 0 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 52 yr period Mean annual maximum = 29°C Mean annual minimum = -10°C Period maximum = 32°C Period minimum = -1…"
+    ]
+  },
+  {
+    "paragraph": "1.174",
+    "page": 47,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "55°34'N 13°04'E",
+        "lat": 55.566667,
+        "lon": 13.066667
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW September October September October November December November December 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 4 1 0 0 1 5 1 0 1 0 0 2 120 5 9 30 Mean maximum and minimum temperatures (°C) 25 yr period Mean annual maximum = 29°C Mean annual minimum = -12°C Period maximum = 33°C Period minimum = -2…"
+    ]
+  },
+  {
+    "paragraph": "1.175",
+    "page": 48,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "56°19'N 10°38'E",
+        "lat": 56.316667,
+        "lon": 10.633333
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 1 0 0 2 0 0 1 0 0 0 0 1 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 29°C Mean annual minimum = -13°C Period maximum = 32°C Period minimum = -2…"
+    ]
+  },
+  {
+    "paragraph": "1.176",
+    "page": 49,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "55°45'N 10°52'E",
+        "lat": 55.75,
+        "lon": 10.866667
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 1 1 1 0 0 1 1 2 1 1 2 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 26°C Mean annual minimum = -5°C Period maximum = 29°C Period minimum = -12…"
+    ]
+  },
+  {
+    "paragraph": "1.177",
+    "page": 50,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "55°29'N 10°20'E",
+        "lat": 55.483333,
+        "lon": 10.333333
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 1 1 0 0 0 0 0 0 0 0 0 1 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 30°C Mean annual minimum = -12°C Period maximum = 33°C Period minimum = -2…"
+    ]
+  },
+  {
+    "paragraph": "1.178",
+    "page": 51,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "54°34'N 11°57'E",
+        "lat": 54.566667,
+        "lon": 11.95
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 0 0 0 0 0 1 0 0 0 1 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 27 yr period Mean annual maximum = 27°C Mean annual minimum = -7°C Period maximum = 30°C Period minimum = -13…"
+    ]
+  },
+  {
+    "paragraph": "1.179",
+    "page": 52,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "54°51'N 09°59'E",
+        "lat": 54.85,
+        "lon": 9.983333
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July August July August September October September October November December November December The frequency of wind is given by scale: 40 30 20 10 50% 0% 0 0 0 0 0 0 0 0 0 0 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 27°C Mean annual minimum = -6°C Period maximum = 31°C Period minimum = -12…"
+    ]
+  },
+  {
+    "paragraph": "1.180",
+    "page": 53,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "54°32'N 09°33'E",
+        "lat": 54.533333,
+        "lon": 9.55
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July August July August September October September October November December November December The frequency of wind is given by scale: 40 30 20 10 50% 0% 0 0 0 0 0 0 0 0 0 0 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 30°C Mean annual minimum = -10°C Period maximum = 34°C Period minimum = -1…"
+    ]
+  },
+  {
+    "paragraph": "1.181",
+    "page": 54,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "54°30'N 10°16'E",
+        "lat": 54.5,
+        "lon": 10.266667
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW September October September October November December November December 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 0 0 0 1 0 1 1 1 1 1 0 1 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 28°C Mean annual minimum = -6°C Period maximum = 32°C Period minimum = -12…"
+    ]
+  },
+  {
+    "paragraph": "1.182",
+    "page": 55,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "54°05'N 10°53'E",
+        "lat": 54.083333,
+        "lon": 10.883333
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 0 0 0 0 1 0 1 0 0 0 0 0 120 5 9 30 Mean maximum and minimum temperatures (°C) 40 yr period Mean annual maximum = 29°C Mean annual minimum = -11°C Period maximum = 34°C Period minimum = -1…"
+    ]
+  },
+  {
+    "paragraph": "1.183",
+    "page": 56,
+    "heading": "",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "54°11'N 12°05'E",
+        "lat": 54.183333,
+        "lon": 12.083333
+      }
+    ],
+    "facts": [
+      "January February January February March April March April May June May June July AXJXVW July AXJXVW 6HSWHPEHU October 6HSWHPEHU October NovHPEHU 'HFHPEHU NovHPEHU 'HFHPEHU 7KH\u0003IUHTXHQF\\\u0003RI\u0003ZLQG\u0003LV\u0003JLven by scale: 40 30 20 10 50% 0% 0 0 0 0 0 0 0 0 0 0 0 0 45 120 5 9 30 Mean maximum and minimum temperatures (°C) 42 yr period Mean annual maximum = 32°C Mean annual minimum = -9°C Period maximum = 34°C Period minimum =…"
+    ]
+  },
+  {
+    "paragraph": "1.184",
+    "page": 57,
+    "heading": "",
+    "topics": [
+      "traffic"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Møn S KAGE RRAK Skagen Aalborg Læsø KATTEGAT Anholt Århus Samsø Bælt S W E D E N GÖTEBORG Helsingborg The Sound Kalundborg SJÆLLAND København Malmö Trelleborg BALTIC SEA Fredericia Odense FYN Store Bælt Lille- Bælt Kieler Bucht Kiel Flensburg Mecklenburger Bucht Fehmarn Belt Kadet Renden Falster Rostock Stralsund Rügen Lübeck Hamburg G E R M A N Y ROUTE C ROUTE D ROUTE T ROUTE C ROUTE C DW ROUTE ROUTE H ROUTE T ROUT…"
+    ]
+  }
+]

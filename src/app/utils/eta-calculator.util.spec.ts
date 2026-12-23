@@ -8,6 +8,7 @@ import {
 import {
   calculateEta,
   distanceNmFromSpeed,
+  etaPlanArrivalLocal,
   formatDurationHours,
   formatEtaWallClock,
   formatUtcOffsetLabel,
@@ -44,6 +45,27 @@ describe('eta-calculator.util', () => {
     expect(result.totalHours).toBe(5);
     expect(result.arrivalLabel).toContain('13:00');
     expect(result.arrivalLabel).toContain('01.06.2026');
+    expect(etaPlanArrivalLocal(plan)).toEqual({
+      dateIso: '2026-06-01',
+      dateDmy: '01.06.2026',
+      time: '13:00',
+    });
+  });
+
+  it('ignores the unused arrival clock and returns the calculated local ETA', () => {
+    const plan = createDefaultEtaPlan('Hamburg');
+    plan.departureDate = '2026-12-22';
+    plan.departureTime = '03:26';
+    plan.departureUtcOffsetHours = 1;
+    plan.arrivalUtcOffsetHours = 2;
+    plan.arrivalDate = '';
+    plan.arrivalTime = '12:00';
+    plan.legs = [createEtaLeg({ distanceNm: 100, speedKnots: 10 })];
+    expect(etaPlanArrivalLocal(plan)).toEqual({
+      dateIso: '2026-12-22',
+      dateDmy: '22.12.2026',
+      time: '14:26',
+    });
   });
 
   it('formatDurationHours formats hours and minutes', () => {

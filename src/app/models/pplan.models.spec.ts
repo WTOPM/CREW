@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createDefaultPplanLibrary,
+  normalizePplanLibrary,
+  PPLAN_PASSAGE_CAPS,
+  PPLAN_UKC_DEFAULT_SPEED_ORDER,
+} from './pplan.models';
+
+describe('pplan.models', () => {
+  it('defaults Dep/Arr to SLOW AHEAD and Sea to FULL AHEAD', () => {
+    const lib = createDefaultPplanLibrary();
+    expect(lib.draft.ukc.legs.dep.speedOrderId).toBe(PPLAN_UKC_DEFAULT_SPEED_ORDER.dep);
+    expect(lib.draft.ukc.legs.sea.speedOrderId).toBe(PPLAN_UKC_DEFAULT_SPEED_ORDER.sea);
+    expect(lib.draft.ukc.legs.arr.speedOrderId).toBe(PPLAN_UKC_DEFAULT_SPEED_ORDER.arr);
+    expect(lib.draft.ukc.legs.dep.listAllowanceM).toBe('0');
+    expect(lib.draft.ukc.legs.dep.overheadObstructionM).toBe('n/a');
+    expect(lib.vessel.positionFixingOpenSeaMin).toBe('60');
+  });
+
+  it('defaults empty passage + catalogs', () => {
+    const lib = createDefaultPplanLibrary();
+    expect(lib.draft.passage.bridges).toEqual([]);
+    expect(lib.draft.passage.minBridgeVerticalClearanceM).toBe('');
+    expect(lib.catalogs.bridges).toEqual([]);
+    expect(lib.catalogs.reporting).toEqual([]);
+  });
+
+  it('normalizePplanLibrary is additive for missing raw', () => {
+    const n = normalizePplanLibrary({});
+    expect(n.draft.ukc.legs.sea.speedOrderId).toBe('fullAhead');
+    expect(n.draft.ukc.densitySea).toBe('1.025');
+    expect(n.draft.passage.reporting).toEqual([]);
+    expect(n.catalogs.traffic).toEqual([]);
+    expect(n.draft.conditionSummarySourceName).toBe('');
+    expect(n.draft.tideTablesSourceName).toBe('');
+    expect(n.draft.tide.days).toEqual([]);
+    expect(n.draft.tide.hourly).toEqual([]);
+    expect(n.draft.tideDep.days).toEqual([]);
+    expect(n.draft.depNoTideTable).toBe(false);
+    expect(n.draft.arrNoTideTable).toBe(false);
+    expect(n.draft.bunkerReserve.activeFuel).toBe('hs');
+    expect(n.draft.bunkerReserve.passageKind).toBe('ocean');
+    expect(n.draft.bunkerReserve.robHs).toBe('');
+    expect(n.draft.marsecLevel).toBe('1');
+    expect(n.draft.libraryDepPortId).toBe('');
+    expect(n.archives).toEqual([]);
+  });
+
+  it('keeps one P.PLAN archive per snapshot id', () => {
+    const n = normalizePplanLibrary({
+      archives: [
+        { id: 'a1', snapshotId: 'snap-1', portName: 'Alger', voyageNumber: '99' },
+        { id: 'a2', snapshotId: 'snap-1', portName: 'Alger', voyageNumber: '100' },
+        { id: 'a3', snapshotId: 'snap-2', portName: 'Kiel', voyageNumber: '12' },
+        { id: 'bad' },
+      ],
+    });
+    expect(n.archives.map((a) => a.snapshotId)).toEqual(['snap-1', 'snap-2']);
+    expect(n.archives[0]?.portName).toBe('Alger');
+  });
+
+  it('preserves filled UKC leg fields', () => {
+    const n = normalizePplanLibrary({
+      draft: {
+        ukc: {
+          draftFwdM: '8.00',
+          legs: {
+            dep: { chartDepthM: '11', catzoc: 'A2', csvPointIndex: '3' },
+          },
+        },
+      },
+    });
+    expect(n.draft.ukc.draftFwdM).toBe('8.00');
+    expect(n.draft.ukc.legs.dep.chartDepthM).toBe('11');
+    expect(n.draft.ukc.legs.dep.catzoc).toBe('A2');
+    expect(n.draft.ukc.legs.dep.csvPointIndex).toBe('3');
+    expect(n.draft.ukc.legs.sea.speedOrderId).toBe('fullAhead');
+  });
+
+  it('normalizes passage rows and clamps to Word caps', () => {
+    const tooMany = Array.from({ length: 8 }, (_, i) => ({
+      name: `B${i}`,
+      position: 'P',
+      verticalClearance: '40',
+      horizontalClearance: '100',
+    }));
+    const n = normalizePplanLibrary({
+      draft: {
+        passage: {
+          bridges: tooMany,
+          minBridgeVerticalClearanceM: '12.5',
+        },
+      },
+      catalogs: {
+        bridges: [
+          {
+            id: 'b1',
+            nearPort: 'Hamburg',
+            label: 'Köhlbrand',
+            name: 'Köhlbrand Bridge',
+            position: '53.5N',
+            verticalClearance: '53',
+            horizontalClearance: '200',
+          },
+        ],
+      },
+    });
+    expect(n.draft.passage.bridges).toHaveLength(PPLAN_PASSAGE_CAPS.bridges);
+    expect(n.draft.passage.bridges[0].name).toBe('B0');
+    expect(n.draft.passage.minBridgeVerticalClearanceM).toBe('12.5');
+    expect(n.catalogs.bridges).toHaveLength(1);
+    expect(n.catalogs.bridges[0].nearPort).toBe('Hamburg');
+    expect(n.catalogs.bridges[0].name).toBe('Köhlbrand Bridge');
+  });
+});

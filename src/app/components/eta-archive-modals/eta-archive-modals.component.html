@@ -26,20 +26,59 @@
         @if (routeHint()) {
           <p class="eta-archive-route-hint">{{ routeHint() }}</p>
         }
-        <label class="dg-archive-field">
-          <span class="dg-archive-field__label">Voyage name</span>
-          <input
-            type="text"
-            class="dg-archive-field__input"
-            [ngModel]="saveLabel()"
-            (ngModelChange)="saveLabel.set($event)"
-            placeholder="Voyage name"
-            maxlength="80"
-            autofocus
-            (keydown.enter)="confirmSave()"
-            (keydown.escape)="cancelSave()"
-          />
-        </label>
+        <div class="eta-archive-identity">
+          <label class="dg-archive-field">
+            <span class="dg-archive-field__label">Folder</span>
+            <input
+              type="text"
+              class="dg-archive-field__input"
+              [ngModel]="saveFolder()"
+              (ngModelChange)="saveFolder.set($event); onIdentityFieldChange()"
+              autofocus
+              (keydown.escape)="cancelSave()"
+            />
+          </label>
+          <label class="dg-archive-field">
+            <span class="dg-archive-field__label">Route No.</span>
+            <input
+              type="text"
+              class="dg-archive-field__input"
+              [ngModel]="saveNo()"
+              (ngModelChange)="saveNo.set($event); onIdentityFieldChange()"
+              (keydown.escape)="cancelSave()"
+            />
+          </label>
+          <label class="dg-archive-field eta-archive-identity__name">
+            <span class="dg-archive-field__label">Route name</span>
+            <input
+              type="text"
+              class="dg-archive-field__input"
+              [ngModel]="saveName()"
+              (ngModelChange)="saveName.set($event); onIdentityFieldChange()"
+              (keydown.enter)="confirmSave()"
+              (keydown.escape)="cancelSave()"
+            />
+          </label>
+        </div>
+        @if (saveIdentityPreview()) {
+          <p class="eta-archive-identity-preview" title="Saved as">
+            {{ saveIdentityPreview() }}
+          </p>
+        } @else {
+          <label class="dg-archive-field">
+            <span class="dg-archive-field__label">Voyage name (fallback)</span>
+            <input
+              type="text"
+              class="dg-archive-field__input"
+              [ngModel]="saveLabel()"
+              (ngModelChange)="saveLabel.set($event)"
+              placeholder="Voyage name"
+              maxlength="80"
+              (keydown.enter)="confirmSave()"
+              (keydown.escape)="cancelSave()"
+            />
+          </label>
+        }
       </div>
 
       <footer class="dg-archive-modal__foot">
@@ -87,7 +126,7 @@
       </header>
 
       <div class="dg-archive-modal__body dg-archive-modal__body--list">
-        @if (savedPlans().length === 0) {
+        @if (!hasAnySavedPlans()) {
           <div class="dg-archive-empty">
             <span class="dg-archive-empty__title">No saved voyages yet</span>
             <span class="dg-archive-empty__text">
@@ -95,27 +134,136 @@
             </span>
           </div>
         } @else {
-          <ul class="dg-archive-load-list">
+          <div class="eta-load-toolbar" role="toolbar" aria-label="Sort saved voyages">
+            <div class="eta-load-sort" aria-label="Sort by">
+              <span class="eta-load-toolbar__label">Sort</span>
+              <button
+                type="button"
+                class="eta-load-sort__btn"
+                [class.eta-load-sort__btn--active]="loadSortKey() === 'folder'"
+                (click)="setLoadSort('folder')"
+                [attr.aria-pressed]="loadSortKey() === 'folder'"
+                title="Sort by folder"
+              >
+                Folder
+                @if (loadSortKey() === 'folder') {
+                  <span class="eta-load-sort__dir" aria-hidden="true">{{
+                    loadSortAsc() ? '↑' : '↓'
+                  }}</span>
+                }
+              </button>
+              <button
+                type="button"
+                class="eta-load-sort__btn"
+                [class.eta-load-sort__btn--active]="loadSortKey() === 'routeNo'"
+                (click)="setLoadSort('routeNo')"
+                [attr.aria-pressed]="loadSortKey() === 'routeNo'"
+                title="Sort by route number"
+              >
+                Route No.
+                @if (loadSortKey() === 'routeNo') {
+                  <span class="eta-load-sort__dir" aria-hidden="true">{{
+                    loadSortAsc() ? '↑' : '↓'
+                  }}</span>
+                }
+              </button>
+              <button
+                type="button"
+                class="eta-load-sort__btn"
+                [class.eta-load-sort__btn--active]="loadSortKey() === 'saved'"
+                (click)="setLoadSort('saved')"
+                [attr.aria-pressed]="loadSortKey() === 'saved'"
+                title="Sort by last saved"
+              >
+                Saved
+                @if (loadSortKey() === 'saved') {
+                  <span class="eta-load-sort__dir" aria-hidden="true">{{
+                    loadSortAsc() ? '↑' : '↓'
+                  }}</span>
+                }
+              </button>
+            </div>
+            <div class="eta-load-toolbar__end">
+              <div class="eta-load-search">
+                <span class="eta-load-search__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path
+                      fill="currentColor"
+                      d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                    />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  class="eta-load-search__input"
+                  [ngModel]="loadSearch()"
+                  (ngModelChange)="onLoadSearchChange($event)"
+                  aria-label="Search folder or route no."
+                  autocomplete="off"
+                  spellcheck="false"
+                  autofocus
+                  (keydown.escape)="loadSearch() ? clearLoadSearch() : onCloseLoad()"
+                />
+                @if (loadSearch().trim()) {
+                  <button
+                    type="button"
+                    class="eta-load-search__clear"
+                    title="Clear search"
+                    (click)="clearLoadSearch()"
+                  >
+                    ×
+                  </button>
+                }
+              </div>
+              <button
+                type="button"
+                class="eta-load-folder-toggle"
+                [class.eta-load-folder-toggle--on]="showFolderInList()"
+                (click)="toggleShowFolder()"
+                [attr.aria-pressed]="showFolderInList()"
+                title="Show or hide folder name in the list"
+              >
+                {{ showFolderInList() ? 'Hide folder' : 'Show folder' }}
+              </button>
+            </div>
+          </div>
+
+          @if (savedPlans().length === 0) {
+            <div class="dg-archive-empty eta-load-empty-filter">
+              <span class="dg-archive-empty__title">No matches</span>
+              <span class="dg-archive-empty__text">
+                Nothing for «{{ loadSearch().trim() }}». Try folder (UF2025) or route no. (0049).
+              </span>
+            </div>
+          }
+
+          <ul class="dg-archive-load-list eta-load-list">
             @for (plan of savedPlans(); track plan.id) {
               <li class="dg-archive-load-row">
                 <button
                   type="button"
-                  class="dg-archive-load-card dg-archive-load-card--row"
+                  class="dg-archive-load-card dg-archive-load-card--row eta-load-card"
+                  [title]="planPrimaryLabel(plan)"
                   (click)="pickPlan(plan.id)"
                 >
-                  <span class="dg-archive-load-card__label">{{ plan.name }}</span>
-                  @if (extraRouteHint(plan); as route) {
-                    <span class="dg-archive-load-card__meta">{{ route }}</span>
+                  @if (showFolderInList()) {
+                    <span class="eta-load-card__folder" [class.eta-load-card__folder--empty]="!planFolderLabel(plan)">
+                      {{ planFolderLabel(plan) || '—' }}
+                    </span>
                   }
-                  <span class="dg-archive-load-card__stats">
-                    saved {{ formatSavedAt(plan.updatedAt) }}
+                  <span class="eta-load-card__no" [class.eta-load-card__no--empty]="!planRouteNo(plan)">
+                    {{ planRouteNo(plan) || '—' }}
+                  </span>
+                  <span class="eta-load-card__name">{{ planRouteNameLabel(plan) }}</span>
+                  <span class="dg-archive-load-card__stats eta-load-card__saved">
+                    {{ formatSavedAt(plan.updatedAt) }}
                   </span>
                 </button>
                 <button
                   type="button"
                   class="dg-archive-load-delete"
                   title="Delete voyage"
-                  [attr.aria-label]="'Delete ' + plan.name"
+                  [attr.aria-label]="'Delete ' + planPrimaryLabel(plan)"
                   (click)="deletePlan(plan, $event)"
                 >
                   ×

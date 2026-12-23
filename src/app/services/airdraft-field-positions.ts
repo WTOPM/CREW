@@ -79,3 +79,16 @@ export function shipPresentDraftMetres(
   if (aft == null) return formatAirdraftMetres(fore);
   return formatAirdraftMetres(Math.max(fore, aft));
 }
+
+/**
+ * Airdraft present draft: prefer P.PLAN UKC FWD/AFT, else legacy ship drafts.
+ */
+export function resolveAirdraftPresentDraftMetres(data: {
+  ship: { draftFore?: string; draftAft?: string };
+  pplanLibrary?: { draft?: { ukc?: { draftFwdM?: string; draftAftM?: string } } };
+}): string {
+  const ukc = data.pplanLibrary?.draft?.ukc;
+  const fromPplan = shipPresentDraftMetres(ukc?.draftFwdM, ukc?.draftAftM);
+  if (fromPplan) return fromPplan;
+  return shipPresentDraftMetres(data.ship.draftFore, data.ship.draftAft);
+}

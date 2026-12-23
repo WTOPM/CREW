@@ -21,11 +21,43 @@
   font-size: 1.05rem;
 }
 
-.eta-rcsv-modal__intro p {
+.eta-rcsv-modal__intro p,
+.eta-rcsv-modal__file {
   margin: 0.3rem 0 0;
   color: #64748b;
   font-size: 0.8rem;
   line-height: 1.35;
+}
+
+.eta-rcsv-identity {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(5rem, 6.5rem) minmax(0, 1fr);
+  gap: 0.45rem 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.eta-rcsv-identity__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.eta-rcsv-identity__field input {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.35rem 0.45rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #0f172a;
+  background: #f0fdfa;
 }
 
 .eta-rcsv-modal__body {

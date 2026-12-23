@@ -18,6 +18,8 @@
     "electron:pack": "npm run build:electron && electron-builder --dir",
     "import:document": "node scripts/import-document-xlsx.mjs DOCUMENT.xlsx",
     "build:un-reference": "node scripts/build-un-numbers-reference.mjs",
+    "build:pplan-picks": "node scripts/build-pplan-port-picks.mjs",
+    "build:pplan-route": "node scripts/build-pplan-route-features.mjs",
     "sync:un-reference": "node scripts/sync-un-numbers-from-adr-tool.mjs",
     "render:ship-stores-bg": "node scripts/render-ship-stores-bg.mjs"
   },
@@ -33,6 +35,7 @@
     "@angular/router": "^21.2.0",
     "exceljs": "^4.4.0",
     "jspdf": "^4.2.1",
+    "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.0.227",
     "rxjs": "~7.8.0",

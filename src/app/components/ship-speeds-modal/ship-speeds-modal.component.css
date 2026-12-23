@@ -3,8 +3,8 @@
 }
 
 .ship-speeds-modal {
-  width: min(38rem, calc(100vw - 1.5rem));
-  max-height: min(92vh, 40rem);
+  width: min(42rem, calc(100vw - 1.5rem));
+  max-height: min(92vh, 48rem);
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -146,6 +146,13 @@
   color: #64748b;
 }
 
+.ship-speeds-table .num-input {
+  display: flex;
+  width: 100%;
+  max-width: 6.6rem;
+  margin: 0 auto;
+}
+
 .ship-speeds-table__input {
   width: 100%;
   max-width: 5.5rem;
@@ -168,9 +175,81 @@
   box-shadow: 0 0 0 2px rgb(14 165 233 / 22%);
 }
 
+.ship-speeds-table__input::placeholder,
+.ship-fo-curve__row input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
 .ship-speeds-modal__actions {
   padding: 0.75rem 1.1rem 1rem;
   border-top: 1px solid #e2e8f0;
   background: #f8fafc;
   justify-content: flex-end;
+}
+
+.ship-fo-curve {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ship-fo-curve__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ship-fo-curve__head h4 {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0c4a6e;
+}
+
+.ship-fo-curve__add,
+.ship-fo-curve__remove {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 0.4rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  color: #0f172a;
+}
+
+.ship-fo-curve__hint,
+.ship-fo-curve__empty {
+  margin: 0.35rem 0 0.5rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.ship-fo-curve__row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.84rem;
+  color: #0f172a;
+}
+
+.ship-fo-curve__row .num-input {
+  display: flex;
+  width: 5.6rem;
+}
+
+.ship-fo-curve__row input {
+  width: 4.4rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.28rem 0.3rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  font: inherit;
 }

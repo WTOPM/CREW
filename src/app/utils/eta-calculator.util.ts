@@ -114,6 +114,29 @@ export function etaWallClockParts(utcMs: number | null, utcOffsetHours: number):
   };
 }
 
+/** Calculated arrival in the arrival-port local clock. Null when the plan cannot be calculated. */
+export function etaPlanArrivalLocal(
+  plan: Pick<
+    EtaPlan,
+    | 'departureDate'
+    | 'departureTime'
+    | 'departureUtcOffsetHours'
+    | 'arrivalUtcOffsetHours'
+    | 'fromPort'
+    | 'toPort'
+    | 'legs'
+    | 'intermediatePorts'
+    | 'scenario'
+  >,
+): { dateIso: string; dateDmy: string; time: string } | null {
+  const calc = calculateEta(plan as EtaPlan);
+  const parts = etaWallClockParts(calc.arrivalUtcMs, plan.arrivalUtcOffsetHours ?? 0);
+  if (parts.empty) return null;
+  const [dd, mm, yyyy] = parts.date.split('.');
+  if (!dd || !mm || !yyyy) return null;
+  return { dateIso: `${yyyy}-${mm}-${dd}`, dateDmy: parts.date, time: parts.time };
+}
+
 export function formatEtaWallClock(utcMs: number | null, utcOffsetHours: number): string {
   const parts = etaWallClockParts(utcMs, utcOffsetHours);
   if (parts.empty) return '—';

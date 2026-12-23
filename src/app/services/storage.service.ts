@@ -20,7 +20,13 @@ import {
   filterActivePassengerList,
 } from '../models/passenger.models';
 import { createEmptyAppData } from '../data/empty-app-data';
-import type { ShipSpeedOrderId, ShipSpeedRow } from '../models/ship-speeds.models';
+import {
+  createShipFoCurveRow,
+  shipSpeedsFingerprint,
+  type ShipFoCurveRow,
+  type ShipSpeedOrderId,
+  type ShipSpeedRow,
+} from '../models/ship-speeds.models';
 import { extractMainAppSnapshot, mergeMainAppSnapshotIntoLive } from '../utils/app-snapshot.util';
 import { normalizeAppData } from './app-data-normalizer';
 import { AppStateStore, type PersistNotify, type AppInitResult } from './app-state.store';
@@ -37,6 +43,7 @@ export class StorageService {
 
   readonly ship = computed(() => this.data().ship);
   readonly shipSpeeds = computed(() => this.data().shipSpeeds);
+  readonly shipFoCurve = computed(() => this.data().shipFoCurve ?? []);
   readonly crewArr = computed(() => this.data().crewArr);
   readonly homeListView = computed(() =>
     normalizeHomeListViewSettings(this.data().homeListView ?? createDefaultHomeListViewSettings()),
@@ -65,6 +72,7 @@ export class StorageService {
   readonly dgEmsReference = computed(() => this.data().dgEmsReference);
   readonly reeferLibrary = computed(() => this.data().reeferLibrary);
   readonly etaLibrary = computed(() => this.data().etaLibrary);
+  readonly pplanLibrary = computed(() => this.data().pplanLibrary);
   readonly fuelLibrary = computed(() => this.data().fuelLibrary);
   readonly adWorkspace = computed(() => this.data().adWorkspace);
   readonly phoneLibrary = computed(() => this.data().phoneLibrary);
@@ -240,6 +248,20 @@ export class StorageService {
     void this.state.persistShip(mode, savedMessage);
   }
 
+  shipSpeedsFingerprint(): string {
+    return shipSpeedsFingerprint(this.shipSpeeds(), this.shipFoCurve());
+  }
+
+  /**
+   * Done on Ship speeds: write the local data folder only when the table or FO
+   * curve changed since the modal opened. Unchanged Done does not touch disk.
+   */
+  async saveShipSpeedsIfChanged(openedFingerprint: string): Promise<boolean> {
+    if (this.shipSpeedsFingerprint() === openedFingerprint) return false;
+    await this.state.persistShip('saved', 'Ship speeds saved');
+    return true;
+  }
+
   /** Vessel speed table (Settings) — RAM until Save / Done / Quit. */
   updateShipSpeedRow(
     id: ShipSpeedOrderId,
@@ -259,6 +281,42 @@ export class StorageService {
             }
           : row,
       ),
+    }));
+    void this.state.persistShip(notify);
+  }
+
+  addShipFoCurveRow(notify: PersistNotify = 'memory'): void {
+    this.data.update((d) => ({
+      ...d,
+      shipFoCurve: [...(d.shipFoCurve ?? []), createShipFoCurveRow()],
+    }));
+    void this.state.persistShip(notify);
+  }
+
+  updateShipFoCurveRow(
+    id: string,
+    partial: Partial<Pick<ShipFoCurveRow, 'rpm' | 'foMtH'>>,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.data.update((d) => ({
+      ...d,
+      shipFoCurve: (d.shipFoCurve ?? []).map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              ...(partial.rpm !== undefined ? { rpm: String(partial.rpm) } : {}),
+              ...(partial.foMtH !== undefined ? { foMtH: String(partial.foMtH) } : {}),
+            }
+          : row,
+      ),
+    }));
+    void this.state.persistShip(notify);
+  }
+
+  removeShipFoCurveRow(id: string, notify: PersistNotify = 'memory'): void {
+    this.data.update((d) => ({
+      ...d,
+      shipFoCurve: (d.shipFoCurve ?? []).filter((row) => row.id !== id),
     }));
     void this.state.persistShip(notify);
   }
@@ -301,9 +359,11 @@ export class StorageService {
         dgUnReference: d.dgUnReference,
         dgEmsReference: d.dgEmsReference,
         reeferLibrary: d.reeferLibrary,
-        // ETA saves + vessel speed table are independent of Home voyage snapshots.
+        // ETA / P.PLAN / vessel speed table are independent of Home voyage snapshots.
         etaLibrary: d.etaLibrary,
+        pplanLibrary: d.pplanLibrary,
         shipSpeeds: d.shipSpeeds,
+        shipFoCurve: d.shipFoCurve,
         appSnapshots: d.appSnapshots,
         dgPageArchives: d.dgPageArchives,
         reeferPageArchives: d.reeferPageArchives,
@@ -325,7 +385,9 @@ export class StorageService {
         dgEmsReference: empty.dgEmsReference,
         reeferLibrary: empty.reeferLibrary,
         etaLibrary: empty.etaLibrary,
+        pplanLibrary: empty.pplanLibrary,
         shipSpeeds: empty.shipSpeeds,
+        shipFoCurve: empty.shipFoCurve,
         appSnapshots: [],
         dgPageArchives: [],
         reeferPageArchives: [],

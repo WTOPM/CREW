@@ -1,0 +1,110 @@
+.pplan-settings-modal {
+  width: min(720px, 96vw);
+  max-height: min(90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pplan-settings-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pplan-settings-modal__head h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.pplan-settings-modal__head p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.pplan-settings-modal__body {
+  overflow: auto;
+  padding: 0.75rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.pplan-settings-block h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.pplan-settings-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.pplan-settings-readonly {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.pplan-settings-readonly dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.pplan-settings-readonly dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+}
+
+.pplan-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 0.85rem;
+}
+
+.pplan-settings-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pplan-settings-span2 {
+  grid-column: span 2;
+}
+
+.pplan-settings-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.pplan-settings-grid .num-input {
+  display: flex;
+  width: 100%;
+}
+
+.pplan-settings-grid input,
+.pplan-settings-grid select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+  background: #f0fdf4;
+}
+
+.pplan-settings-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid #e2e8f0;
+}

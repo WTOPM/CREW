@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
 import { EtaStore } from '../../services/eta.store';
 import { StorageService } from '../../services/storage.service';
@@ -19,10 +20,11 @@ import {
   etaRouteCsvPointCoords,
 } from '../../utils/eta-route-csv.util';
 import { type EtaGpsCoords, type EtaGpsDmsDraft } from '../../utils/eta-gps.util';
+import { formatEtaRouteIdentity } from '../../utils/eta-route-identity.util';
 
 @Component({
   selector: 'app-eta-route-csv-modal',
-  imports: [ClickOutsideDirective],
+  imports: [ClickOutsideDirective, FormsModule],
   templateUrl: './eta-route-csv-modal.component.html',
   styleUrl: './eta-route-csv-modal.component.css',
 })
@@ -40,6 +42,23 @@ export class EtaRouteCsvModalComponent {
 
   protected readonly route = computed(() => this.storage.etaLibrary().importedRoute);
   protected readonly draft = computed(() => this.storage.etaLibrary().draft);
+
+  protected readonly routeIdentityTitle = computed(() => {
+    const d = this.draft();
+    return formatEtaRouteIdentity(d) || this.route()?.sourceName || 'Route CSV';
+  });
+
+  protected onRouteFolder(value: string): void {
+    this.etaStore.updateRouteIdentity({ routeFolder: value });
+  }
+
+  protected onRouteNo(value: string): void {
+    this.etaStore.updateRouteIdentity({ routeNo: value });
+  }
+
+  protected onRouteName(value: string): void {
+    this.etaStore.updateRouteIdentity({ routeName: value });
+  }
 
   protected readonly activeLegId = signal<string | null>(null);
   protected readonly highlightCsvIndex = signal<number | null>(null);

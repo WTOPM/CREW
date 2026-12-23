@@ -2,9 +2,18 @@ import { APP_DATA_SCHEMA_VERSION } from '../data/empty-app-data';
 import { AppData } from '../models/crew.models';
 
 /** Main nav sections (merge-on-save slices). */
-export type AppSection = 'home' | 'dg' | 'reefer' | 'eta' | 'fuel' | 'phone' | 'settings';
+export type AppSection = 'home' | 'dg' | 'reefer' | 'eta' | 'fuel' | 'phone' | 'pplan' | 'settings';
 
-export const APP_SECTIONS: AppSection[] = ['home', 'dg', 'reefer', 'eta', 'fuel', 'phone', 'settings'];
+export const APP_SECTIONS: AppSection[] = [
+  'home',
+  'dg',
+  'reefer',
+  'eta',
+  'fuel',
+  'phone',
+  'pplan',
+  'settings',
+];
 
 export const APP_SECTION_LABELS: Record<AppSection, string> = {
   home: 'Home',
@@ -13,6 +22,7 @@ export const APP_SECTION_LABELS: Record<AppSection, string> = {
   eta: 'ETA',
   fuel: 'FUEL',
   phone: 'PHONE',
+  pplan: 'P.PLAN',
   settings: 'Settings',
 };
 
@@ -24,6 +34,7 @@ export function sectionFromRoutePath(urlPath: string): AppSection | null {
   if (path === '/eta' || path.startsWith('/eta/')) return 'eta';
   if (path === '/fuel' || path.startsWith('/fuel/')) return 'fuel';
   if (path === '/phone' || path.startsWith('/phone/')) return 'phone';
+  if (path === '/pplan' || path.startsWith('/pplan/')) return 'pplan';
   if (path === '/settings' || path.startsWith('/settings/')) return 'settings';
   return null;
 }
@@ -73,10 +84,13 @@ export function pickSectionSlice(data: AppData, section: AppSection): Partial<Ap
       return { fuelLibrary: data.fuelLibrary, adWorkspace: data.adWorkspace };
     case 'phone':
       return { phoneLibrary: data.phoneLibrary };
+    case 'pplan':
+      return { pplanLibrary: data.pplanLibrary };
     case 'settings':
       return {
         ship: data.ship,
         shipSpeeds: data.shipSpeeds,
+        shipFoCurve: data.shipFoCurve,
         ports: data.ports,
         ranks: data.ranks,
         nationalities: data.nationalities,

@@ -1,0 +1,119 @@
+.pplan-archive-backdrop {
+  z-index: 1200;
+}
+
+.pplan-archive-modal {
+  width: min(36rem, calc(100vw - 1.5rem));
+  padding: 0;
+  overflow: hidden;
+}
+
+.pplan-archive-modal--load {
+  width: min(42rem, calc(100vw - 1.5rem));
+}
+
+.pplan-archive-modal__head {
+  padding: 1rem 1.1rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pplan-archive-modal__head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.pplan-archive-modal__head p {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.pplan-archive-modal__head--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pplan-archive-modal__body {
+  padding: 0.85rem 1.1rem;
+}
+
+.pplan-archive-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.pplan-archive-field select,
+.pplan-archive-search input {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+}
+
+.pplan-archive-search input {
+  width: 9rem;
+}
+
+.pplan-archive-empty {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+.pplan-archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: min(60vh, 28rem);
+  overflow: auto;
+}
+
+.pplan-archive-list li {
+  display: flex;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+
+.pplan-archive-card {
+  flex: 1 1 auto;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+}
+
+.pplan-archive-card strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.pplan-archive-card span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.pplan-archive-delete {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  width: 1.8rem;
+}
+
+.pplan-archive-modal .modal-actions {
+  padding: 0.75rem 1.1rem 1rem;
+  border-top: 1px solid #e2e8f0;
+}

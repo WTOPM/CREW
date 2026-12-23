@@ -216,6 +216,37 @@ export function computeBoundLegDistancesNm(
   return out;
 }
 
+/** CSV waypoint name for a bound leg (empty when unbound / unnamed). */
+export function csvBindingPointName(
+  points: readonly EtaRouteCsvPoint[],
+  bindings: readonly { legId: string; csvIndex: number }[],
+  legId: string,
+): string {
+  const binding = bindings.find((b) => b.legId === legId);
+  if (!binding) return '';
+  const point = points.find((p) => p.index === binding.csvIndex);
+  return String(point?.name ?? '').trim();
+}
+
+/**
+ * Copy bound CSV point names onto intermediate leg `toLabel`s.
+ * Last leg keeps arrival port (not overwritten). No-op without CSV / bindings.
+ */
+export function applyCsvBindingNamesToLegs<T extends { id: string; toLabel: string }>(
+  legs: readonly T[],
+  points: readonly EtaRouteCsvPoint[],
+  bindings: readonly { legId: string; csvIndex: number }[],
+): T[] {
+  if (!legs.length || !bindings.length) return [...legs];
+  const lastId = legs[legs.length - 1]!.id;
+  return legs.map((leg) => {
+    if (leg.id === lastId) return leg;
+    const name = csvBindingPointName(points, bindings, leg.id);
+    if (!name || leg.toLabel === name) return leg;
+    return { ...leg, toLabel: name };
+  });
+}
+
 /** Validate a new binding: csvIndex must be > previous bound index in leg order. */
 export function canBindRouteCsvIndex(
   legIdsInOrder: readonly string[],

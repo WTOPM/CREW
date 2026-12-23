@@ -3,6 +3,11 @@
   max-width: 42rem;
 }
 
+.dg-archive-modal--load {
+  width: min(48rem, calc(100vw - 1.5rem));
+  max-width: 48rem;
+}
+
 .eta-archive-route-hint {
   margin: 0 0 0.85rem;
   padding: 0.45rem 0.6rem;
@@ -11,6 +16,26 @@
   color: #1e40af;
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+.eta-archive-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.7fr) minmax(0, 1.4fr);
+  gap: 0.55rem 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.eta-archive-identity-preview {
+  margin: 0 0 0.25rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  word-break: break-word;
 }
 
 /* Compact one-line saved voyage rows (global card is multi-line for DG/Reefer). */
@@ -45,4 +70,236 @@
   width: 1.85rem;
   height: 1.85rem;
   font-size: 1.15rem;
+}
+
+.eta-load-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 0.65rem;
+  padding: 0.35rem 0.15rem 0.55rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.eta-load-toolbar__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.eta-load-search {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.7rem;
+  width: 8.75rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.eta-load-search:focus-within {
+  border-color: #86efac;
+  box-shadow: 0 0 0 2px rgb(22 163 74 / 12%);
+}
+
+.eta-load-search__icon {
+  flex: 0 0 auto;
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  color: #94a3b8;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.eta-load-search__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.eta-load-search__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  outline: none;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.7rem;
+  color: #0f172a;
+}
+
+.eta-load-search__input:focus {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.eta-load-search__clear {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.eta-load-search__clear:hover {
+  color: #334155;
+  background: #f1f5f9;
+}
+
+.eta-load-sort__btn,
+.eta-load-folder-toggle {
+  box-sizing: border-box;
+  height: 1.7rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.eta-load-empty-filter {
+  margin: 0 0 0.5rem;
+  padding: 0.75rem 0.5rem;
+}
+
+.eta-load-toolbar__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.eta-load-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.eta-load-sort__btn {
+  appearance: none;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.eta-load-sort__btn:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.eta-load-sort__btn--active {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.eta-load-sort__dir {
+  margin-left: 0.2rem;
+  font-weight: 800;
+}
+
+.eta-load-folder-toggle {
+  appearance: none;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  border-radius: 6px;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.eta-load-folder-toggle:hover {
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.eta-load-folder-toggle--on {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.eta-load-card {
+  gap: 0.65rem;
+}
+
+.eta-load-card__folder {
+  flex: 0 0 5.5rem;
+  max-width: 5.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+}
+
+.eta-load-card__folder--empty,
+.eta-load-card__no--empty {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.eta-load-card__no {
+  flex: 0 0 3.25rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.eta-load-card__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: #1e293b;
+  text-align: left;
+}
+
+.eta-load-card__saved {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
 }

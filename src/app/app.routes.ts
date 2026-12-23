@@ -10,6 +10,7 @@ import { DgReferenceComponent } from './pages/dg-reference/dg-reference.componen
 import { FuelComponent } from './pages/fuel/fuel.component';
 import { FuelStatsComponent } from './pages/fuel-stats/fuel-stats.component';
 import { PhoneComponent } from './pages/phone/phone.component';
+import { PplanComponent } from './pages/pplan/pplan.component';
 import { DepRepComponent } from './pages/dep-rep/dep-rep.component';
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -22,6 +23,7 @@ export const routes: Routes = [
   { path: 'fuel', component: FuelComponent },
   { path: 'fuel/stats', component: FuelStatsComponent },
   { path: 'phone', component: PhoneComponent },
+  { path: 'pplan', component: PplanComponent },
   { path: 'crew-arr', component: CrewArrComponent },
   { path: 'settings', component: SettingsComponent },
   { path: '**', redirectTo: '' },

@@ -199,6 +199,7 @@ export class DocumentOverlayPreviewService {
     return {
       ship: this.storage.ship(),
       shipSpeeds: this.storage.shipSpeeds(),
+      shipFoCurve: this.storage.shipFoCurve(),
       crew: this.storage.allCrew(),
       crewArr: this.storage.crewArr(),
       passengers: this.storage.allPassengers(),
@@ -224,6 +225,7 @@ export class DocumentOverlayPreviewService {
       dgEmsReference: this.storage.dgEmsReference(),
       reeferLibrary: this.storage.reeferLibrary(),
       etaLibrary: this.storage.etaLibrary(),
+      pplanLibrary: this.storage.pplanLibrary(),
       fuelLibrary: this.storage.fuelLibrary(),
       adWorkspace: this.storage.adWorkspace(),
       phoneLibrary: this.storage.phoneLibrary(),

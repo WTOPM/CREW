@@ -1,4 +1,10 @@
 import { normalizeEtaGpsCoords, type EtaGpsCoords } from '../utils/eta-gps.util';
+import {
+  etaRouteIdentityHasValues,
+  formatEtaRouteIdentity,
+  normalizeEtaRouteIdentity,
+  type EtaRouteIdentity,
+} from '../utils/eta-route-identity.util';
 
 /** planEta: departure + distance + speed → arrival. */
 export type EtaScenario = 'planEta';
@@ -47,6 +53,18 @@ export interface EtaPlan {
   toGps: EtaGpsCoords | null;
   /** Legacy Fuel-event label at departure (unused in UI; kept for additive schema). */
   departureFuelRawEvent: string;
+  /**
+   * ECDIS route identity (editable): folder / number / name
+   * e.g. UF2025 · 0049 · LVRIX - DEHAM → display `/UF2025 - 0049 - LVRIX - DEHAM`.
+   */
+  routeFolder: string;
+  routeNo: string;
+  routeName: string;
+  /**
+   * ECDIS route CSV snapshot for this voyage (saved with the plan).
+   * Working editor copy also lives on `EtaLibrarySettings.importedRoute`.
+   */
+  importedRoute: EtaImportedRoute | null;
   legs: EtaLeg[];
   createdAt: string;
   updatedAt: string;
@@ -70,6 +88,10 @@ export interface EtaImportedRouteBinding {
 export interface EtaImportedRoute {
   sourceName: string;
   importedAt: string;
+  /** Same identity fields as the ETA draft — edited in Route CSV modal. */
+  routeFolder: string;
+  routeNo: string;
+  routeName: string;
   points: Array<{
     index: number;
     name: string;
@@ -233,6 +255,10 @@ export function createDefaultEtaPlan(name = 'New voyage'): EtaPlan {
     fromGps: null,
     toGps: null,
     departureFuelRawEvent: '',
+    routeFolder: '',
+    routeNo: '',
+    routeName: '',
+    importedRoute: null,
     legs: [createEtaLeg()],
     createdAt: now,
     updatedAt: now,
@@ -287,9 +313,15 @@ function normalizeImportedRoute(raw: unknown): EtaImportedRoute | null {
     }
   }
 
+  const identity = normalizeEtaRouteIdentity({
+    routeFolder: r.routeFolder,
+    routeNo: r.routeNo,
+    routeName: r.routeName,
+  });
   return {
     sourceName: String(r.sourceName ?? '').trim() || 'route.csv',
     importedAt: String(r.importedAt ?? '').trim() || new Date().toISOString(),
+    ...identity,
     points,
     bindings,
   };
@@ -682,6 +714,11 @@ function normalizePlan(raw: unknown, fallbackName: string): EtaPlan {
   const legs = applyLegacyIntermediatePorts(legsRaw, intermediatePorts);
   const departureFuelRawEvent =
     typeof r?.departureFuelRawEvent === 'string' ? r.departureFuelRawEvent.trim() : '';
+  const identity = normalizeEtaRouteIdentity({
+    routeFolder: r?.routeFolder,
+    routeNo: r?.routeNo,
+    routeName: r?.routeName,
+  });
   return {
     id: (r?.id ?? '').trim() || crypto.randomUUID(),
     name: (r?.name ?? '').trim() || fallbackName,
@@ -695,6 +732,8 @@ function normalizePlan(raw: unknown, fallbackName: string): EtaPlan {
     fromGps: normalizeEtaGpsCoords(r?.fromGps),
     toGps: normalizeEtaGpsCoords(r?.toGps),
     departureFuelRawEvent,
+    ...identity,
+    importedRoute: normalizeImportedRoute(r?.importedRoute),
     legs,
     createdAt: (r?.createdAt ?? '').trim() || now,
     updatedAt: (r?.updatedAt ?? '').trim() || now,
@@ -730,21 +769,41 @@ export function cloneEtaPlan(plan: EtaPlan): EtaPlan {
   return structuredClone(plan);
 }
 
-/** Suggested name when saving (from → to ports). */
-export function defaultEtaSaveName(plan: Pick<EtaPlan, 'fromPort' | 'toPort'>): string {
+/** Suggested name when saving — prefer ECDIS identity, else FROM — TO. */
+export function defaultEtaSaveName(
+  plan: Pick<EtaPlan, 'fromPort' | 'toPort' | 'routeFolder' | 'routeNo' | 'routeName' | 'name'>,
+): string {
+  const identity = formatEtaRouteIdentity(plan);
+  if (identity) return identity;
+  const existing = plan.name.trim();
+  if (existing && existing !== 'New voyage') return existing;
   const from = plan.fromPort.trim();
   const to = plan.toPort.trim();
   if (from && to) return `${from} — ${to}`;
   return from || to || '';
 }
 
-/** Label in the load list: user name + route. */
-export function etaPlanDisplayLabel(plan: Pick<EtaPlan, 'name' | 'fromPort' | 'toPort'>): string {
+/** Label in the load list: ECDIS identity, else name + ports. */
+export function etaPlanDisplayLabel(
+  plan: Pick<EtaPlan, 'name' | 'fromPort' | 'toPort' | 'routeFolder' | 'routeNo' | 'routeName'>,
+): string {
+  const identity = formatEtaRouteIdentity(plan);
+  if (identity) return identity;
   const name = plan.name.trim();
   const from = plan.fromPort.trim();
   const to = plan.toPort.trim();
   const route = from && to ? `${from} → ${to}` : from || to;
-  if (name && route) return `${name} · ${route}`;
+  if (name && route && name !== route) return `${name} · ${route}`;
   if (name) return name;
   return route || 'Unnamed';
+}
+
+export function etaPlanRouteIdentity(plan: Pick<EtaPlan, keyof EtaRouteIdentity>): EtaRouteIdentity {
+  return normalizeEtaRouteIdentity(plan);
+}
+
+export function etaPlanHasRouteIdentity(
+  plan: Partial<Pick<EtaPlan, keyof EtaRouteIdentity>> | null | undefined,
+): boolean {
+  return etaRouteIdentityHasValues(plan);
 }

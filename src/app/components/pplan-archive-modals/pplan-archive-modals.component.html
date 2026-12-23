@@ -1,0 +1,90 @@
+@if (showSave()) {
+  <div class="modal-backdrop pplan-archive-backdrop">
+    <div
+      class="modal pplan-archive-modal"
+      role="dialog"
+      aria-labelledby="pplan-archive-save-title"
+      appClickOutside
+      (appClickOutside)="onCloseSave()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pplan-archive-modal__head">
+        <h3 id="pplan-archive-save-title">Save P.PLAN</h3>
+        <p>The plan is bound to one program state. Default is the current save.</p>
+      </header>
+      <div class="pplan-archive-modal__body">
+        <label class="pplan-archive-field">
+          Program state
+          <select [ngModel]="saveSnapshotId()" (ngModelChange)="saveSnapshotId.set($event)">
+            <option value="__current__">Current program state</option>
+            @for (snap of snapshots(); track snap.id) {
+              <option [value]="snap.id">{{ snapshotTitle(snap) }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCloseSave()">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirmSave()">
+          Save
+        </button>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (showLoad()) {
+  <div class="modal-backdrop pplan-archive-backdrop">
+    <div
+      class="modal pplan-archive-modal pplan-archive-modal--load"
+      role="dialog"
+      aria-labelledby="pplan-archive-load-title"
+      appClickOutside
+      (appClickOutside)="onCloseLoad()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pplan-archive-modal__head pplan-archive-modal__head--row">
+        <h3 id="pplan-archive-load-title">Load P.PLAN</h3>
+        <div class="pplan-archive-search">
+          <input
+            type="text"
+            [ngModel]="loadSearch()"
+            (ngModelChange)="loadSearch.set($event)"
+            placeholder="Search"
+            aria-label="Search saved plans"
+            autocomplete="off"
+          />
+        </div>
+      </header>
+      <div class="pplan-archive-modal__body">
+        @if (!hasAnyPlans()) {
+          <p class="pplan-archive-empty">No saved P.PLAN yet. Use Save plan.</p>
+        } @else if (!savedPlans().length) {
+          <p class="pplan-archive-empty">No matches.</p>
+        } @else {
+          <ul class="pplan-archive-list">
+            @for (plan of savedPlans(); track plan.id) {
+              <li>
+                <button type="button" class="pplan-archive-card" (click)="pickPlan(plan)">
+                  <strong>{{ planTitle(plan) }}</strong>
+                  <span>{{ plan.snapshotTitle || 'Program state' }} · Saved {{ plan.savedAt }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="pplan-archive-delete"
+                  title="Delete"
+                  (click)="deletePlan(plan, $event)"
+                >
+                  ×
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <footer class="modal-actions">
+        <button type="button" class="btn btn-primary" (click)="onCloseLoad()">Done</button>
+      </footer>
+    </div>
+  </div>
+}

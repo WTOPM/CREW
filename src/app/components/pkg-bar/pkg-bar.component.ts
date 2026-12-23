@@ -1,8 +1,9 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { AppSnapshotEntry } from '../../models/app-snapshot.models';
 import type { PortPackageItem } from '../../models/crew.models';
 import { formatDisplayDate } from '../../utils/date.util';
+import { appSnapshotListTitle, appSnapshotMatchesSearch } from '../../utils/app-snapshot.util';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
 import { AppSnapshotArchiveService } from '../../services/app-snapshot-archive.service';
 import { PackageRunnerService } from '../../services/package-runner.service';
@@ -23,6 +24,11 @@ export class PkgBarComponent {
 
   protected readonly showSavePanel = signal(false);
   protected readonly showLoadModal = signal(false);
+  protected readonly loadSearch = signal('');
+  protected readonly filteredSnapshots = computed(() => {
+    const q = this.loadSearch();
+    return this.archive.entriesNewestFirst().filter((entry) => appSnapshotMatchesSearch(entry, q));
+  });
   protected readonly showPackagePanel = signal(false);
   protected saveLabel = '';
 
@@ -124,11 +130,17 @@ export class PkgBarComponent {
   protected openLoad(): void {
     this.showSavePanel.set(false);
     this.showPackagePanel.set(false);
+    this.loadSearch.set('');
     this.showLoadModal.set(true);
   }
 
   protected closeLoad(): void {
     this.showLoadModal.set(false);
+    this.loadSearch.set('');
+  }
+
+  protected snapshotTitle(entry: AppSnapshotEntry): string {
+    return appSnapshotListTitle(entry);
   }
 
   protected pickArchive(entry: AppSnapshotEntry): void {

@@ -40,7 +40,7 @@ import type { OutputFolderSection } from './models/crew.models';
 import { uint8ToBase64 } from './utils/base64.util';
 
 /** Main nav pages — warmed once after startup so tab switches stay in RAM. */
-const MAIN_NAV_WARM_PATHS = ['/', '/dg', '/eta', '/fuel', '/phone', '/settings'] as const;
+const MAIN_NAV_WARM_PATHS = ['/', '/dg', '/eta', '/fuel', '/phone', '/pplan', '/settings'] as const;
 
 interface FolderOption {
   id: string;

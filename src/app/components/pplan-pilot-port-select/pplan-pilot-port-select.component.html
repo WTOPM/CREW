@@ -1,0 +1,84 @@
+<button
+  #trigger
+  type="button"
+  class="ppsel"
+  [class.ppsel--open]="open()"
+  [class.ppsel--empty]="!selected()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="listbox"
+  (click)="toggle()"
+  (keydown)="onTriggerKeydown($event)"
+>
+  @if (selected(); as port) {
+    <span class="ppsel__code" [class.ppsel__code--book]="!port.code">{{ port.code || port.book }}</span>
+    <span class="ppsel__name">{{ port.name }}</span>
+    @if (port.code) {
+      <span class="ppsel__book">{{ port.book }}</span>
+    }
+  } @else {
+    <span class="ppsel__placeholder">Auto · match from Home</span>
+  }
+  <span class="ppsel__chev" aria-hidden="true">▾</span>
+</button>
+
+@if (open()) {
+  <div
+    #panel
+    class="ppsel-panel"
+    role="listbox"
+    [style.top.px]="panelPos().top"
+    [style.left.px]="panelPos().left"
+    [style.width.px]="panelPos().width"
+    [style.maxHeight.px]="panelPos().maxHeight"
+  >
+    <div class="ppsel-panel__search" (mousedown)="$event.stopPropagation()">
+      <input
+        #filterField
+        type="text"
+        class="ppsel-panel__filter"
+        [value]="query()"
+        placeholder="Search port, code or book"
+        autocomplete="off"
+        spellcheck="false"
+        (input)="onQueryInput($event)"
+        (keydown)="onFilterKeydown($event)"
+      />
+    </div>
+    <ul class="ppsel-panel__list">
+      @if (!query().trim()) {
+        <li
+          class="ppsel-panel__auto"
+          role="option"
+          [class.ppsel-panel__auto--on]="!value()"
+          (click)="pick('', $event)"
+        >
+          Auto · match from Home
+        </li>
+      }
+      @if (filtered().length === 0) {
+        <li class="ppsel-panel__empty">No matches</li>
+      } @else {
+        @for (port of filtered(); track port.id; let i = $index) {
+          <li
+            class="ppsel-panel__row"
+            role="option"
+            [attr.data-idx]="i"
+            [class.ppsel-panel__row--on]="port.id === value()"
+            [class.ppsel-panel__row--active]="i === activeIndex()"
+            [attr.aria-selected]="port.id === value()"
+            (click)="pick(port.id, $event)"
+            (mouseenter)="activeIndex.set(i)"
+          >
+            <span class="ppsel-panel__code" [class.ppsel-panel__code--book]="!port.code">
+              {{ port.code || port.book }}
+            </span>
+            <span class="ppsel-panel__text">
+              <span class="ppsel-panel__name">{{ port.name }}</span>
+              <span class="ppsel-panel__meta">{{ port.book }} {{ port.paragraph }}</span>
+            </span>
+          </li>
+        }
+      }
+    </ul>
+  </div>
+}

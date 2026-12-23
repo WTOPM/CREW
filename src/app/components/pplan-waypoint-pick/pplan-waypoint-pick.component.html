@@ -1,0 +1,81 @@
+<button
+  #trigger
+  type="button"
+  class="pwp"
+  [class.pwp--open]="open()"
+  [class.pwp--empty]="!value().trim()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="listbox"
+  (click)="toggle()"
+  (keydown)="onTriggerKeydown($event)"
+>
+  @if (selected(); as wp) {
+    <span class="pwp__no">{{ wp.index }}</span>
+    <span class="pwp__text">
+      @if (wp.name) {
+        <span class="pwp__name">{{ wp.name }}</span>
+      }
+      <span class="pwp__coords">{{ wp.coords }}</span>
+    </span>
+  } @else if (value().trim()) {
+    <span class="pwp__coords">{{ value() }}</span>
+  } @else {
+    <span class="pwp__placeholder">{{ waypoints().length ? 'Choose waypoint' : 'Import Route CSV' }}</span>
+  }
+  <span class="pwp__chev" aria-hidden="true">▾</span>
+</button>
+
+@if (open()) {
+  <div
+    #panel
+    class="pwp-panel"
+    role="listbox"
+    [style.top.px]="panelPos().top"
+    [style.left.px]="panelPos().left"
+    [style.width.px]="panelPos().width"
+    [style.maxHeight.px]="panelPos().maxHeight"
+  >
+    <div class="pwp-panel__search" (mousedown)="$event.stopPropagation()">
+      <input
+        #filterField
+        type="text"
+        class="pwp-panel__filter"
+        [value]="query()"
+        placeholder="Search number, name or coordinates"
+        autocomplete="off"
+        spellcheck="false"
+        (input)="onQueryInput($event)"
+        (keydown)="onFilterKeydown($event)"
+      />
+    </div>
+    <ul class="pwp-panel__list">
+      @if (value().trim()) {
+        <li class="pwp-panel__clear" role="option" (click)="pick('', $event)">Clear position</li>
+      }
+      @if (!waypoints().length) {
+        <li class="pwp-panel__empty">Import Route CSV in ETA first</li>
+      } @else if (!filtered().length) {
+        <li class="pwp-panel__empty">No matches</li>
+      } @else {
+        @for (wp of filtered(); track wp.index; let i = $index) {
+          <li
+            class="pwp-panel__row"
+            role="option"
+            [attr.data-idx]="i"
+            [class.pwp-panel__row--on]="wp.position === value().trim()"
+            [class.pwp-panel__row--active]="i === activeIndex()"
+            [attr.aria-selected]="wp.position === value().trim()"
+            (click)="pick(wp.position, $event)"
+            (mouseenter)="activeIndex.set(i)"
+          >
+            <span class="pwp__no">{{ wp.index }}</span>
+            <span class="pwp-panel__text">
+              <span class="pwp-panel__name">{{ wp.name || 'Waypoint ' + wp.index }}</span>
+              <span class="pwp-panel__coords">{{ wp.coords }}</span>
+            </span>
+          </li>
+        }
+      }
+    </ul>
+  </div>
+}

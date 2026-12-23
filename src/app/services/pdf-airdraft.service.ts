@@ -17,7 +17,7 @@ import {
   airdraftHeightAboveWaterMetres,
   formatAirdraftMetres,
   parseAirdraftMetres,
-  shipPresentDraftMetres,
+  resolveAirdraftPresentDraftMetres,
   type AirdraftTextPlacement,
 } from './airdraft-field-positions';
 
@@ -91,7 +91,8 @@ export class PdfAirdraftService {
       draw(this.formatMasterName(master), AIRDRAFT_FIELDS.masterName);
     }
 
-    const draftText = shipPresentDraftMetres(ship.draftFore, ship.draftAft);
+    // Present draft from P.PLAN UKC (max FWD/AFT); ship drafts only as legacy fallback.
+    const draftText = resolveAirdraftPresentDraftMetres(data);
     const draft = parseAirdraftMetres(draftText);
     if (draft != null) {
       draw(formatAirdraftMetres(draft), AIRDRAFT_FIELDS.presentDraft);

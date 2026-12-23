@@ -13,7 +13,9 @@ export function extractMainAppSnapshot(data: AppData): AppMainSnapshot {
     dgLibrary: _dg,
     reeferLibrary: _rf,
     etaLibrary: _eta,
+    pplanLibrary: _pplan,
     shipSpeeds: _ss,
+    shipFoCurve: _fo,
     seedVersion: _sv,
     appSnapshots: _as,
     dgPageArchives: _da,
@@ -28,6 +30,70 @@ export function cloneMainAppSnapshot(snapshot: AppMainSnapshot): AppMainSnapshot
 }
 
 /** Normalize port + voyage + arrival date for snapshot identity matching. */
+/** Load-list title without the vessel name. */
+export function appSnapshotListTitle(entry: {
+  label?: string | null;
+  portName?: string | null;
+  voyageNumber?: string | null;
+  arrivalDate?: string | null;
+  data?: { ship?: { name?: string | null } | null } | null;
+}): string {
+  const parts: string[] = [];
+  const port = String(entry.portName ?? '').trim();
+  const voy = String(entry.voyageNumber ?? '').trim();
+  const date = formatSnapshotDateLabel(String(entry.arrivalDate ?? '').trim());
+  if (port) parts.push(port);
+  if (voy) parts.push(`Voy ${voy}`);
+  if (date) parts.push(date);
+  if (parts.length) return parts.join(' · ');
+  return stripSnapshotShipName(String(entry.label ?? ''), String(entry.data?.ship?.name ?? ''));
+}
+
+export function appSnapshotMatchesSearch(
+  entry: {
+    label?: string | null;
+    portName?: string | null;
+    voyageNumber?: string | null;
+    arrivalDate?: string | null;
+    savedAt?: string | null;
+    data?: { ship?: { name?: string | null } | null } | null;
+  },
+  query: string,
+): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [
+    appSnapshotListTitle(entry),
+    entry.portName,
+    entry.voyageNumber,
+    entry.arrivalDate,
+    entry.savedAt,
+    stripSnapshotShipName(String(entry.label ?? ''), String(entry.data?.ship?.name ?? '')),
+  ]
+    .map((v) => String(v ?? '').toLowerCase())
+    .join(' ');
+  return hay.includes(q);
+}
+
+function stripSnapshotShipName(label: string, shipName: string): string {
+  const name = shipName.trim();
+  const raw = label.trim();
+  if (!name || !raw) return raw || 'Snapshot';
+  if (raw.toLowerCase().startsWith(name.toLowerCase())) {
+    const rest = raw.slice(name.length).replace(/^\s*·\s*/, '').trim();
+    return rest || raw;
+  }
+  return raw;
+}
+
+function formatSnapshotDateLabel(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return iso;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mon = months[parseInt(m[2]!, 10) - 1] ?? m[2];
+  return `${m[3]} ${mon} ${m[1]}`;
+}
+
 export function appSnapshotVoyageKey(parts: {
   portName?: string | null;
   voyageNumber?: string | null;

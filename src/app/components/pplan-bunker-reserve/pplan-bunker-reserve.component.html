@@ -1,0 +1,139 @@
+<div class="pplan-bunker">
+  <div class="pplan-bunker__toolbar">
+    <label>
+      Passage
+      <select
+        [ngModel]="bunker().passageKind"
+        (ngModelChange)="patch({ passageKind: $event })"
+      >
+        <option value="ocean">Ocean · reserve 3 days</option>
+        <option value="coastal">Coastal · reserve 2 days</option>
+      </select>
+    </label>
+    <label>
+      FO column
+      <select
+        [ngModel]="bunker().activeFuel"
+        (ngModelChange)="patch({ activeFuel: $event })"
+      >
+        <option value="hs">High Sulphur</option>
+        <option value="ls">Low Sulphur</option>
+      </select>
+    </label>
+    <label>
+      Steaming RPM
+      <input
+        type="text"
+        [appDecimalStep]="1"
+        [appDecimalStepMin]="0"
+        [ngModel]="bunker().steamingRpm"
+        (ngModelChange)="patch({ steamingRpm: $event })"
+        placeholder="from ETA speed"
+      />
+    </label>
+    <button type="button" class="btn btn-secondary" (click)="recalc()">Recalc</button>
+  </div>
+
+  <p class="pplan-bunker__hint">
+    @if (preview(); as calc) {
+      {{ calc.note }}. Recalc writes the active column. Totals = required + reserve. ROB is manual.
+    } @else {
+      Fill ETA hours and main FO points in Settings → Ship speeds. Intermediate RPM consumption is calculated.
+    }
+  </p>
+
+  <table class="pplan-bunker__table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Fuel oil:<br />High Sulphur<br />&lt;3,5% Sulfur</th>
+        <th>Fuel oil:<br />Low Sulphur<br />&gt;0,1% Sulfur</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>Quantity required for intended passage:</th>
+        <td>
+          <input
+            type="text"
+            [appDecimalStep]="0.1"
+            [appDecimalStepMin]="0"
+            [appDecimalStepButtons]="false"
+            [ngModel]="bunker().requiredHs"
+            (ngModelChange)="patch({ requiredHs: $event })"
+          />
+          mt
+        </td>
+        <td>
+          <input
+            type="text"
+            [appDecimalStep]="0.1"
+            [appDecimalStepMin]="0"
+            [appDecimalStepButtons]="false"
+            [ngModel]="bunker().requiredLs"
+            (ngModelChange)="patch({ requiredLs: $event })"
+          />
+          mt
+        </td>
+      </tr>
+      <tr>
+        <th>
+          Minimum safe reserve required:
+          <span>(ocean passage 3 days consumption, coastal passage 2 days consumption)</span>
+        </th>
+        <td>
+          <input
+            type="text"
+            [appDecimalStep]="0.1"
+            [appDecimalStepMin]="0"
+            [appDecimalStepButtons]="false"
+            [ngModel]="bunker().reserveHs"
+            (ngModelChange)="patch({ reserveHs: $event })"
+          />
+          mt
+        </td>
+        <td>
+          <input
+            type="text"
+            [appDecimalStep]="0.1"
+            [appDecimalStepMin]="0"
+            [appDecimalStepButtons]="false"
+            [ngModel]="bunker().reserveLs"
+            (ngModelChange)="patch({ reserveLs: $event })"
+          />
+          mt
+        </td>
+      </tr>
+      <tr>
+        <th>Total quantity needed:</th>
+        <td><strong>{{ totalHs() || '—' }}</strong> mt</td>
+        <td><strong>{{ totalLs() || '—' }}</strong> mt</td>
+      </tr>
+      <tr>
+        <th>Quantity on board before departure:</th>
+        <td>
+          <input
+            type="text"
+            [appDecimalStep]="0.1"
+            [appDecimalStepMin]="0"
+            [appDecimalStepButtons]="false"
+            [ngModel]="bunker().robHs"
+            (ngModelChange)="patch({ robHs: $event })"
+          />
+          mt
+        </td>
+        <td>
+          <input
+            type="text"
+            [appDecimalStep]="0.1"
+            [appDecimalStepMin]="0"
+            [appDecimalStepButtons]="false"
+            [ngModel]="bunker().robLs"
+            (ngModelChange)="patch({ robLs: $event })"
+          />
+          mt
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

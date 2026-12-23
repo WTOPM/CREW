@@ -1,0 +1,729 @@
+.pplan-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pplan-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pplan-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pplan-archive-btn--new {
+  color: #1d4ed8;
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.pplan-archive-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding-inline: 0.8rem;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.pplan-archive-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+
+.pplan-archive-btn--save {
+  color: #0f766e;
+  border-color: #5eead4;
+  background: #f0fdfa;
+}
+
+.pplan-archive-btn--save:hover {
+  background: #ccfbf1;
+  border-color: #14b8a6;
+}
+
+.pplan-archive-btn--load {
+  color: #9a3412;
+  border-color: #fdba74;
+  background: #fff7ed;
+}
+
+.pplan-archive-btn--load:hover {
+  background: #ffedd5;
+  border-color: #fb923c;
+}
+
+.pplan-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  color: #475569;
+}
+
+.pplan-settings-btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.pplan-settings-btn:hover {
+  color: #0f766e;
+}
+
+.pplan-page-header h1 {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.65rem;
+  letter-spacing: 0.04em;
+  color: #0f766e;
+}
+
+.pplan-banner {
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.pplan-banner--warn {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+}
+
+.pplan-drop-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.pplan-drop-row--condition {
+  grid-template-columns: 1fr;
+}
+
+.pplan-drop {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 6.5rem;
+  padding: 1rem 1.15rem;
+  border: 2px dashed #5eead4;
+  border-radius: 12px;
+  background: #f0fdfa;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    box-shadow 0.12s;
+}
+
+.pplan-drop--tide {
+  border-color: #7dd3fc;
+  background: #f0f9ff;
+}
+
+.pplan-drop--missing {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.pplan-drop__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.pplan-drop__badge {
+  flex: 0 0 auto;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.pplan-drop__badge--on {
+  background: #bbf7d0;
+  color: #166534;
+}
+
+.pplan-drop strong {
+  font-size: 1.02rem;
+  color: #0f172a;
+}
+
+.pplan-drop__hint {
+  font-size: 0.88rem;
+  color: #0f766e;
+  word-break: break-word;
+}
+
+.pplan-drop--tide .pplan-drop__hint {
+  color: #0369a1;
+  line-height: 1.35;
+}
+
+.pplan-drop--missing .pplan-drop__hint {
+  color: #92400e;
+}
+
+.pplan-drop__file {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.pplan-drop:hover,
+.pplan-drop--over {
+  box-shadow: 0 0 0 3px rgb(13 148 136 / 18%);
+}
+
+.pplan-drop--tide:hover,
+.pplan-drop--tide.pplan-drop--over {
+  box-shadow: 0 0 0 3px rgb(14 165 233 / 18%);
+}
+
+.pplan-drop--missing:hover,
+.pplan-drop--missing.pplan-drop--over {
+  box-shadow: 0 0 0 3px rgb(245 158 11 / 22%);
+}
+
+.pplan-drop--over {
+  border-style: solid;
+  background: #ccfbf1;
+}
+
+.pplan-drop--tide.pplan-drop--over {
+  background: #e0f2fe;
+}
+
+.pplan-drop--missing.pplan-drop--over {
+  background: #fef3c7;
+}
+
+.pplan-drop--filled {
+  border-style: solid;
+}
+
+.pplan-acc--publications {
+  border-color: #ddd6fe;
+}
+
+.pplan-security-lead {
+  margin: 0 0 0.65rem;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.pplan-security-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 36rem;
+  font-size: 0.88rem;
+}
+
+.pplan-security-field select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+  background: #f0fdf4;
+}
+
+.pplan-acc__ports {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0.4rem 0 0.4rem 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #7dd3fc;
+  border-radius: 8px;
+  background: #f0f9ff;
+  color: #0369a1;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pplan-acc__ports:hover {
+  background: #e0f2fe;
+}
+
+.pplan-voyage-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pplan-voyage-field input {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  background: #f0fdf4;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pplan-span2 {
+  grid-column: span 2;
+}
+
+.pplan-shared-grid select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  background: #f0fdf4;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pplan-acc__bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+
+.pplan-acc__bar .pplan-acc__trigger {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.pplan-acc__presets {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin: 0.4rem 0.65rem 0.4rem 0;
+  padding: 0;
+  align-self: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+
+.pplan-acc__presets svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.pplan-acc__presets:hover {
+  background: #f0fdfa;
+  border-color: #5eead4;
+  color: #0f766e;
+}
+
+.pplan-acc__badge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+.pplan-acc--passage {
+  border-color: #bae6fd;
+}
+
+.pplan-acc--waypoints {
+  border-color: #a5f3fc;
+}
+
+.pplan-acc--tides {
+  border-color: #bae6fd;
+}
+
+.pplan-tide-station {
+  margin: 0 0 0.65rem;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+.pplan-tide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 720px;
+}
+
+.pplan-tide-table th,
+.pplan-tide-table td {
+  border: 1px solid #e2e8f0;
+  padding: 0.35rem 0.4rem;
+  vertical-align: middle;
+}
+
+.pplan-tide-table th {
+  background: #f1f5f9;
+  text-align: center;
+  font-weight: 600;
+}
+
+.pplan-tide-table__corner {
+  text-align: left !important;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.pplan-tide-table__date {
+  white-space: nowrap;
+  font-weight: 600;
+  background: #f8fafc;
+}
+
+.pplan-tide-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.pplan-tide-cell input {
+  width: 3.3rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.28rem 0.3rem;
+  font: inherit;
+  background: #f0fdf4;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.pplan-tide-h {
+  width: 2.7rem !important;
+}
+
+.pplan-tide-dash {
+  display: block;
+  text-align: center;
+  color: #64748b;
+}
+
+/* —— Accordion —— */
+.pplan-accordions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pplan-acc {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+  overflow: hidden;
+}
+
+.pplan-acc--condition {
+  border-color: #99f6e4;
+}
+
+.pplan-acc--muted {
+  background: #f8fafc;
+}
+
+.pplan-acc--generate {
+  border-color: #5eead4;
+}
+
+.pplan-gen-folder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.85rem 0;
+  padding: 0.65rem 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.pplan-gen-folder__path {
+  min-width: 0;
+  flex: 1;
+}
+
+.pplan-gen-folder__path strong {
+  display: block;
+  font-size: 0.85rem;
+  word-break: break-all;
+  font-weight: 600;
+  color: #334155;
+}
+
+.pplan-gen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.pplan-acc__trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  border: 0;
+  padding: 0.78rem 1rem;
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.pplan-acc--condition > .pplan-acc__trigger {
+  background: linear-gradient(180deg, #f0fdfa 0%, #fff 100%);
+}
+
+.pplan-acc__trigger:hover {
+  background: #f1f5f9;
+}
+
+.pplan-acc--open > .pplan-acc__trigger {
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.pplan-acc__chevron {
+  flex: 0 0 auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  margin-right: 0.15rem;
+}
+
+.pplan-acc--open > .pplan-acc__trigger .pplan-acc__chevron {
+  transform: rotate(45deg);
+}
+
+.pplan-acc__title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+
+.pplan-acc__meta {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: #64748b;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pplan-acc__body {
+  padding: 0.85rem 1rem 1.1rem;
+  animation: pplan-acc-in 0.16s ease-out;
+}
+
+@keyframes pplan-acc-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pplan-acc__lead {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.pplan-acc__toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.pplan-acc__toolbar .pplan-acc__lead {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.pplan-inline-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #0d9488;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pplan-voyage-meta {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.pplan-meta-label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.pplan-shared-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem 0.85rem;
+}
+
+.pplan-shared-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.pplan-shared-grid .num-input,
+.pplan-ukc-table .num-input {
+  display: flex;
+  width: 100%;
+}
+
+.pplan-shared-grid input,
+.pplan-ukc-table input,
+.pplan-ukc-table select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  background: #f0fdf4;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pplan-ro {
+  background: #f1f5f9 !important;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.pplan-hint {
+  margin: 0 0 0.65rem;
+  font-size: 0.85rem;
+  color: #b45309;
+}
+
+.pplan-ukc-scroll {
+  overflow-x: auto;
+}
+
+.pplan-ukc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 760px;
+}
+
+.pplan-ukc-table th,
+.pplan-ukc-table td {
+  border: 1px solid #e2e8f0;
+  padding: 0.45rem 0.5rem;
+  vertical-align: top;
+}
+
+.pplan-ukc-table th {
+  background: #f1f5f9;
+  text-align: left;
+  font-weight: 600;
+}
+
+.pplan-ukc-table__name {
+  min-width: 12rem;
+}
+
+.pplan-ukc-kn {
+  margin-top: 0.35rem;
+}
+
+.pplan-coords {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #0f766e;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+@media (max-width: 800px) {
+  .pplan-drop-row,
+  .pplan-voyage-meta,
+  .pplan-shared-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pplan-drop-row--condition {
+    grid-template-columns: 1fr;
+  }
+
+  .pplan-span2 {
+    grid-column: span 2;
+  }
+
+  .pplan-acc__meta {
+    max-width: 40%;
+  }
+}
+
+@media (max-width: 560px) {
+  .pplan-drop-row {
+    grid-template-columns: 1fr;
+  }
+}

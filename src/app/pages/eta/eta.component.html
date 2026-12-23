@@ -3,6 +3,9 @@
     <div>
       <a routerLink="/" class="back-link">Home</a>
       <h1>ETA Calculator</h1>
+      @if (routeIdentityTitle()) {
+        <p class="eta-page-route-title" [title]="routeIdentityTitle()">{{ routeIdentityTitle() }}</p>
+      }
     </div>
     <div class="eta-page-actions dg-page-actions">
       <label class="eta-ship-lt" [title]="etaTips.shipUtc">
@@ -42,7 +45,7 @@
         <button
           type="button"
           class="btn btn-secondary dg-page-action-btn eta-tool-btn eta-tool-btn--route eta-tool-btn--route-active"
-          title="Open imported route CSV mapping"
+          [title]="routeIdentityTitle() || 'Open imported route CSV mapping'"
           (click)="openRouteCsvModal()"
           (dragover)="onRouteCsvDragOver($event)"
           (drop)="onRouteCsvDrop($event)"
@@ -59,7 +62,7 @@
               d="M6.7 17.1 10.6 7.2M13.5 6.4 17.3 12.4"
             />
           </svg>
-          <span>Route CSV</span>
+          <span>{{ routeIdentityTitle() || 'Route CSV' }}</span>
           <span class="eta-tool-btn__badge">{{ route.points.length }}</span>
         </button>
       } @else {
@@ -329,18 +332,21 @@
                   </td>
                   <td
                     class="eta-col-nm"
+                    [class.eta-col-nm--cum-sum]="isNmCumSumRange(i)"
                     (mouseenter)="onNmCumMouseEnter(i)"
                     (mouseleave)="onNmCumMouseLeave(i)"
                   >
                     <input
                       type="number"
                       class="eta-input eta-input--num eta-input--nm"
-                      [class.eta-input--nm-cum-hover]="isNmCumHover(i)"
+                      [class.eta-input--nm-cum-anchor]="isNmCumAnchor(i)"
+                      [class.eta-input--nm-cum-hover]="isNmCumEnd(i)"
                       [class.eta-input--nm-cum-sum]="isNmCumContributor(i)"
                       min="0"
                       step="0.1"
                       [ngModel]="nmDistanceDisplay(i, leg.distanceNm)"
                       (ngModelChange)="onLegDistance(leg.id, $event)"
+                      (click)="onNmCumClick(i, $event)"
                       (mousedown)="onNmMouseDown($event)"
                       (focus)="onNmFocus($event)"
                       (keydown.enter)="blurOnEnter($event)"
@@ -356,8 +362,19 @@
                       (blur)="onLegSpeedBlur(leg.id)"
                     />
                   </td>
-                  <td class="eta-col-duration">
-                    <span class="eta-leg-result eta-leg-result--dur">
+                  <td
+                    class="eta-col-duration"
+                    [class.eta-col-duration--cum-sum]="isDurCumSumRange(i)"
+                    (mouseenter)="onDurCumMouseEnter(i)"
+                    (mouseleave)="onDurCumMouseLeave(i)"
+                    (click)="onDurCumClick(i, $event)"
+                  >
+                    <span
+                      class="eta-leg-result eta-leg-result--dur"
+                      [class.eta-leg-result--cum-anchor]="isDurCumAnchor(i)"
+                      [class.eta-leg-result--cum-end]="isDurCumEnd(i)"
+                      [class.eta-leg-result--cum-sum]="isDurCumContributor(i)"
+                    >
                       @if (dur.empty) {
                         <span class="eta-leg-result__val">—</span>
                       } @else {
@@ -431,6 +448,9 @@
     <aside class="card eta-summary">
       <div class="eta-summary__head">
         <h2 class="eta-summary__title">RESULT</h2>
+        @if (routeIdentityTitle()) {
+          <p class="eta-summary__route-id">{{ routeIdentityTitle() }}</p>
+        }
       </div>
       <dl class="eta-summary-list">
         <div class="eta-summary-row">

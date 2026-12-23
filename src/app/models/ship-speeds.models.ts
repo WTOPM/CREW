@@ -10,7 +10,6 @@ export const SHIP_SPEED_ORDER_IDS = [
   'deadSlowAstern',
   'slowAstern',
   'halfAstern',
-  'fullAstern',
 ] as const;
 
 export type ShipSpeedOrderId = (typeof SHIP_SPEED_ORDER_IDS)[number];
@@ -25,8 +24,21 @@ export const SHIP_SPEED_ORDER_LABELS: Record<ShipSpeedOrderId, string> = {
   deadSlowAstern: 'DEAD SLOW ASTERN',
   slowAstern: 'SLOW ASTERN',
   halfAstern: 'HALF ASTERN',
-  fullAstern: 'FULL ASTERN',
 };
+
+const FO_ORDER_IDS = new Set<string>([
+  'seaSpeed',
+  'fullAhead',
+  'halfAhead',
+  'slowAhead',
+  'deadSlowAhead',
+  'stop',
+]);
+
+/** Ahead and stop carry FO. Astern is RPM and speed only. */
+export function shipSpeedOrderUsesFo(id: string): boolean {
+  return FO_ORDER_IDS.has(id);
+}
 
 export interface ShipSpeedRow {
   id: ShipSpeedOrderId;
@@ -75,7 +87,7 @@ export function normalizeShipSpeedTable(raw: unknown): ShipSpeedTable {
       label: SHIP_SPEED_ORDER_LABELS[id],
       rpm: String(prev?.rpm ?? '').trim(),
       speedKn: String(prev?.speedKn ?? '').trim(),
-      foMtH: String(prev?.foMtH ?? '').trim(),
+      foMtH: shipSpeedOrderUsesFo(id) ? String(prev?.foMtH ?? '').trim() : '',
     };
   });
 }
@@ -87,5 +99,56 @@ export function shipSpeedTableHasValues(table: ShipSpeedTable): boolean {
 
 /** Count of rows that have both RPM and speed filled. */
 export function shipSpeedTableFilledCount(table: ShipSpeedTable): number {
-  return table.filter((row) => row.rpm !== '' && row.speedKn !== '').length;
+  const ids = new Set<string>(SHIP_SPEED_ORDER_IDS);
+  return table.filter((row) => ids.has(row.id) && row.rpm !== '' && row.speedKn !== '').length;
+}
+
+/** One ME RPM → FO (ME+AE) point. Empty FO means “interpolate from neighbours”. */
+export interface ShipFoCurveRow {
+  id: string;
+  rpm: string;
+  foMtH: string;
+}
+
+export function createShipFoCurveRow(partial?: Partial<ShipFoCurveRow>): ShipFoCurveRow {
+  return {
+    id: String(partial?.id ?? '').trim() || newShipFoCurveId(),
+    rpm: String(partial?.rpm ?? '').trim(),
+    foMtH: String(partial?.foMtH ?? '').trim(),
+  };
+}
+
+export function newShipFoCurveId(): string {
+  return `fo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/** Stable snapshot of the speed table and FO curve, for “changed since open” checks. */
+export function shipSpeedsFingerprint(
+  speeds: ShipSpeedTable,
+  curve: readonly ShipFoCurveRow[],
+): string {
+  return JSON.stringify({
+    speeds: speeds.map((row) => ({
+      id: row.id,
+      rpm: row.rpm,
+      speedKn: row.speedKn,
+      foMtH: row.foMtH,
+    })),
+    curve: curve.map((row) => ({ id: row.id, rpm: row.rpm, foMtH: row.foMtH })),
+  });
+}
+
+/** Additive: keep user RPM / FO rows; drop garbage. Empty curve is valid. */
+export function normalizeShipFoCurve(raw: unknown): ShipFoCurveRow[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ShipFoCurveRow[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const row = createShipFoCurveRow(item as Partial<ShipFoCurveRow>);
+    if (seen.has(row.id)) row.id = newShipFoCurveId();
+    seen.add(row.id);
+    out.push(row);
+  }
+  return out;
 }

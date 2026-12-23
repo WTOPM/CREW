@@ -11,6 +11,16 @@
   gap: 1rem;
 }
 
+.eta-page-route-title {
+  margin: 0.25rem 0 0;
+  max-width: 36rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f766e;
+  letter-spacing: 0.01em;
+  word-break: break-word;
+}
+
 .eta-page-actions {
   display: flex;
   flex-wrap: wrap;
@@ -296,7 +306,17 @@
   background: #fff;
 }
 
-/* Cumulative NM hover preview: prior legs in the sum */
+/* Cumulative NM click: first selection (anchor) */
+.eta-input--nm.eta-input--nm-cum-anchor,
+.eta-input--nm.eta-input--nm-cum-anchor:hover,
+.eta-input--nm.eta-input--nm-cum-anchor:focus {
+  color: #0f766e;
+  background: linear-gradient(180deg, #f0fdfa 0%, #99f6e4 100%);
+  border-color: #14b8a6;
+  box-shadow: inset 3px 0 0 #0d9488;
+}
+
+/* Cumulative NM click: prior legs in the sum */
 .eta-input--nm.eta-input--nm-cum-sum,
 .eta-input--nm.eta-input--nm-cum-sum:hover,
 .eta-input--nm.eta-input--nm-cum-sum:focus {
@@ -306,7 +326,7 @@
   box-shadow: inset 3px 0 0 #ca8a04;
 }
 
-/* Cumulative NM hover preview: hovered cell shows running total */
+/* Cumulative NM click: end cell shows the running total */
 .eta-input--nm.eta-input--nm-cum-hover,
 .eta-input--nm.eta-input--nm-cum-hover:hover,
 .eta-input--nm.eta-input--nm-cum-hover:focus {
@@ -314,6 +334,16 @@
   background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%);
   border-color: #ef4444;
   box-shadow: inset 3px 0 0 #dc2626;
+}
+
+/* After a sum: pointing hand at ~30% opacity (custom cursor; system pointer cannot fade) */
+.eta-col-nm--cum-sum,
+.eta-col-nm--cum-sum .eta-input--nm,
+.eta-col-duration--cum-sum,
+.eta-col-duration--cum-sum .eta-leg-result--dur {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='24' viewBox='0 0 20 24'%3E%3Cpath fill='%23000000' fill-opacity='0.3' stroke='%23ffffff' stroke-opacity='0.3' stroke-width='1' d='M7.5 1.5c.8 0 1.5.7 1.5 1.5v6.2h.3V5.2c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v4h.3V6.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v4.2h.2V8.2c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v7.3c0 3.2-2.1 5.5-5.4 5.5H10c-2.4 0-4.2-1-5.5-2.6L2.2 14.3c-.5-.6-.4-1.5.2-2 .5-.4 1.3-.4 1.8 0l1.8 1.5V3c0-.8.7-1.5 1.5-1.5z'/%3E%3C/svg%3E")
+      4 1,
+    pointer;
 }
 
 /* Speed (kn) — blue / motion */
@@ -1049,6 +1079,31 @@
   border-color: #cbd5e1;
 }
 
+.eta-col-duration {
+  cursor: default;
+}
+
+.eta-leg-result--dur.eta-leg-result--cum-anchor {
+  color: #0f766e;
+  background: linear-gradient(180deg, #f0fdfa 0%, #99f6e4 100%);
+  border-color: #14b8a6;
+  box-shadow: inset 3px 0 0 #0d9488;
+}
+
+.eta-leg-result--dur.eta-leg-result--cum-sum {
+  color: #854d0e;
+  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+  border-color: #eab308;
+  box-shadow: inset 3px 0 0 #ca8a04;
+}
+
+.eta-leg-result--dur.eta-leg-result--cum-end {
+  color: #991b1b;
+  background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%);
+  border-color: #ef4444;
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
 .eta-leg-result--eta {
   background: #ecfdf5;
   border-color: #6ee7b7;
@@ -1167,6 +1222,15 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   color: #0f172a;
+}
+
+.eta-summary__route-id {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f766e;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
 .eta-summary-list {

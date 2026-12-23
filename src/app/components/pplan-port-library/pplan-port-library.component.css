@@ -1,0 +1,94 @@
+.ppl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ppl-lead,
+.ppl-hint,
+.ppl-note,
+.ppl-miss,
+.ppl-match,
+.ppl-error {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.ppl-lead,
+.ppl-hint {
+  color: #475569;
+}
+
+.ppl-error,
+.ppl-miss {
+  color: #9a3412;
+}
+
+.ppl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.ppl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.ppl-side {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0369a1;
+}
+
+.ppl-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.ppl-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.ppl-code {
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  background: #ccfbf1;
+  color: #115e59;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.ppl-note {
+  color: #334155;
+}
+
+.ppl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 760px) {
+  .ppl-grid {
+    grid-template-columns: 1fr;
+  }
+}

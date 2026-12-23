@@ -1,0 +1,34 @@
+{
+  "NP18": {
+    "ports": 206,
+    "places": 2700,
+    "features": 1528,
+    "index": 2845,
+    "regional": 110,
+    "paragraphs": 2064
+  },
+  "NP19": {
+    "ports": 67,
+    "places": 1905,
+    "features": 1193,
+    "index": 2091,
+    "regional": 141,
+    "paragraphs": 1891
+  },
+  "NP20": {
+    "ports": 110,
+    "places": 4826,
+    "features": 2124,
+    "index": 5180,
+    "regional": 108,
+    "paragraphs": 2775
+  },
+  "NP55": {
+    "ports": 73,
+    "places": 1277,
+    "features": 1006,
+    "index": 1394,
+    "regional": 124,
+    "paragraphs": 1545
+  }
+}

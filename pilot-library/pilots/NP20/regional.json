@@ -1,0 +1,2056 @@
+[
+  {
+    "paragraph": "1.1",
+    "page": 1,
+    "heading": "Area covered",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "59°12.57'N 23°29.50'E",
+        "lat": 59.2095,
+        "lon": 23.491667
+      },
+      {
+        "text": "59°30.27'N 20°20.85'E",
+        "lat": 59.5045,
+        "lon": 20.3475
+      },
+      {
+        "text": "59°48.50'N 19°46.92'E",
+        "lat": 59.808333,
+        "lon": 19.782
+      },
+      {
+        "text": "59°57.00'N 18°55.00'E",
+        "lat": 59.95,
+        "lon": 18.916667
+      },
+      {
+        "text": "59°55.80'N 18°52.50'E",
+        "lat": 59.93,
+        "lon": 18.875
+      }
+    ],
+    "facts": [
+      "The S limits of this volume are definedas follows: 2 From Dirhami neem (59°12'.57N 23°29'.50E), the S entrance point to the Gulf of Finland, thence: WNW to and including Bogskär (59°30'.27N 20°20'.85E), thence: NW to and including Flötjan (59°48'.50N 19°46'.92E), thence: 3 WNW to the coast of Sweden at Långören (59°57'.00N 18°55'.00E), thence: SW to the Granösundet/Flottskär narrows (59°55'.80N 18°52'.50E)."
+    ]
+  },
+  {
+    "paragraph": "1.14",
+    "page": 2,
+    "heading": "Coastal conditions",
+    "topics": [
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Navigation in the Gulf of Bothnia and the Gulf of Finland requires constant vigilance as many of the channels are narrow, shallow, and filled with shoals; maximum use should be made of all available aids to navigation.",
+      "In poor visibility, and in addition to the good coverage provided by aids to navigation, it is advisable, when approaching the coast, to make good use of the echo-sounder. 3 Weather conditions in winter, when gales, fog, ice and snow storms are experienced, place heavy demands on vessels and mariners."
+    ]
+  },
+  {
+    "paragraph": "1.15",
+    "page": 2,
+    "heading": "Severe weather",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "They should report their difficulties, together with the ship's position, course and other information which may be of importance."
+    ]
+  },
+  {
+    "paragraph": "1.16",
+    "page": 2,
+    "heading": "Logs",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": []
+  },
+  {
+    "paragraph": "1.17",
+    "page": 2,
+    "heading": "General",
+    "topics": [
+      "reporting",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Ice conditions peculiar to the Baltic Sea, within the area covered by this volume, are described at 1.156.",
+      "For a table of ice dates at specified harbours see 1.163.",
+      "Accumulation of ice on ships.",
+      "The resultant accumulation of ice on a vessel's hull and superstructure can constitute a serious danger, as described in The Mariner's Handbook, which also contains advice on the appropriate avoiding action. 3 Icebreaking service.",
+      "Signals for use with icebreakers are given at 1.119. 4 Ice Reporting System.",
+      "Ice reports are broadcast daily in the Baltic Sea Ice Code by Russian, Estonian, Swedish and Finnish Coast Radio Stations, and also on some public radio broadcasts; the reports, in English as well as the national language, provide details of ice conditions in the N Baltic Sea areas, the daily positions of icebreakers in those areas, and may Example of monochrome SMHI ice chart (1.17.1) Example of colour SMHI ice cha…",
+      "These are reported in order of decreasing thickness.",
+      "Ca is the concentration of the thickest ice and Cc is the concentration of the thinnest ice.",
+      "SoSd - Development stage (age) of remaining ice types.",
+      "So if reported is a trace of ice type thicker/older than Sa."
+    ]
+  },
+  {
+    "paragraph": "1.19",
+    "page": 10,
+    "heading": "Overhead cables",
+    "topics": [
+      "bridge",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Overhead cables are mentioned in the text where the clearance beneath them may be a hazard to navigation.",
+      "Some of these cables carry high voltages and sufficient clearance must be allowed when passing underneath them.",
+      "In winter, the published clearance may be varied by ice or snow conditions. 2 See The Mariner's Handbook for information on safety clearances and the radar responses to be expected."
+    ]
+  },
+  {
+    "paragraph": "1.20",
+    "page": 10,
+    "heading": "Former mined areas",
+    "topics": [
+      "anchorage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Areas dangerous due to mines laid during the war of 1939-45 were formerly published in NEMEDRI, which was discontinued in 1974. 2 Due to the lapse of time, the risk to surface navigation in these areas is now considered to be no greater than the ordinary hazards of marine navigation.",
+      "However, mariners are advised that within these danger areas there remains a risk with respect to anchoring, fishing or any form of submarine activity close to the seabed; there is also the additional danger from uncharted wrecks and shoals, as the mine danger will have inhibited hydrographic surveying.",
+      "Only to anchor in port approaches and established anchorages; in an emergency it is better to anchor to one side of a channel or swept route rather than in unswept waters.",
+      "In darkness, unless entirely confident of navigational accuracy, it is best to anchor in a safe area and await daylight. 4 In connection with the possibility of floating mines in the Gulf of Finland, Russian authorities recommend the navigation of passenger vessels during daylight only between the meridians 25°30'.00E and 28°30'.00E; at all times mariners should keep a sharp look-out, especially during and after sto…"
+    ]
+  },
+  {
+    "paragraph": "1.21",
+    "page": 10,
+    "heading": "High voltage cables",
+    "topics": [
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Magnetic compass deviations of up to 70°can occur in the vicinity of high voltage direct current submarine cables.",
+      "The size of the deflection depends on current intensity, water depth, height of the compass onboard ship, lateral distance between the ship and the cable, and the direction of the cable route relative to the horizontal component of the geomagnetic field.",
+      "The intensity of the deflection decreases rapidly with increasing lateral distance from the cable.",
+      "If using a magnetic compass autopilot, it should be switched off prior to crossing such cables and, whenever possible, the cables should be crossed quickly and at right angles."
+    ]
+  },
+  {
+    "paragraph": "1.22",
+    "page": 10,
+    "heading": "Recommended tracks",
+    "topics": [
+      "pilotage",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "These are shown on the charts and may be marked with an authorised draught, this being the greatest draught a vessel can have when it proceeds in the channel at MSL with pilotage assistance.",
+      "This information is for guidance, and does not carry any guarantee that a vessel with a draught close to the channel draught can safely proceed in the channel under all circumstances. 2025/08 2 For the Finnish coast the authorised draughts on recommended tracks are taken from Finnish Government publications.",
+      "These sources do not indicate the year of the sea-level datum from which the authorised draughts are measured.",
+      "In 2011 the Finnish authorities promulgated procedures revising its channel depth practice.",
+      "The channel depth is referred to as the authorised draught.",
+      "The authorised draught of a channel refers to the maximum design draught at which a ship can use the channel.",
+      "The user of the channel may, on a case by case basis and after careful consideration of all relevant factors, exercise discretion to exceed the authorised draught.",
+      "On Finnish nautical charts, data relating to such channels contains not only the authorised draught but also the safe clearance depth i.e. the secured water depth, which is represented by the appropriate INT chart symbol. 3 The channels affected by the channel depth practice are distinguished by grey shading on national charts and are announced in the Finnish Notice to Mariners.",
+      "Details of 'The channel depth practice in Finland - principles and implementation'(FTA Instruction 4955/1021/2011) may be obtained from the Finnish Transport Infrastructure Agency website https://vayla.fi/web/en/ See also 1.35."
+    ]
+  },
+  {
+    "paragraph": "1.24",
+    "page": 11,
+    "heading": "General remarks",
+    "topics": [
+      "depth",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The drift nets may be up to 2 miles in length and be laid in a straight line or on the perimeter of a circle, with their effective depth, usually between 6 and 8 m, being regulated by float lines. 2 The nets are usually marked by radar reflectors, lights, and buoys displaying flags.",
+      "The salmon season lasts from September to June; the herring season is in the early spring and from June to November; the season for mackerel fishing lasts from the beginning of May to the end of June. 3 Herring drift-net fishing is carried out along the whole of the E coast and continues for as long as the water is clear of ice.",
+      "However, in certain areas within the archipelagos, the nets are also laid beneath the ice.",
+      "In the Baltic Sea, Swedish boats may fish for salmon using nets composed of up to 20 sections, with each section about 6 cables in length, giving a total net length of up to 12 miles.",
+      "Each section is marked by radar reflector, light and buoy, and vessels should leave at least 6 cables clearance from the nearest radar echo. 4 Trawling takes place all year round in depths of from 25 to 350 m.",
+      "The trawl, which may either be dragged along the bottom or set to run at a pre-determined depth, may be towed either by a single vessel using otter-boards, or between two vessels using kites. 5 Long line fishing for cod, haddock and eels, is now mainly limited to the coastal area where the lines are laid on the bottom during the winter half of the year.",
+      "This form of fishing is also carried out below the ice, for which purpose holes are cut in the ice in series extending up to 1 km from the shore. 7 Fish traps may be found along the coast of Sweden for the catching of salmon and herring.",
+      "They are usually in shallow waters but can extend outside the 3 m depth contour and be more than 100 m offshore."
+    ]
+  },
+  {
+    "paragraph": "1.29",
+    "page": 12,
+    "heading": "Russia",
+    "topics": [
+      "anchorage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "When two lights are carried they are situated on the rear part of the fin. 3 Anchor lights are placed on the bow section and on the stern or vertical stabiliser.",
+      "On submarines with a high stabiliser the stern anchor light may be replaced by two lights set on the sides of the stabiliser which together are visible over 360°. 4 Not under command and other all-round visibility lights may be raised on a mast, not less than 2.5 m in height, on the fin.",
+      "Submerged submarines may release signal cartridges which emit coloured smoke by day, or coloured rockets by night."
+    ]
+  },
+  {
+    "paragraph": "1.30",
+    "page": 12,
+    "heading": "Regulated areas",
+    "topics": [
+      "anchorage",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Russian regulated areas include all areas where navigation, fishing and anchoring are prohibited or restricted.",
+      "Such areas are normally charted and mentioned in Sailing Directions. 2 Some prohibited areas are designated by the Russian authorities as being temporarily prohibited for navigation, however as these restrictions are for an indefinite period they are treated in the same way as permanently prohibited areas. 3 Other regulated areas consist of areas declared periodically dangerous for navigation."
+    ]
+  },
+  {
+    "paragraph": "1.31",
+    "page": 12,
+    "heading": "Fortified zones",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [
+      {
+        "text": "59°59.00'N 29°46.00'E",
+        "lat": 59.983333,
+        "lon": 29.766667
+      }
+    ],
+    "facts": [
+      "Within the area covered by this volume a fortified zone exists in the approaches to Kronshtadt (59°59'.00N 29°46'.00E). 2 Prior permission must be obtained to enter or leave such areas and pilotage through them is compulsory.",
+      "Special regulations are in force in these zones and the pilot's instructions concerning them must be strictly complied with."
+    ]
+  },
+  {
+    "paragraph": "1.32",
+    "page": 12,
+    "heading": "Oil and gas fields",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Production platforms and associated structures including tanker moorings, storage tankers and platforms on pipelines, generally exhibit Mo (U) lights, aircraft obstruction lights and audible fog signals."
+    ]
+  },
+  {
+    "paragraph": "1.35",
+    "page": 13,
+    "heading": "General",
+    "topics": [
+      "pilotage",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "ADMIRALTY Charts covering the area of these Sailing Directions are adequate for use on passage, for entry into the principal ports and harbours, and to reach a required pilot station.",
+      "In view of this, aids to navigation may exist that are not shown on ADMIRALTY Charts, or mentioned in the Sailing Directions and caution is necessary to avoid the possibility of mistaken identification."
+    ]
+  },
+  {
+    "paragraph": "1.36",
+    "page": 13,
+    "heading": "Depth corrections",
+    "topics": [
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The depths in Gulf of Bothnia are decreasing gradually due to isostatic land rise."
+    ]
+  },
+  {
+    "paragraph": "1.37",
+    "page": 13,
+    "heading": "Foreign charts",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "For certain smaller ports and/or navigational areas where coverage by ADMIRALTY charts is considered inadequate, or it is a requirement to carry foreign government charts of the area, foreign charts have been used to compile the Sailing Directions.",
+      "They will normally be of a larger scale and will have been used to write the Sailing Directions on the assumption that mariners wishing to navigate in these areas will have provided themselves with suitable charts on which to do so from appropriate authorised distributors."
+    ]
+  },
+  {
+    "paragraph": "1.40",
+    "page": 13,
+    "heading": "Vertical datum",
+    "topics": [
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "During the transition period, charts may reference either MSL or BSCD2000. 2 For further information, contact the national charting authorities and see: https://ihr.iho.int/articles/the-baltic-sea-chart-datum-20 00-bscd2000-implementation-of-a-common-reference -level-in-the-baltic-sea/ Russian chart depths are reduced to Sea Level datum."
+    ]
+  },
+  {
+    "paragraph": "1.41",
+    "page": 13,
+    "heading": "Lights",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "As, for the most part, these directional sectors lead close to shoal areas, it is imprudent to place too much reliance on them alone for guidance and the vessel's position should be constantly checked by other methods. 3 Caution."
+    ]
+  },
+  {
+    "paragraph": "1.43",
+    "page": 14,
+    "heading": "Sweden",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The marks are erected on land at the outer edge of the relevant areas; in exceptional circumstances they may be found on buoys (special) at sea. 3 Submarine cables.",
+      "These, as a rule, are only marked by beacons or notice boards; if buoys are used, they are painted red and white, with the word 'Kabel' in black letters in two places. 4 In channels and especially frequented waters, the cables are marked by two beacons or poles, which in line indicate the position of the cable; the front beacon or pole has a circular topmark and the rear one a circle above a diamond; the circles are…",
+      "Where the beacons are illuminated at night, a red light is displayed on each of the circular marks and a white one on the diamond-shaped mark. 5 Beacons or boards marking power cables usually carry the warnings 'Kabel' and 'Ankring förbuden'.",
+      "In some districts power cables are marked by white triangular boards with red edges."
+    ]
+  },
+  {
+    "paragraph": "1.44",
+    "page": 14,
+    "heading": "Finland",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Beacons and/or light beacons, known as border marks, are sometimes used to mark sections of a main fairway; they may be up to 12 m in height, fitted with radar reflectors, and be painted to conform to the IALA Maritime Buoyage System (Region A). 2 Submarine cables are marked, at their landing places, by a notice board, bearing a warning headed 'Kaapeli', which means cable.",
+      "In addition, the direction of the cable may be indicated by beacons as in Swedish waters."
+    ]
+  },
+  {
+    "paragraph": "1.47",
+    "page": 14,
+    "heading": "Finland",
+    "topics": [
+      "anchorage",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In large port approaches and many of the main inner fairways, such buoys are supplemented and in some cases replaced by a more reliable type of buoy, known to the Finns as ice buoys or ice light buoys; they are spindle-shaped buoys, either 7 or 9 m in height, with a maximum diameter from about 0.5 to 1.3 m.",
+      "The ice buoys are generally in position throughout the year, being either anchored to a rock or concrete mooring, and often have a wave anchor. 2 Surveying marks."
+    ]
+  },
+  {
+    "paragraph": "1.48",
+    "page": 14,
+    "heading": "Estonia and Russia",
+    "topics": [
+      "reporting",
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In Estonian and Russian waters temporary floating aids to navigation are used to indicate areas that are prohibited for navigation, anchoring, fishing, and those used for naval exercises.",
+      "It has been reported that aids to navigation in the S and E parts of Gulf of Finland may at times be unreliable."
+    ]
+  },
+  {
+    "paragraph": "1.49",
+    "page": 14,
+    "heading": "Winter buoyage",
+    "topics": [
+      "anchorage",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In winter during ice conditions, floating marks should not be relied upon as they may not be in their correct positions; lights and topmarks may be obscured or broken by ice and coloured lights may appear white or pale and have a reduced range. 2 Finland.",
+      "In Finnish waters, usually, most of the buoys and light buoys are removed immediately when the ice conditions deteriorate and may be replaced by Virtual AIS (1.59).",
+      "However, in exceptional cases, floating marks may be replaced by ice buoys.",
+      "Mariners are advised that any floating marks remaining may become submerged under ice or moved off their stations due to anchor cables breaking or movement of the concrete anchor mooring. 3 Sweden.",
+      "In Swedish waters light-vessels and light buoys are kept on their stations, unless withdrawal is necessary on account of ice or weather conditions when the buoys are in some cases replaced by spar buoys.",
+      "They are replaced in the spring as soon as ice-conditions permit. 4 Buoys fitted with racons are generally replaced by light buoys, when icing is expected, due to the racon equipment being expensive and having sensitive electronics.",
+      "In Norra Kvarken and Bottenviken, light buoys exhibit their lights from about the beginning of August until the end of the navigation season, and from the start of the navigation season until the beginning of June. 5 In Bottenhavet, light buoys are usually lit from the middle of July till the 1st June following, unless withdrawn on account of ice.",
+      "In Södra Kvarken and its approaches, light buoys are usually lit and in position for so long as ice-conditions permit."
+    ]
+  },
+  {
+    "paragraph": "1.50",
+    "page": 15,
+    "heading": "Water level gauges",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "A service providing information about water levels along the Swedish coast is maintained by SMHI, and is available from www.smhi.se PILOTAGE"
+    ]
+  },
+  {
+    "paragraph": "1.51",
+    "page": 15,
+    "heading": "General information",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Information on pilotage procedures at individual ports is given in the text."
+    ]
+  },
+  {
+    "paragraph": "1.52",
+    "page": 15,
+    "heading": "Deep sea pilots",
+    "topics": [
+      "pilotage",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The services of a licensed deep sea pilot are strongly recommended by IMO, and The Baltic Pilotage Authorities Commission, who together recommend that: a) Masters of vessels which are constrained by their draught; b) Masters of vessels that are not registered in a Baltic State, and seldom navigate the area; 2 c) Masters of loaded oil and chemical tankers and gas tankers, irrespective of their size; should, when boun…"
+    ]
+  },
+  {
+    "paragraph": "1.53",
+    "page": 15,
+    "heading": "Sweden",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "depth",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is compulsory in Swedish coastal waters and on certain routes connecting ports along the coast.",
+      "Vessels subject to compulsory pilotage vary in size and type according to location.",
+      "All other vessels. 4 Pilot Ordering Centres.",
+      "Within the area covered by this volume Svartklubben is controlled from East Coast Pilot Ordering Centre at Södertälje, and Söderhamn, Sundsvall, Örnsköldvik, Umeå, Skellefteå and Luleå are controlled from Sea of Bothnia Pilot Ordering Centre at Gävle. 5 Requests for pilots in Swedish waters, and any subsequent amendments, are to be made via the online portal (www.mswreportal.se) with additional information available…",
+      "In exceptional cases the pilot may be ordered by e-mail, telephone or VHF. 6 Requests for Deep Sea Pilots should be made at least 24 hours in advance directly to the relevant Pilot Ordering Centre.",
+      "Loaded tankers with a draught of more than 12 m, or carrying more than 50 000 tons of petroleum products, must, if owned or chartered by a Swedish oil company, use a Swedish pilot on voyages in the Baltic Sea N of 55°25'.00N. 7 Ice pilotage.",
+      "Requests for ice pilotage should be made 24 hours in advance through the Södertälje or Luleå pilot stations.",
+      "The Icebreaker Director decides with regard to prevailing and expected ice and weather development, and the suitability of the vessel for ice navigation, whether the vessel can expect assistance from an icebreaker, and whether the vessel must then use an ice pilot. 8 For details see ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.54",
+    "page": 15,
+    "heading": "Finland",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is generally compulsory within Finnish inner territorial waters for vessels with length exceeding 70 m, or breadth exceeding 14 m and for vessels carrying oil, liquefied gas, noxious liquid substances or dangerous goods in solid form in bulk or INF cargo; and for government vessels not used for commercial operations over 15 m in length. 2 All Finnish pilot stations are equipped with VHF radio; some are also…",
+      "Vessels should report 12 hours (24 hours for Utö and Mariehamn and deep sea pilots) and 3 hours in advance of arrival at the appropriate pilot boarding position. 3 Winter pilotage.",
+      "During the winter months, vessels should request instructions by radio from either a government icebreaker or the nearest coast radio station, before reaching the pilot station, as ice-conditions may force the pilot boarding point to be changed.",
+      "Vessels are, however, still required to report to, and request pilots from, the appropriate pilot station. 4 In exceptional circumstances pilotage may be undertaken from icebreakers or Board of Navigation vessels.",
+      "Pilotage is provided by Finnpilot, a State-owned organisation.",
+      "The pilot 2025/03 2025/11 ordering service is provided from a central office in Helsinki and serves three pilotage zones: (i) Southern pilotage zone, covering the Helsinki (Emäsalo, Helsinki and Porkkala) and Hanko pilotage area. 5 (ii) Eastern pilotage zone, covering the Kotka (Orrengrund, Haapasaari and Santio) pilotage area and Saimaa Canal and Lake Saimaa.",
+      "(iii) Western pilotage zone, covering the following pilotage areas: Archipelago Sea (Utö, Isokari and Mariehamn); Rauma Sea (Rauma and Pori); Vaasa (Kristiinankaupunki, Kaskinen and Vaasa); Kokkola (Pietarsaari, Kokkola and traffic to Rahja from S); and the Bay of Bothnia (Tornio, Kemi, Oulu, Raahe and traffic to Rahja from N). 6 Pilots may be ordered through Finnpilot by website using pilot ordering form, telephone…"
+    ]
+  },
+  {
+    "paragraph": "1.55",
+    "page": 16,
+    "heading": "Estonia",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is compulsory for all foreign vessels, except for recreational craft whose LOA is under 24 m, in the inner waters of Estonia.",
+      "Such vessels may only proceed along established shipping routes or channels. 2 Pilots should be requested, through the agent, from the appropriate pilot station 24 hours in advance.",
+      "Vessels requiring a Deep Sea Pilot should send the request to Tallinn.",
+      "For further information on pilotage see ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.56",
+    "page": 16,
+    "heading": "Russia",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Pilotage is compulsory for all foreign vessels entering or leaving ports in Russia that are open to foreign trade.",
+      "Deep Sea Pilots can be requested from Sankt Peterburg.",
+      "Pilots should be requested, through the agent, from the appropriate pilot station 24 hours in advance. 2 For ports open to foreign trade see 1.96.",
+      "The signals for a pilot are those laid down in The International Code of Signals.",
+      "If a pilot is available the pilot flag will be displayed at the pilot look-out station and if none is available a ball will be displayed. 3 For further information on pilotage see ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.58",
+    "page": 16,
+    "heading": "Racons",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "They are not normally listed in Sailing Directions."
+    ]
+  },
+  {
+    "paragraph": "1.59",
+    "page": 16,
+    "heading": "Automatic Identification System (AIS)",
+    "topics": [
+      "reporting",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "They are not normally listed in Sailing Directions.",
+      "For full details, see The Mariner's Handbook and ADMIRALTY List of Radio Signals Volume 2(1) Vessel traffic services"
+    ]
+  },
+  {
+    "paragraph": "1.60",
+    "page": 16,
+    "heading": "Gulf of Finland",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "anchorage",
+      "traffic"
+    ],
+    "coordinates": [
+      {
+        "text": "58°55.00'N 22°12.00'E",
+        "lat": 58.916667,
+        "lon": 22.2
+      },
+      {
+        "text": "59°59.15'N 26°30.00'E",
+        "lat": 59.985833,
+        "lon": 26.5
+      },
+      {
+        "text": "59°57.00'N 26°30.00'E",
+        "lat": 59.95,
+        "lon": 26.5
+      },
+      {
+        "text": "60°05.00'N 26°30.00'E",
+        "lat": 60.083333,
+        "lon": 26.5
+      },
+      {
+        "text": "60°08.90'N 26°49.00'E",
+        "lat": 60.148333,
+        "lon": 26.816667
+      },
+      {
+        "text": "60°10.30'N 26°57.50'E",
+        "lat": 60.171667,
+        "lon": 26.958333
+      },
+      {
+        "text": "60°10.30'N 27°10.90'E",
+        "lat": 60.171667,
+        "lon": 27.181667
+      },
+      {
+        "text": "60°12.00'N 27°17.60'E",
+        "lat": 60.2,
+        "lon": 27.293333
+      }
+    ],
+    "facts": [
+      "A mandatory ship reporting system for vessels (as listed below) using Gulf of Finland came into force on 1 July 2004.",
+      "The reporting area covers the international waters between the W reporting line drawn from the Kõpu peninsula (58°55'.00N 22°12'.00E) (see Baltic Pilot Volume 2) and the E reporting line at longitude 26°30'.00E.",
+      "In addition, Estonia and Finland have implemented mandatory ship reporting systems in their territorial waters outside VTS areas (2007).",
+      "These reporting systems provide the same services and meet the same requirements for shipping as the system operating in international waters.",
+      "The mandatory ship reporting system in the international waters of the Gulf of Finland and the Estonian and Finnish national mandatory ship reporting systems, are together referred to as GOFREP and their area of coverage respectively as the GOFREP area.",
+      "The W part is divided into two by the Central Reporting Line, drawn through the midpoints of the separation zones of the TSS off Kõpu, Hankoniemi, Porkkala and Kalbådagrund to 59°59'.15N 26°30'.00E.",
+      "The E part is drawn from position 59°57'.00N 26°30'.00E to position 60°05'.00N 26°30'.00E and further through the borderline of the Russian territorial sea and the limit of the Finnish Exclusive Economic Zone to position 60°08'.90N 26°49'.00E.",
+      "From this position, the Central Reporting Line continues through the limit of the Exclusive Economic Zone (EEZ) of Finland and the EEZ of Russia to position 60°10'.30N 26°57'.50E, thence to position 60°10'.30N 27°10'.90E, thence to position 60°12'.00N 27°17'.60E. 2 The following vessels are required to participate: All vessels of 300 gt or greater.",
+      "All vessels of under 300 gt in circumstances where they: are not under command or at anchor in the TSS. are restricted in their ability to manoeuvre. have defective aids to navigation. 3 Ships may make voice or Automatic Identification System reports."
+    ]
+  },
+  {
+    "paragraph": "1.61",
+    "page": 16,
+    "heading": "Sweden",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following mandaory VTS systems are in operation along the coast of Sweden covered within this volume: Luleå VTS, covering the approaches to Luleå. Öregrund VTS, covering the waters in Öregrunds Skärgård; this VTS works in conjunction with the Stockholm VTS."
+    ]
+  },
+  {
+    "paragraph": "1.62",
+    "page": 16,
+    "heading": "Finland",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following VTS systems are in operation around the coast of Finland: Hanko VTS, covering Hanko to Pohja; 2025/11 2026/06 Helsinki VTS, covering Inkoo to Emäsalo; Kotka VTS, covering Tolkkinen to Santio; Archipelago VTS covering Saaristomeri and Åland Islands; 2 West Coast VTS, covering the coast N of latitude 60°57'.20N to the N approaches to Vaasa; Bothnia VTS, covering the coast from N of Vaasa to Tornio."
+    ]
+  },
+  {
+    "paragraph": "1.63",
+    "page": 17,
+    "heading": "Estonia",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "A mandatory VTS applies to all vessels navigating in the waters of Tallinn Bay, Muuga Bay, and Kopli Bay."
+    ]
+  },
+  {
+    "paragraph": "1.64",
+    "page": 17,
+    "heading": "Russia",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following VTS systems are in operation around the coast of Russia.",
+      "Sankt Peterburg VTS as described at 3.193; Ust'-Luga VTS covering the approach to the port N to Ostrov Seskar and Koporskaya Guba; Primorsk VTS covering the approaches to Primorsk; Vyborg VTS covering the approach to the port and including Vysotsk."
+    ]
+  },
+  {
+    "paragraph": "1.65",
+    "page": 17,
+    "heading": "NAVAREA 1 warnings",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The area covered by this pilot lies within the limits of NAVAREA 1."
+    ]
+  },
+  {
+    "paragraph": "1.68",
+    "page": 17,
+    "heading": "Radio weather reports",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Weather messages, including gale warnings and ice reports, are broadcast in English and national languages through national coast radio stations within the area covered by this pilot.",
+      "Weather bulletins and ice information are also available through telephone, telefax, telex or e-mail from national meteorological and ice service authorities within the area covered by this pilot. 2 For full details of these services see ADMIRALTY List of Radio Signals Volumes 3(1) and 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.70",
+    "page": 17,
+    "heading": "Submarine cables and pipelines",
+    "topics": [
+      "anchorage",
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In Swedish waters it is prohibited to anchor on or in the vicinity of submarine cables and pipelines laid in the water.",
+      "The positions of cables are usually marked by beacons, boards or buoys, but the prohibition may not be indicated on the chart. 3 In Russian waters protection zones are established extending 100 m on either side of all submarine pipelines; within these zones it is prohibited to carry out any type of operation, particularly anchoring, fishing or dredging, which could interfere with the normal operation of the pipeline…",
+      "Anchoring, trawling or any other activity which could damage them is prohibited within these zones and within submarine cable areas. 5 Caution.",
+      "Mariners are advised not to anchor or trawl in the vicinity of pipelines.",
+      "Pipelines are not always buried and their presence may significantly reduce the charted depth.",
+      "They may also span seabed undulations and cause fishing gear to become irrecoverably snagged, putting a vessel in severe danger. 6 For further information on submarine cables and pipelines, and on The International Convention for the Protection of Submarine Cables, see The Mariner's Handbook."
+    ]
+  },
+  {
+    "paragraph": "1.72",
+    "page": 17,
+    "heading": "Pollution",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Reporting requirements for vessels carrying dangerous and polluting goods"
+    ]
+  },
+  {
+    "paragraph": "1.74",
+    "page": 18,
+    "heading": "Traffic separation schemes",
+    "topics": [
+      "pilotage",
+      "traffic"
+    ],
+    "coordinates": [
+      {
+        "text": "59°44.50'N 19°48.50'E",
+        "lat": 59.741667,
+        "lon": 19.808333
+      },
+      {
+        "text": "60°22.50'N 19°00.50'E",
+        "lat": 60.375,
+        "lon": 19.008333
+      },
+      {
+        "text": "63°30.00'N 20°40.00'E",
+        "lat": 63.5,
+        "lon": 20.666667
+      },
+      {
+        "text": "59°07.60'N 21°41.70'E",
+        "lat": 59.126667,
+        "lon": 21.695
+      },
+      {
+        "text": "59°28.00'N 22°34.00'E",
+        "lat": 59.466667,
+        "lon": 22.566667
+      },
+      {
+        "text": "59°44.90'N 24°21.40'E",
+        "lat": 59.748333,
+        "lon": 24.356667
+      },
+      {
+        "text": "59°53.33'N 25°45.80'E",
+        "lat": 59.888833,
+        "lon": 25.763333
+      },
+      {
+        "text": "60°00.40'N 26°40.40'E",
+        "lat": 60.006667,
+        "lon": 26.673333
+      },
+      {
+        "text": "60°02.00'N 27°12.80'E",
+        "lat": 60.033333,
+        "lon": 27.213333
+      },
+      {
+        "text": "60°11.70'N 27°46.40'E",
+        "lat": 60.195,
+        "lon": 27.773333
+      },
+      {
+        "text": "59°26.50'N 24°46.00'E",
+        "lat": 59.441667,
+        "lon": 24.766667
+      },
+      {
+        "text": "60°01.30'N 28°23.00'E",
+        "lat": 60.021667,
+        "lon": 28.383333
+      }
+    ],
+    "facts": [
+      "See IMO publication Ships' Routeing for general provisions on ships' routeing.",
+      "The following TSSs in the Gulf of Bothnia and Gulf of Finland are IMO-adopted and regulations for navigating in these schemes are contained in Rule 10 of International Regulations for Preventing Collisions at Sea (1972): 2 Gulf of Bothnia: S Åland Sea (59°44'.50N 19°48'.50E).",
+      "N Åland Sea (60°22'.50N 19°00'.50E).",
+      "Norra Kvarken (63°30'.00N 20°40'.00E).",
+      "Gulf of Finland: Off Kõpu Peninsula (Hiiumaa Island) (59°07'.60N 21°41'.70E) (Baltic Pilot Volume 2). 3 Off Hankoniemi Peninsula (Hanko) (59°28'.00N 22°34'.00E).",
+      "Off Porkkala Lighthouse (59°44'.90N 24°21'.40E).",
+      "Off Kalbådagrund Lighthouse (59°53'.33N 25°45'.80E). 4 *Off Rodsher Island (Ostrov Rìdskär) (60°00'.40N 26°40'.40E). *Off Hogland (Ostrov Gogland) (60°02'.00N 27°12'.80E). *Off Sommers Island (Ostrov Sommers) (60°11'.70N 27°46'.40E). 5 * These schemes are contiguous.",
+      "There are also TSSs, not adopted by IMO, in the approaches to Tallinn (59°26'.50N 24°46'.00E), from Khalli (5.187), through Vyborgskiy Zaliv to the approach to Vyborg, and Off Seskar Island (Ostrov Seskar) (60°01'.30N 28°23'.00E)."
+    ]
+  },
+  {
+    "paragraph": "1.76",
+    "page": 18,
+    "heading": "Directive 2002/59/EC",
+    "topics": [
+      "reporting",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "This Directive establishes a common vessel traffic monitoring and information system throughout European Union (EU) waters.",
+      "These extracts are for reference purposes only and are not to be regarded as a statement of the applicable law.",
+      "The full text of the regulations is the sole authoritative statement of the applicable law and it is recommended that it is consulted."
+    ]
+  },
+  {
+    "paragraph": "1.77",
+    "page": 18,
+    "heading": "",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "All vessels bound for a port within the EU must report to the port authority at least 24 hours prior to arrival, or, if the voyage is less than 24 hours, no later than the time of departure from the previous port.",
+      "The report shall include the following information: Name, call sign, IMO or MMSI number.",
+      "Total number of persons onboard. 2 Upon receipt of a ship's report, the port authority will notify the national coastguard authority by the quickest means possible.",
+      "Any amendments to the initial ship report must be notified immediately.",
+      "Mandatory ship reporting systems.",
+      "All vessels shall report to the coastguard authority on entering an IMO-adopted mandatory ship reporting system, the report being made in the recognised format (see ADMIRALTY List of Radio Signals Volume 6(2)).",
+      "The coastguard authority is to be informed of any changes to the initial report."
+    ]
+  },
+  {
+    "paragraph": "1.78",
+    "page": 18,
+    "heading": "",
+    "topics": [
+      "reporting",
+      "traffic"
+    ],
+    "coordinates": [],
+    "facts": [
+      "All vessels are to participate in and comply with VTS systems operated by EU member states and also those systems operated by member states in conjunction with co-operating non-member states.",
+      "All vessels must comply with IMO-adopted TSS and Deep Water route regulations.",
+      "(See IMO publication Ships' Routeing Guide)."
+    ]
+  },
+  {
+    "paragraph": "1.80",
+    "page": 18,
+    "heading": "",
+    "topics": [
+      "reporting",
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "All vessels leaving an EU port are to report dangerous and polluting goods as specified within the Directive to the harbour authority.",
+      "Vessels arriving from outside EU waters must transmit a report to their first EU port or anchorage upon departure from their port of loading. 2024/05 If, at the time of departure, the port of destination in the EU is not known, the report must be forwarded immediately such information becomes known.",
+      "Where practical, this report is to be made electronically and must include the information described in Annex 1(3) of the Directive. 2 When a harbour authority receives a dangerous or polluting cargo report, it shall retain the report for use in the event of an incident or accident at sea, forwarding it whenever requested by the national coastguard authority."
+    ]
+  },
+  {
+    "paragraph": "1.81",
+    "page": 19,
+    "heading": "",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Reporting of incidents and accidents."
+    ]
+  },
+  {
+    "paragraph": "1.83",
+    "page": 19,
+    "heading": "",
+    "topics": [
+      "pilotage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "(b) a notification to put an end to the threat to the environment or maritime safety; (c) send an evaluation team aboard a ship to assess the degree of risk and to help the master remedy the situation; (d) instruct the master to put in at a place of refuge in the event of imminent peril, or, cause the ship to be piloted or towed. 2 The owner of the ship and the owner of the dangerous or polluting goods onboard must…"
+    ]
+  },
+  {
+    "paragraph": "1.86",
+    "page": 19,
+    "heading": "Sea surveillance centres and traffic areas",
+    "topics": [],
+    "coordinates": [
+      {
+        "text": "62°12.00'N 17°43.00'E",
+        "lat": 62.2,
+        "lon": 17.716667
+      },
+      {
+        "text": "57°45.00'N 16°39.00'E",
+        "lat": 57.75,
+        "lon": 16.65
+      }
+    ],
+    "facts": [
+      "The area covered by this volume is monitored by the surveillance centres at Härnösand, covering the area from the Finnish border S to Brämön (62°12'.00N 17°43'.00E), and Muskö, covering the area from Brämön to Västervik (57°45'.00N 16°39'.00E). 2 Sea Traffic Areas."
+    ]
+  },
+  {
+    "paragraph": "1.87",
+    "page": 19,
+    "heading": "Bridge and speed regulations",
+    "topics": [
+      "bridge"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Special regulations are in force for the passage under certain bascule and fixed bridges, and for speed limits to be observed in certain waterways and fairways; details are given in the appropriate part of the geographical text of this volume."
+    ]
+  },
+  {
+    "paragraph": "1.90",
+    "page": 20,
+    "heading": "Historic Wrecks",
+    "topics": [
+      "anchorage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Multiple historic wrecks are located within the area covered by this book.",
+      "Trawling, anchoring, dredging and solid material dumping is prohibited within an underwater heritage site and its protected 300 m zone."
+    ]
+  },
+  {
+    "paragraph": "1.91",
+    "page": 20,
+    "heading": "Restricted areas",
+    "topics": [
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Regulations for these areas prohibit landing or approaching the shore closer than 100 m in the vicinity of military areas, and require that permission is obtained for the following activities: 2 Scuba diving or underwater activity; Fishing using tackle either dragged along the seabed or anchored; Anchoring outside authorised anchorages except in emergency."
+    ]
+  },
+  {
+    "paragraph": "1.94",
+    "page": 20,
+    "heading": "Entry into territorial and internal waters",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "This rule does not apply to warships on which heads of government or heads of state are embarked, or to ships accompanying them. 3 Ships, whose approach is necessitated by foul weather or engine failure which threatens the safety of the ship, must inform the nearest port of the reason for entry, and, if possible, go to a recognised port open to foreign merchant vessels or to a point indicated by the vessel sent to a…"
+    ]
+  },
+  {
+    "paragraph": "1.95",
+    "page": 20,
+    "heading": "",
+    "topics": [
+      "traffic"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Foreign non-military vessels enjoy the right of innocent passage through Russian territorial waters in accordance with Russian laws and international treaties; innocent passage is effected by crossing them without entering Russia's internal waters, or by passing through them en-route to or from Russian ports open to foreign vessels. 2 While effecting innocent passage vessels must follow the customary navigational co…"
+    ]
+  },
+  {
+    "paragraph": "1.97",
+    "page": 20,
+    "heading": "Preliminary notice of arrival",
+    "topics": [
+      "reporting",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Vessels draught at bow and stern. 4.",
+      "Requirements for port services. 3 Information concerning a vessels sanitation state must be reported in accordance with current sanitation, veterinary and quarantine regulations; see 1.102."
+    ]
+  },
+  {
+    "paragraph": "1.99",
+    "page": 21,
+    "heading": "Other reports",
+    "topics": [
+      "reporting",
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "A vessel's arrival in port must be registered directly with the port authority, or with a representative of the Transport Fleet Maintenance Service, within the first 6 hours in port, completing sanitation, quarantine, customs and border formalities. 2 On sailing, the port authority must be informed of intended departure at least 6 hours in advance; during a short term anchorage (less than 6 hours) at least 2 hours n…"
+    ]
+  },
+  {
+    "paragraph": "1.103",
+    "page": 21,
+    "heading": "Sweden",
+    "topics": [
+      "reporting",
+      "depth",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Postal address: Swedish Maritime Administration, Ice-breaking Department, 601 78 Norrköping. 2 During ice-breaking season a 24 hour telephone service is in operation at the operating centre.",
+      "It provides a brief account of the ice situation for the day, operating areas of the icebreakers, and instructions for shipping.",
+      "Information, including updated ice-charts, may also be obtained from www.sjofartsverket.se and www.baltice.org.",
+      "Sweden operates five icebreakers, see diagram 1.103.1 (Swedish icebreaker fleet); details of their names, call signs and working frequencies, together with the report required are given in ADMIRALTY List of Radio Signals Volume 6(2).",
+      "Sweden - Icebreaker Signals (1.103) 5 Reporting.",
+      "In order to satisfy the need for information on ship movements by the Swedish Icebreaking Authority all ships bound for harbours in the Gulf of Bothnia are requested to report their name, nationality, destination, ETA and speed to the (All Round) at masthead Day Night 2024/05 Swedish Icebreaker Fleet, 2015-16 (1.103.1) ODEN Delivered: 1988 Length: 108 metres Width: 31.5 metres Draught: 8 metres Displacement: 11,800…",
+      "The reporting point may change to a more southerly position depending on the ice conditions. 6 For further details see ADMIRALTY List of Radio Signals Volume 6(2)."
+    ]
+  },
+  {
+    "paragraph": "1.105",
+    "page": 23,
+    "heading": "Estonia",
+    "topics": [
+      "pilotage",
+      "traffic"
+    ],
+    "coordinates": [
+      {
+        "text": "59°10.00'N 22°00.00'E",
+        "lat": 59.166667,
+        "lon": 22.0
+      },
+      {
+        "text": "58°55.00'N 22°30.00'E",
+        "lat": 58.916667,
+        "lon": 22.5
+      }
+    ],
+    "facts": [
+      "In Estonian waters, vessels which have requested icebreaking assistance and which are bound for Tallinn, Muuga, Kopli or Paldiski, should await the icebreaker in position 59°10'.00N 22°00'.00E, at the E end of the TSS off Kõpu Poolsaar (Hiiumaa Island) (58°55'.00N 22°30'.00E), though this position may vary according to the weather conditions. 2 Estonia has two operational icebreaker (2019), the Eva 316 and IB Tarmo.",
+      "IB Tarmo operates in the Gulf of Finland and Eva 316 operates in the Gulf of Riga and Pärnu Bay (Baltic Pilot Volume 2)."
+    ]
+  },
+  {
+    "paragraph": "1.106",
+    "page": 23,
+    "heading": "Russia",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Ice navigation assistance is conducted by state-owned or state-chartered icebreakers and covers the ports of Sankt Peterburg (including merchant cargo-handling areas in Kronshtadt, Lomonosov and Vasileostrovsky), Primorsk, Vyborg, Vysotsk and Ust'Luga."
+    ]
+  },
+  {
+    "paragraph": "1.108",
+    "page": 23,
+    "heading": "Promulgation of information",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "General ice conditions are broadcast regularly using the Baltic Sea Ice Code."
+    ]
+  },
+  {
+    "paragraph": "1.109",
+    "page": 23,
+    "heading": "Suitability for winter navigation",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following are the minimum requirements for a ship to be considered suitable for winter navigation: a) The ship shall be classified as being of the highest class by a Classification Society approved by the state in question; or shall otherwise have demonstrated that it is of a corresponding construction and strength at an inspection of seaworthiness. 2 b) The ship shall be equipped with propulsion machinery power…"
+    ]
+  },
+  {
+    "paragraph": "1.110",
+    "page": 23,
+    "heading": "Ice-class designations",
+    "topics": [
+      "depth",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In setting requirements for ice-strengthening the Executive Board of the Swedish Icebreaking Service, in the restrictions issued for sea traffic, uses the designation of the Swedish-Finnish ice classes, established in 1987, which are as follows: Ice class Conditions 1A Super For traffic in extreme ice conditions 1A For traffic in severe ice conditions 2024/05 VOIMA Delivered: 1954 (modernised 1979) Length: 83.5 metr…"
+    ]
+  },
+  {
+    "paragraph": "1.111",
+    "page": 25,
+    "heading": "Ice-class comparisons",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Classification Ice Class Swedish- Finnish Ice Class Rules IA Super IA IB IC Category II Russian maritime Register of Shipping (Rules 1995) UL L1 L2 L3 L4 Russian Maritime Register of Shipping (Rules 1999) LU5 LU4 LU3 LU2 LU1 Russian Maritime Register of Shipping (Rules 2007) Arc 5 Arc 4 Ice 3 Ice 2 Ice 1 American Bureau of Shipping 1AA 1A 1B 1C D0 Bureau Veritas 1A Super 1A 1A 1C 1D CASPPR, 1972 A B C D E China Clas…"
+    ]
+  },
+  {
+    "paragraph": "1.112",
+    "page": 25,
+    "heading": "Dates of traffic restrictions",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The normally expected dates for traffic restrictions due to ice, on the Swedish side of the Gulf of Bothnia, for various ice and tonnage classes, are shown in tabular form below: Lowest ice class Least tonnage Bottenviken (N of Norra Kvarken) Bottenhavet (S of Norra Kvarken) From To From To II 1300 dwt 1/12 15/5 1/1 15/4 II 2000 dwt 15/12 15/5 15/1 15/4 1C 1300 dwt 15/12 15/5 15/1 15/4 1B 2000 dwt 1/1 1/5 1/2 1/4 1A…",
+      "The approximate dates of imposing restrictions on vessel traffic for the Russian ports in the Gulf of Finland are shown in diagram 1.112.2."
+    ]
+  },
+  {
+    "paragraph": "1.113",
+    "page": 25,
+    "heading": "Approaching ice",
+    "topics": [
+      "reporting",
+      "anchorage",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "When approaching waters in which ice exists it is prudent to establish contact with the icebreaker as soon as possible; also to establish communications with a neighbouring coast radio station.",
+      "In vessels not fitted with radio, a report by visual signals should be made at the earliest opportunity. 2 On arriving at the edge of the ice, the Master of each vessel should keep the icebreaker constantly informed of his position until her arrival and, if possible, should await the icebreaker in open water. 3 If a vessel finds herself becoming ice-bound, and is only able to make slow progress, and if assistance of…"
+    ]
+  },
+  {
+    "paragraph": "1.114",
+    "page": 25,
+    "heading": "Ship reports",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Icebreaking Service decides, with regard to the prevailing and expected ice conditions, when compulsory reporting for ships bound to harbours in a certain area is introduced and when such obligation ceases.",
+      "Information on this will be given in the daily reports. 2 Ship reports, which should be made in good time before arrival in the iced area, should contain the same information as for a request for assistance."
+    ]
+  },
+  {
+    "paragraph": "1.115",
+    "page": 25,
+    "heading": "Requests for assistance",
+    "topics": [
+      "pilotage",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The mariner must include information concerning: Ship details, such as name, description, port of registry, tonnage, engine power, year of construction, ice class, destination, type and tonnage of cargo. 3 ETA area at which icebreaker service will be required.",
+      "Whether an ice pilot is required; see 1.53."
+    ]
+  },
+  {
+    "paragraph": "1.116",
+    "page": 27,
+    "heading": "Icebreaking assistance",
+    "topics": [
+      "pilotage",
+      "reporting",
+      "ice",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Icebreaking Service decides whether a reported vessel can expect assistance from the icebreakers.",
+      "Other vessels. 3 Having accepted a vessel as suitable for assistance, directions for the passage will be passed accordingly.",
+      "These include, if necessary, the requirement for an ice pilot onboard. 4 If icebreaker assistance cannot be made available, Masters of the vessels concerned will be requested to discontinue their passage."
+    ]
+  },
+  {
+    "paragraph": "1.117",
+    "page": 27,
+    "heading": "Conduct of icebreaking operations",
+    "topics": [
+      "reporting",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The specified VHF channel shall be monitored continuously. 4 The main engine must be ready for rapid manoeuvring at all times; eg full power astern may be needed to avoid hitting the icebreaker, or the next vessel ahead, if either should become ice-bound.",
+      "If own speed decreases the next vessel in line must be warned by means of the attention signal, a series of short blasts. 6 At all times the crew of an assisted vessel must be ready to attach a towing hawser in such a Port Imposing Cancellation Restriction Sankt Peterburg 5-Jan - 10-Jan 10-Apr - 20-Apr Ships without ice class 25-Jan - 5-Feb 1-Apr - 10-Apr Ships with ice class LU1 1-Dec - 10-Dec 10-Apr - 20-Apr Capac…",
+      "Tug barges 20-Feb - 25-Feb 24-Feb - 9-Apr Ships with ice class LU1 Ust-Luga 1-Feb - 10-Feb 10-Apr - 15-Apr Ships without ice class.",
+      "Tug barges 10-Feb - 25-Feb 1-Apr - 10-Apr Ships with ice class LU1 NB: Dates given are for a moderate winter.",
+      "The Captain of the icebreaker determines whether or not the assisted vessel shall be towed.",
+      "Any damage which is of importance to the continued navigation of the vessel must be reported immediately to the Captain of the icebreaker.",
+      "At night vessels which form part of a convoy and which have become fast in the ice shall keep their searchlights extinguished. 8 With the agreement of the Captain of the icebreaker, radio operators in the assisted vessels should, whenever possible, monitor one of the international emergency and call frequencies."
+    ]
+  },
+  {
+    "paragraph": "1.118",
+    "page": 28,
+    "heading": "Costs",
+    "topics": [
+      "pilotage",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "However, this does not apply if the service is regarded as salvage; neither does it apply to the services of an ice pilot, which may be compulsory in some circumstances."
+    ]
+  },
+  {
+    "paragraph": "1.120",
+    "page": 28,
+    "heading": "Co-operation with aircraft",
+    "topics": [
+      "pilotage",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "If radio is not available messages may be displayed on the ice, using symbols or words, as follows: Symbols Meaning L L All well L Not understood Y Yes N No F Food and water needed II Medical supplies needed I Doctor urgently needed - L Engine damage n Safe to land here K Direction of approach L Fuel needed III Propeller damaged X Am beset in ice 3 A white flare from the aircraft and/or rocking of the wings, indicat…",
+      "Containers should be returned to the Swedish Pilot Service. 4 Swedish aircraft working with the joint Icebreaking Service are distinguished by a mark consisting of 3 yellow crowns on a blue circular ground."
+    ]
+  },
+  {
+    "paragraph": "1.121",
+    "page": 28,
+    "heading": "International port traffic signals",
+    "topics": [
+      "bridge",
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The signals may also be used for controlling movements at bridges and locks. 2 For a description of this system see The Mariner's Handbook."
+    ]
+  },
+  {
+    "paragraph": "1.122",
+    "page": 28,
+    "heading": "Dredger signals",
+    "topics": [
+      "anchorage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In Swedish waters dredgers, and vessels at anchor similarly obstructing navigation, must show the following signals in addition to the lights and signals required by International Regulations for Preventing Collisions at Sea (1972): 2 By day: A black double cone on that side of the dredger which vessels may pass."
+    ]
+  },
+  {
+    "paragraph": "1.123",
+    "page": 29,
+    "heading": "Mine clearance signals",
+    "topics": [
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In addition to the signals described in the Annual Summary of the ADMIRALTY Notices to Mariners, the flags or lights (diagram 1.123) may also be shown. 2 When engaged in acoustic minesweeping, morse code U flashed to a vessel approaching indicates that the vessel must not approach closer than 1½ miles.",
+      "Sweden - Mine clearance signals (1.123) Russia"
+    ]
+  },
+  {
+    "paragraph": "1.126",
+    "page": 29,
+    "heading": "Dredger signals",
+    "topics": [
+      "anchorage",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "These signals should be interpreted merely as an indication of the side on which the dredger proposes to allow the approaching vessel to pass. 2 The approaching vessel should reduce to the minimum speed for steerage way by the time she is at a distance of 5 cables from the dredger and one prolonged blast should be sounded on the siren.",
+      "Vessels passing a dredger must not tow astern a hawser or chain on the bottom; nor may she trail an anchor."
+    ]
+  },
+  {
+    "paragraph": "1.127",
+    "page": 29,
+    "heading": "Vessels engaged on special operations",
+    "topics": [
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Meaning Vessel towing minesweeping apparatus but not engaged in mine sweeping - do not approach vessel within 1 cable Day Night 9HVVHO\u0003HQJDJHG\u0003LQ\u0003ƂULQJ\u0003 practices, rendering mines safe, destroying mines or towing mines - give a wide berth Meaning Entry forbidden due to obstruction Day Night (QWU\\\u0003WHPSRUDULO\\\u0003SURKLELWHG\u0003 \u0010\u0003QRUPDO\u0003RSHUDWLRQ (QWU\\\u0003DQG\u0003H[LW\u0003WHPSRUDULO\\\u0003 SURKLELWHG\u0003\u0010\u0003QRUPDO\u0003RSHUDWLRQ ([LW\u0003WHPSRUDULO\\\u0003SUR…",
+      "She must not pass the ship engaged on special operations until such ship has lowered or extinguished the special signal she is displaying. 3 Vessels engaged on special operations should cease work, and if possible proceed to the edge of the channel, when approached by a vessel showing the shape or lights for a vessel constrained by her draught."
+    ]
+  },
+  {
+    "paragraph": "1.133",
+    "page": 30,
+    "heading": "Sweden",
+    "topics": [
+      "pilotage",
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Each buoy is also fitted with a board inscribed with directions for use along with the name of the submarine.",
+      "Any vessel sighting such a buoy should immediately notify any Swedish naval vessel in the vicinity, or a pilot, or the nearest shore authority. 3 Some submarines are also fitted with rising buoys, which are painted red and have a dark green lid; their purpose is to assist the crew to rise through the water after leaving a sunken submarine."
+    ]
+  },
+  {
+    "paragraph": "1.134",
+    "page": 31,
+    "heading": "Russia",
+    "topics": [
+      "reporting",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Light Quick flash white, 70 flashes per minute, visible 5 miles. 3 Mariners finding indications of a submarine in distress should determine the position and report to the nearest Russian Federation Port Authority and establish communication with the submarine by the buoy telephone."
+    ]
+  },
+  {
+    "paragraph": "1.135",
+    "page": 31,
+    "heading": "Visual storm warning signals",
+    "topics": [
+      "pilotage"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The use of visual storm warning signals in the countries covered by this pilot has been discontinued; for full details of broadcast weather information available, see ADMIRALTY List of Radio Signals Volume 3(1)."
+    ]
+  },
+  {
+    "paragraph": "1.137",
+    "page": 31,
+    "heading": "Sweden",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The Reporting Centre for Sea Rescue (Sjöfartsveherts Rapport Central) is established within the Maritime Office in Norrköping.",
+      "All rescues carried out by the MRCC are reported to this centre. 2 Mariners are advised that in case of any emergency, early contact should be made with the MRCC either directly or through a coast radio station."
+    ]
+  },
+  {
+    "paragraph": "1.140",
+    "page": 32,
+    "heading": "Russia",
+    "topics": [
+      "anchorage"
+    ],
+    "coordinates": [
+      {
+        "text": "60°06.00'N 29°57.00'E",
+        "lat": 60.1,
+        "lon": 29.95
+      },
+      {
+        "text": "60°00.70'N 29°58.00'E",
+        "lat": 60.011667,
+        "lon": 29.966667
+      },
+      {
+        "text": "59°55.00'N 29°46.00'E",
+        "lat": 59.916667,
+        "lon": 29.766667
+      },
+      {
+        "text": "59°53.00'N 29°54.00'E",
+        "lat": 59.883333,
+        "lon": 29.9
+      },
+      {
+        "text": "59°51.55'N 30°03.00'E",
+        "lat": 59.859167,
+        "lon": 30.05
+      }
+    ],
+    "facts": [
+      "The Moscow MRCC is responsible for co-ordinating search and rescue operations and for liaising with search and rescue services of neighbouring countries in accordance with intergovernmental agreements. 2 Emergency search and rescue operations in the territorial waters of Russia are normally carried out by Russian rescue units, however, vessels whose governments have an international agreement with Russia will, in ex…",
+      "For details see ADMIRALTY List of Radio Signals Volume 5. 5 Rescue craft are stationed at the following centres: Sestroretsk (60°06'.00N 29°57'.00E) (3.191).",
+      "Mys Lisiy Nos (60°00'.70N 29°58'.00E) (3.191).",
+      "Lomonosov (59°55'.00N 29°46'.00E) (3.233).",
+      "Petrodvorets (59°53'.00N 29°54'.00E) (3.235). 6 Strel'na (59°51'.55N 30°03'.00E) (3.226); during the summer months only."
+    ]
+  },
+  {
+    "paragraph": "1.141",
+    "page": 33,
+    "heading": "General geology of the area",
+    "topics": [
+      "depth",
+      "hazard",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The retreat of the large Baltic Sea glaciers, which during the great Ice Age was interrupted by alternative periods of smaller advances, caused erosion on the one hand and brought various deposits to other areas.",
+      "As recently as 11 000 years ago the ice sheet still covered the whole of the Gulf of Bothnia depositing considerable quantities of morainic material in the entrance zone to the gulf between the SW extremity of the Finnish mainland and the Swedish coast.",
+      "As the large ice mass melted, extensive earth movements began with Scandinavia rising (in the last 10 000 years about 300 m) in the N, while in the S Baltic area the land was sinking at a comparable rate. 2 The general shape of the seabed reflects the great rigidity of the geological crust in this region; the greatest known depth in the Gulf of Bothnia is 294 m, and over most of the area covered by this volume the d…",
+      "Where ports are located in such an area, access is only possible via specially surveyed channels, many of which have necessitated dredging and blasting operations through hard rock; outside the channel limits there will be numerous uncharted rocks or boulders and navigation without detailed local knowledge is extremely dangerous. 5 On the S side of the Gulf of Finland, however, inshore conditions are less harsh, the…",
+      "This difference probably reflects a difference in the rock strata which along the Estonian coast are less resistant than the very old rocks which form the structural basis of most of Finland and Sweden. 6 The most widespread material underlying the sea bed throughout the region is boulder clay, otherwise known as till, deposited from the base of ice sheets and containing boulders of varying size, some very large, in…",
+      "In many of the deeper parts the till is covered with more recent softer deposits, but on the banks and shoals and particularly where exposed to wave action it tends to form stony ground.",
+      "Least depths over shoals and banks may always be doubtful due to the many large boulders that can easily escape detection during survey operations.",
+      "Other than boulders or stones, solid rock is seldom exposed on the sea bed except near the shore. 7 Over most of the area the underlying boulder clay is covered by relatively thin layers of superficial deposits; quite widespread and in various depths, grey or red clay may be found."
+    ]
+  },
+  {
+    "paragraph": "1.142",
+    "page": 33,
+    "heading": "Regional geology",
+    "topics": [
+      "depth",
+      "hazard"
+    ],
+    "coordinates": [],
+    "facts": [
+      "This gulf is basically divided into two basins by a very shallow sill at Norra Kvarken; in the narrows the bottom is of sand, gravel and stones changing to mud and ooze, divided by a sandy belt at least depth.",
+      "Ooze is generally predominant in depths of over 60 m. 2 In the NE bight of the gulf there is an extensive area of sand, gravel and stones, whilst in the SW part, comprising the banks extending NNE from Gävle Bukten, there are extensive areas of exposed boulder clay.",
+      "On the N side of the gulf between latitudes 62°00'N and 63°20'N, the depths are greater than average near the coast with a bottom of sandy mud. 3 At the S end of the gulf, Södra Kvarken, another shallow sill, is rocky.",
+      "On the S side of Södra Kvarken the depths fall away steeply to the generally even slope of Ålands Hav, floored with ooze, clay, sand and mud; farther S an irregular morainic belt extends ENE from Svenska Björn to Kökar. 4 Gulf of Finland.",
+      "Ooze generally predominates in depths of over 40 m; mud of one sort or another also occurs in pockets and channels at a lesser depth.",
+      "East of longitude 26°20'E this type of bottom occurs on the shoals extending nearly across the gulf leaving only a few small basins of deeper water floored with mud. 6 Along the N side, with its fringe of skerries and off-lying banks, the belt of complex sediment distribution extends as much as 20 miles offshore in places; generally the banks and shoals are of boulder clay and coarse morainic material with irregular…"
+    ]
+  },
+  {
+    "paragraph": "1.143",
+    "page": 33,
+    "heading": "General remarks",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The inflow of fresh water usually reaches a maximum in May when the ice and snow melts, and again during the second half of the year when precipitation is generally at its highest. 2 In the region covered by this volume, the currents are relatively weak except when affected by meteorological disturbances, particularly strong winds."
+    ]
+  },
+  {
+    "paragraph": "1.148",
+    "page": 34,
+    "heading": "SEA LEVEL AND TIDES",
+    "topics": [
+      "hazard",
+      "directions"
+    ],
+    "coordinates": [
+      {
+        "text": "60°25.00'N 18°12.30'E",
+        "lat": 60.416667,
+        "lon": 18.205
+      },
+      {
+        "text": "60°38.30'N 17°59.00'E",
+        "lat": 60.638333,
+        "lon": 17.983333
+      },
+      {
+        "text": "62°20.39'N 17°26.36'E",
+        "lat": 62.339833,
+        "lon": 17.439333
+      },
+      {
+        "text": "63°59.80'N 20°53.60'E",
+        "lat": 63.996667,
+        "lon": 20.893333
+      },
+      {
+        "text": "64°55.00'N 21°14.00'E",
+        "lat": 64.916667,
+        "lon": 21.233333
+      },
+      {
+        "text": "65°51.00'N 23°08.00'E",
+        "lat": 65.85,
+        "lon": 23.133333
+      }
+    ],
+    "facts": [
+      "Appreciable local changes from this rule can be caused by irregularities in the shape of the coast, such as large bays or reefs.",
+      "Very severe gales, although seldom occurring, may cause such an accumulation of water that great floods may occur in some localities while, in others, shoals which are normally always covered become dry. 3 The atmospheric pressure has also a direct effect on the sea level; this is weaker than the wind effect, but is more local and felt more quickly.",
+      "The constancy of a current is indicated by the colour and thickness of the arrow thus: High constancy >75% Moderate constancy 50%-75% Low constancy <50% Probable direction when observation count is low KEY < 1/4 < 1/4 < 1/4 < 1/2 < 1/2 < 1/2 < 1/2 < 1/2 < 1/4 < 1/4 Predominant current directions under light wind conditions (1.144) 59° 60° 61° 62° 63° 64° 65° 66°16° 17° 18° 19° 20° 21° 22° 23° 24° 25° 26° 27° 28° 29°…",
+      "A rapid rise in sea level can often be taken to indicate a decrease of atmospheric pressure and consequently as a warning of approaching bad weather. 4 Normally the changes in sea level will be greater in bays and narrow waters than on the open coast, where there are no great obstructions to water movements.",
+      "This is probably explained by the fact that storms very seldom occur in the summer. 5 Continuous sea level observations have been obtained over a number of years at certain places on the Swedish side of the Gulf of Bothnia; these show that the difference between MSL and ordinary low water level (the mean of a number of seasonal minima) is as follows: Position Difference Forsmark (60°25'.00N 18°12'.30E) 0.55 m Björn…"
+    ]
+  },
+  {
+    "paragraph": "1.150",
+    "page": 36,
+    "heading": "Sea conditions",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "During January the increasing ice coverage in both gulfs prevents the formation of sea waves."
+    ]
+  },
+  {
+    "paragraph": "1.151",
+    "page": 36,
+    "heading": "Swell conditions",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "In the Gulf of Bothnia, during the ice free season, a moderate swell may be generated with persistent N or S winds."
+    ]
+  },
+  {
+    "paragraph": "1.152",
+    "page": 36,
+    "heading": "Salinity",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "This salinity becomes progressively less from the entrance of either gulf, and is least during May, following the general ice thaw; at the heads of both Gulfs at this time, the surface salinity is about 1. 2 For an explanation of salinity as applied to sea water, see The Mariner's Handbook."
+    ]
+  },
+  {
+    "paragraph": "1.153",
+    "page": 36,
+    "heading": "Density",
+    "topics": [
+      "density"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The mean density values for the area covered by this volume remain relatively stable throughout the year at 3.25g/cm3 in the N of the area to 5.50g/cm3 in the S of the area.",
+      "For the areas near the entrance and head of both the Gulf of Bothnia and the Gulf of Finland spring, summer and autumn months are given in tabular form below: Period Gulf of Bothnia Gulf of Finland Entrance Head Entrance Head May 1.00450 1.00100 1.00450 1.00200 August 1.00350 1.00150 1.00350 1.00100 November 1.00450 1.00250 1.00450 1.00300 2 It should be noted that density values tend to decrease in summer with the…",
+      "For an explanation of density as applied to sea water see The Mariner's Handbook."
+    ]
+  },
+  {
+    "paragraph": "1.154",
+    "page": 36,
+    "heading": "Sea surface temperatures",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The mean sea surface temperatures for February, May, August and November are given in the accompanying diagram 1.154. 2 Sea surface temperatures are normally at their lowest in February and March, with most of sea area of the gulfs covered with ice until April."
+    ]
+  },
+  {
+    "paragraph": "1.155",
+    "page": 36,
+    "heading": "Variability",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The frequency of swell from any direction is given according to the scale: 0% 10 20 30 50% 3 26 1 1 1 <1 1 3 <1 Swell distribution NOVEMBER (1.151.4) 59° 60° 61° 62° 63° 64° 65° 66°16° 17° 18° 19° 20° 21° 22° 23° 24° 25° 26° 27° 28° 29° 30° 31° 16° 17° 18° 19° 20° 21° Longitude 23° East from Greenwich 27° 28° 29° 30° 31° 59° 60° 61° 62° 63° 64° 65° 66° MAR 2022 2 2 2 2 1 1 1 1 4 4 8 5 5 6 6 7 7 1 2 3 8 7 1 5 1 8 19…"
+    ]
+  },
+  {
+    "paragraph": "1.156",
+    "page": 42,
+    "heading": "General remarks",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "A general account of the nature, development and movement of sea ice is given in The Mariner's Handbook.",
+      "The following description is limited to the ice conditions within the region covered by this volume.",
+      "For a description of icebreaking services and operations see 1.103. 2 Over much of this region ice is a serious threat to navigation in some or all of the months from November to May.",
+      "At some of the larger ports, however, the period of navigation for suitably constructed vessels is greatly extended by the use of icebreakers. 3 The ice conditions vary greatly from one year to another.",
+      "Accordingly, while it is convenient to quote average dates for the onset and break-up of ice, or for opening and closing of ports, it must be understood that wide variations occur in individual years; see 1.163. 4 Diagram 1.156.1 shows examples of three maximum ice conditions illustrating three levels of severity class.",
+      "The season of 1994 is similar to recent average ice seasons: 1991 was a typical mild season in the 1990s.",
+      "Only when the ice season is severe, as in 1986, has ice a major impact on the winter navigation in the waters of the other Baltic Sea countries. 5 Diagram 1.156.2a shows typical Baltic Sea ice season severity levels based on an analysis of data from 1720-2005.",
+      "No trend is discernable in the last one hundred years and this plot illustrates the highly variable nature of maximum ice extent in the Baltic Sea."
+    ]
+  },
+  {
+    "paragraph": "1.157",
+    "page": 42,
+    "heading": "Ice development - average winter",
+    "topics": [
+      "reporting",
+      "depth",
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "63°06.00'N 21°37.00'E",
+        "lat": 63.1,
+        "lon": 21.616667
+      },
+      {
+        "text": "65°19.00'N 21°29.00'E",
+        "lat": 65.316667,
+        "lon": 21.483333
+      },
+      {
+        "text": "64°41.00'N 21°15.00'E",
+        "lat": 64.683333,
+        "lon": 21.25
+      },
+      {
+        "text": "59°54.00'N 30°13.00'E",
+        "lat": 59.9,
+        "lon": 30.216667
+      },
+      {
+        "text": "60°43.00'N 28°44.00'E",
+        "lat": 60.716667,
+        "lon": 28.733333
+      }
+    ],
+    "facts": [
+      "The earliest reports of sea ice are normally received at about the beginning of November from ports in the N part of the Gulf of Bothnia.",
+      "The ice forms first in inlets and in shallow water along the coast, later attaching itself to the land as fast-ice.",
+      "It is slow to extend seaward where the depths are greater. 2 Initially the ice forms as separate crystals floating in the water, called frazil or grease ice.",
+      "Further cooling in sheltered positions leads to a thin, continuous layer of ice, called nilas, which becomes more solid with the passage of time and passes from being transparent through grey to white in colour (grey-white ice).",
+      "More often, where exposed to wind and wave action, the sludge passes into pancake ice, consisting of roughly circular plates, or discs, of ice.",
+      "These early forms of ice naturally present less of an impediment to navigation than do the forms encountered later in the season.",
+      "Not only does the ice gradually thicken as the season progresses, but its degree of cohesion gradually increases so that it becomes more rigid and difficult to penetrate. 3 The ice thickness is liable to sudden increases as a result of rafting.",
+      "The action of wind and waves tends to break an ice sheet into fragments.",
+      "Diagram 1.157 shows an aerial view of some typical Baltic Sea rafted ice. 4 The narrow strip of coastal ice extends fairly rapidly S along the Swedish and Finnish coasts from its original place of formation in the extreme N of the Gulf of Bothnia.",
+      "By about the end of November the coastal ice extends to near Vaasa (63°06'.00N 21°37'.00E) on the Finnish side, and to somewhere between Piteå (65°19'.00N 21°29'.00E) and Skelleftehamn (64°41'.00N 21°15'.00E) on the Swedish side. 5 While it is natural to expect the ice to form earlier and to last longer with increasing N latitude, in this region increasing E longitude is almost as effective."
+    ]
+  },
+  {
+    "paragraph": "1.158",
+    "page": 42,
+    "heading": "",
+    "topics": [
+      "depth",
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "60°41.00'N 17°10.00'E",
+        "lat": 60.683333,
+        "lon": 17.166667
+      },
+      {
+        "text": "59°49.00'N 22°54.50'E",
+        "lat": 59.816667,
+        "lon": 22.908333
+      }
+    ],
+    "facts": [
+      "By the end of December the ice has spread along most of the shores of the Gulf of Bothnia and the N shores of the Gulf of Finland.",
+      "Exceptions are the Swedish coast S of about Gävle (60°41'.00N 17°10'.00E) and some of the more extreme Finnish promontories and off-shore islands such as Hankoniemi (59°49'.00N 22°54'.50E).",
+      "At this time the ice is still mainly confined to a narrow coastal belt except in the more N parts of the Gulf of Bothnia where it extends a considerable distance to seaward; see diagram 1.158. 2 Besides water depth, another factor influencing the distribution of sea ice is the circulation of surface currents.",
+      "The effect of the relatively warm water flowing around the Estonian coasts is to delay ice formation on these coasts in comparison with the development on the Swedish coasts in the same latitude, where the flow is generally from N.",
+      "Similarly in the Gulf of Finland ice spreads more rapidly along the N shore than along the S shore because of the difference in water temperature.",
+      "Thus by the end of December, in an average year, though ice has spread all along the N coast, its W extension on the S coast does not reach Narva Bay (longitude 27°30'.00E)."
+    ]
+  },
+  {
+    "paragraph": "1.159",
+    "page": 42,
+    "heading": "",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "59°18.00'N 23°23.00'E",
+        "lat": 59.3,
+        "lon": 23.383333
+      },
+      {
+        "text": "59°36.00'N 25°55.00'E",
+        "lat": 59.6,
+        "lon": 25.916667
+      },
+      {
+        "text": "60°14.00'N 19°55.00'E",
+        "lat": 60.233333,
+        "lon": 19.916667
+      }
+    ],
+    "facts": [
+      "By mid January there is a continuous belt of ice around all coasts except for the Estonian coast between about Osmussaar (59°18'.00N 23°23'.00E) and Käsmu (59°36'.00N 25°55'.00E) 1986 - Severe season, 337,000 km² 1991 - Mild season, 122,000 km² 1994 - Average season, 206,000 km² Three maximum ice conditions illustrating three kinds of severity classes (1.156.1) The maximum extent of ice cover in the Baltic Sea 1720-…",
+      "In Saaristomeri, off SW Finland, the many islands and shallows encourage the development of fast ice by providing many points of attachment.",
+      "At this time ice extends continuously from the Finnish mainland about half way to Ahvenanmaa (60°14'.00N 19°55'.00E).",
+      "By mid-February the ice cover extends all the way across to Ahvenanmaa. 2 February - March.",
+      "By the end of February the ice conditions are nearly at their maximum development.",
+      "Apart from a small area remote from the coasts, to the S of latitude 60°N and W of longitude 22°E, the whole region is normally affected by ice.",
+      "This is either fast ice or pack ice (7/10ths or more) over most of the region although in the S entrance to the Gulf of Finland and in parts of the S of the Gulf of Bothnia the ice is usually well broken (drift ice) (diagram 1.159).",
+      "Diagrams 1.156.1 and 1.156.2a show the average maximum distribution according to the severity of the winter. 3 During average winters the ice at the time of maximum extent is more or less continuous over the greater part of the two main gulfs.",
+      "Typically at this time, fast ice embraces the coasts in a belt extending seawards for some 10 - 20 miles or to the outer limit of skerries where these extend farther.",
+      "An exception is the N coast of Estonia W of Tallinn where the ice normally takes the form of drift ice. 4 In mild winters a large part of the central S part of the Gulf of Bothnia and the W part of Gulf of Finland may be ice free at the time of maximum extent."
+    ]
+  },
+  {
+    "paragraph": "1.160",
+    "page": 45,
+    "heading": "Ice leads - conditions",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "60°03.00'N 27°00.00'E",
+        "lat": 60.05,
+        "lon": 27.0
+      }
+    ],
+    "facts": [
+      "The boundary between land-fast ice and pack ice is of considerable practical importance.",
+      "The pack ice being composed of several pieces or floes is free to respond to wind action.",
+      "Strong offshore winds drive the pack ice away from the coast and leave a channel or lead of open water along the fast ice edge.",
+      "Onshore winds close this channel by consolidating the pack against the fast ice.",
+      "In doing so they usually open a lead or larger channel along the edge of the fast ice on the opposite shore.",
+      "In a similar way, in the Gulf of Finland, S winds tend to concentrate the ice against the Finnish coast and to favour a lead along or near the S shore; N winds have the opposite effect Average freezing dates and dates when ice cover becomes permanent (1.158) Ship tracks through sea ice in the Gulf of Finland (1.159) Shore lead along the Swedish coastal fast ice in the Gulf of Bothnia (1.160.1) Baltic Sea ice ridging…",
+      "As the main shipping route to and from Sankt Peterburg is kept open by icebreakers and climate warming is occurring, this is unlikely to recur within the Gulf of Finland in the future. 3 The obstacle to navigation presented by the ice is normally greatest around the time of maximum development but varies greatly from place to place.",
+      "These break the ice into blocks or rubble.",
+      "Almost uniform conditions commonly extend over large areas with a level and moderate thickness of ice.",
+      "Then over a comparatively small area, there may be considerable ridging where the ice thickness is many times greater."
+    ]
+  },
+  {
+    "paragraph": "1.161",
+    "page": 49,
+    "heading": "Ice break-up period",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "60°06.00'N 19°56.00'E",
+        "lat": 60.1,
+        "lon": 19.933333
+      },
+      {
+        "text": "59°49.00'N 22°58.00'E",
+        "lat": 59.816667,
+        "lon": 22.966667
+      },
+      {
+        "text": "60°27.00'N 22°15.00'E",
+        "lat": 60.45,
+        "lon": 22.25
+      },
+      {
+        "text": "60°41.00'N 17°10.00'E",
+        "lat": 60.683333,
+        "lon": 17.166667
+      }
+    ],
+    "facts": [
+      "Under normal circumstances, from early March onwards, the ice conditions for navigation begin to improve.",
+      "This improvement is very slow at first, but the rate of clearance gradually increases with time and the whole area becomes clear of ice in less time than is required to reach the maximum development from the first onset.",
+      "There is normally little change until about the end of March, but the first half of April sees changes in the S parts of the region (diagram 1.161). 2 Ice usually disappears from Maarianhamina (60°06'.00N 19°56'.00E) by 5th April and from Hanko (59°49'.00N 22°58'.00E) by 8th April.",
+      "The ice recedes N in the Gulf of Bothnia and by 7th April has left Turku (60°27'.00N 22°15'.00E) on the Finnish side and Gävle (60°41'.00N 17°10'.00E) on the Swedish side."
+    ]
+  },
+  {
+    "paragraph": "1.162",
+    "page": 49,
+    "heading": "",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "59°59.00'N 29°46.00'E",
+        "lat": 59.983333,
+        "lon": 29.766667
+      },
+      {
+        "text": "60°32.00'N 27°10.00'E",
+        "lat": 60.533333,
+        "lon": 27.166667
+      },
+      {
+        "text": "59°54.00'N 30°13.00'E",
+        "lat": 59.9,
+        "lon": 30.216667
+      },
+      {
+        "text": "63°30.00'N 20°40.00'E",
+        "lat": 63.5,
+        "lon": 20.666667
+      },
+      {
+        "text": "65°35.00'N 22°10.00'E",
+        "lat": 65.583333,
+        "lon": 22.166667
+      }
+    ],
+    "facts": [
+      "The Gulf of Finland is normally ice-free by the end of April from W of about longitude 28°E in the parts remote from the coast, but ice may extend 1°or 2° farther W near the coast.",
+      "For example, in the period 1962 to 1972, the whole of the Gulf of Finland was ice-free by this time in five of the years, but in 1969, ice of some concentration still occupied practically the whole gulf.",
+      "The average date for the clearance of ice is 3rd May at Kronshtadt (59°59'.00N 29°46'.00E) and Hamina (60°32'.00N 27°10'.00E), and 30th April at Sankt Peterburg (59°54'.00N 30°13'.00E). 2 The Gulf of Bothnia is normally clear of ice by the end of April from almost the whole of the region S of Norra Kvarken (63°30'.00N 20°40'.00E); farther N broken ice is to be expected, becoming pack ice by about latitude 64°N. 3 Ma…",
+      "By mid-May the head of the Gulf of Finland normally becomes ice-free.",
+      "In the Gulf of Bothnia the clearance is slower in the N part where there is normally some ice persisting at the end of the month.",
+      "Average end dates of permanent ice cover and final melting (1.161) As the land warms up more rapidly than the sea, the ice retreats seawards so that ports become ice-free before the ice has cleared at sea.",
+      "The average ice-free date is 16th May at Luleå (65°35'.00N 22°10'.00E) and the 28th May at Karlsborg, about 30 miles farther NE.",
+      "By the end of May all the ports are normally ice-free but some disintegrating ice normally persists in the N parts of the Gulf of Bothnia into early June.",
+      "The average number of ice days for the season is shown in diagram 1.162."
+    ]
+  },
+  {
+    "paragraph": "1.163",
+    "page": 51,
+    "heading": "Ice tables",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [
+      {
+        "text": "60°41.00'N 17°10.00'E",
+        "lat": 60.683333,
+        "lon": 17.166667
+      },
+      {
+        "text": "61°16.00'N 17°11.00'E",
+        "lat": 61.266667,
+        "lon": 17.183333
+      },
+      {
+        "text": "61°44.00'N 17°07.00'E",
+        "lat": 61.733333,
+        "lon": 17.116667
+      },
+      {
+        "text": "62°38.00'N 17°55.00'E",
+        "lat": 62.633333,
+        "lon": 17.916667
+      },
+      {
+        "text": "63°49.50'N 20°16.00'E",
+        "lat": 63.825,
+        "lon": 20.266667
+      },
+      {
+        "text": "64°41.00'N 21°15.00'E",
+        "lat": 64.683333,
+        "lon": 21.25
+      },
+      {
+        "text": "65°14.00'N 21°31.00'E",
+        "lat": 65.233333,
+        "lon": 21.516667
+      },
+      {
+        "text": "65°35.00'N 22°10.00'E",
+        "lat": 65.583333,
+        "lon": 22.166667
+      },
+      {
+        "text": "65°46.00'N 24°10.00'E",
+        "lat": 65.766667,
+        "lon": 24.166667
+      },
+      {
+        "text": "65°44.00'N 24°34.00'E",
+        "lat": 65.733333,
+        "lon": 24.566667
+      },
+      {
+        "text": "65°00.00'N 25°28.00'E",
+        "lat": 65.0,
+        "lon": 25.466667
+      },
+      {
+        "text": "64°41.00'N 24°29.00'E",
+        "lat": 64.683333,
+        "lon": 24.483333
+      },
+      {
+        "text": "63°50.00'N 23°08.00'E",
+        "lat": 63.833333,
+        "lon": 23.133333
+      },
+      {
+        "text": "63°41.00'N 22°43.00'E",
+        "lat": 63.683333,
+        "lon": 22.716667
+      },
+      {
+        "text": "63°06.00'N 21°37.00'E",
+        "lat": 63.1,
+        "lon": 21.616667
+      },
+      {
+        "text": "62°23.00'N 21°13.00'E",
+        "lat": 62.383333,
+        "lon": 21.216667
+      },
+      {
+        "text": "61°35.00'N 21°30.00'E",
+        "lat": 61.583333,
+        "lon": 21.5
+      },
+      {
+        "text": "61°08.00'N 21°30.00'E",
+        "lat": 61.133333,
+        "lon": 21.5
+      },
+      {
+        "text": "60°48.00'N 21°24.00'E",
+        "lat": 60.8,
+        "lon": 21.4
+      },
+      {
+        "text": "60°27.00'N 22°15.00'E",
+        "lat": 60.45,
+        "lon": 22.25
+      },
+      {
+        "text": "60°06.00'N 19°56.00'E",
+        "lat": 60.1,
+        "lon": 19.933333
+      },
+      {
+        "text": "59°46.00'N 22°57.00'E",
+        "lat": 59.766667,
+        "lon": 22.95
+      },
+      {
+        "text": "59°49.00'N 22°58.00'E",
+        "lat": 59.816667,
+        "lon": 22.966667
+      },
+      {
+        "text": "60°10.00'N 24°57.00'E",
+        "lat": 60.166667,
+        "lon": 24.95
+      },
+      {
+        "text": "60°27.00'N 26°14.00'E",
+        "lat": 60.45,
+        "lon": 26.233333
+      },
+      {
+        "text": "60°16.50'N 26°27.00'E",
+        "lat": 60.275,
+        "lon": 26.45
+      },
+      {
+        "text": "60°28.00'N 26°57.00'E",
+        "lat": 60.466667,
+        "lon": 26.95
+      },
+      {
+        "text": "60°32.00'N 27°10.00'E",
+        "lat": 60.533333,
+        "lon": 27.166667
+      },
+      {
+        "text": "60°43.00'N 28°44.00'E",
+        "lat": 60.716667,
+        "lon": 28.733333
+      },
+      {
+        "text": "59°54.00'N 30°13.00'E",
+        "lat": 59.9,
+        "lon": 30.216667
+      },
+      {
+        "text": "59°59.00'N 29°46.00'E",
+        "lat": 59.983333,
+        "lon": 29.766667
+      },
+      {
+        "text": "59°26.50'N 24°46.00'E",
+        "lat": 59.441667,
+        "lon": 24.766667
+      },
+      {
+        "text": "59°18.00'N 23°23.00'E",
+        "lat": 59.3,
+        "lon": 23.383333
+      }
+    ],
+    "facts": [
+      "The foregoing description of average conditions may be amplified by reference to the accompanying tables of ice dates (1.163) for individual places, which was compiled from the period 1961-1990.",
+      "A useful indication of the high variability of the timing of the onset and end of the ice from one year to another may be gained from the quoted values for the earliest and latest dates which, at some stations, cover a span in excess of 2 months.",
+      "TABLE OF ICE DATES AT VARIOUS PORTS (1.163) Place Period Number of years Onset Clearance Earliest Average Latest Earliest Average Latest Gävle (60°41'.00N 17°10'.00E) 1972-05 34 17/11 28/12 23/2 31/12 01/4 16/5 Sandarne (61°16'.00N 17°11'.00E) 1961-90 30 19/11 19/12 22/2 12/2 18/4 23/5 Hudiksvall (61°44'.00N 17°07'.00E) 1961-90 30 19/11 19/12 9/3 17/2 23/4 13/5 Härnösand (62°38'.00N 17°55'.00E) 1972-05 34 17/11 01/0…"
+    ]
+  },
+  {
+    "paragraph": "1.164",
+    "page": 53,
+    "heading": "Access to ports",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "At the more important ports the increasing use (since about 1960) of icebreakers and of ships specially strengthened for working in ice has meant that the navigational season has been considerably extended.",
+      "However, in the case of the ports which are claimed to be more or less permanently open, the access depends on the use of icebreaking services, since there is usually ice in the vicinity. 2 See 1.112 for average traffic restriction dates on the Swedish side for various ice and tonnage classes."
+    ]
+  },
+  {
+    "paragraph": "1.165",
+    "page": 53,
+    "heading": "General information",
+    "topics": [
+      "reporting",
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following information on climate and weather should be read in conjunction with the information contained in The Mariner's Handbook which explains in more detail many aspects of meteorology and climatology of importance to the mariner. 2 Weather reports, ice reports and forecasts, that cover the area, are regularly broadcast in a number of different languages; for details see ADMIRALTY List of Radio Signals Volu…"
+    ]
+  },
+  {
+    "paragraph": "1.172",
+    "page": 53,
+    "heading": "Average distribution",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Wind roses showing the frequency of winds of various directions and speeds for February, May, August and November are in given in diagrams 1.172.1 to 1.172.4."
+    ]
+  },
+  {
+    "paragraph": "1.175",
+    "page": 59,
+    "heading": "Gales",
+    "topics": [
+      "directions"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Along the W coast of the Gulf of Bothnia, strong winds are frequently the result of the channelling of W winds off the high ground inland from the coast. 3 For the most part, gales blow most frequently from the directions the winds are most frequent."
+    ]
+  },
+  {
+    "paragraph": "1.180",
+    "page": 59,
+    "heading": "Snow",
+    "topics": [
+      "depth"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Coastal areas may be snow covered for around four months and in some places the depth may exceed 1 m. 2 In the N, snow is possible at any time of the year and, although unusual, has been recorded in July at Tornio."
+    ]
+  },
+  {
+    "paragraph": "1.181",
+    "page": 59,
+    "heading": "Fog and visibility",
+    "topics": [
+      "ice"
+    ],
+    "coordinates": [],
+    "facts": [
+      "Fog tends to be most frequent at the beginning and end of the navigation seasons, with a maximum in March and April and a minimum in July; see diagram 1.181. 2 In early winter and late spring sea fog tends to form near the ice edge with mild S to SW winds, and may persist until there is a change of airstream."
+    ]
+  },
+  {
+    "paragraph": "1.187",
+    "page": 62,
+    "heading": "CLIMATE INFORMATION",
+    "topics": [
+      "reporting"
+    ],
+    "coordinates": [],
+    "facts": [
+      "The following comments briefly list some of the differences to be expected between conditions over the open sea and at reporting stations (see The Mariner's Handbook). 3 Wind speeds tend to be higher at sea with more frequent gales than on land, although funnelling in narrow inlets can result in an increase in wind strength."
+    ]
+  },
+  {
+    "paragraph": "1.206",
+    "page": 82,
+    "heading": "",
+    "topics": [
+      "traffic"
+    ],
+    "coordinates": [],
+    "facts": [
+      "NOTES TSS TSS TSS TSS TSS TSS TSS TSS TSS TSS 2 .17"
+    ]
+  }
+]

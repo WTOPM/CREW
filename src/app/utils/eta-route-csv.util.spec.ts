@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyCsvBindingNamesToLegs,
   canBindRouteCsvIndex,
   computeBoundLegDistancesNm,
+  csvBindingPointName,
   etaRouteDdmToDecimal,
   etaRouteGpsDiffers,
   parseEtaRouteCsv,
@@ -97,5 +99,25 @@ B;56;09,601;N;10;14,765;E;040,0;0,473;0,473;
     expect(canBindRouteCsvIndex(legs, bindings, 'b', 5)).toEqual({ ok: true });
     expect(canBindRouteCsvIndex(legs, bindings, 'b', 2).ok).toBe(false);
     expect(canBindRouteCsvIndex(legs, bindings, 'b', 8).ok).toBe(false);
+  });
+
+  it('copies waypoint names from bound CSV rows onto intermediate legs only', () => {
+    const { points } = parseEtaRouteCsv(FIXTURE);
+    const bindings = [
+      { legId: 'mid', csvIndex: 3 },
+      { legId: 'last', csvIndex: 5 },
+    ];
+    expect(csvBindingPointName(points, bindings, 'mid')).toBe('PILOT ARHUS LT');
+    const legs = applyCsvBindingNamesToLegs(
+      [
+        { id: 'mid', toLabel: 'old' },
+        { id: 'last', toLabel: '' },
+      ],
+      points,
+      bindings,
+    );
+    expect(legs[0]!.toLabel).toBe('PILOT ARHUS LT');
+    // Arrival / last leg keeps its own label (port), not CSV name.
+    expect(legs[1]!.toLabel).toBe('');
   });
 });

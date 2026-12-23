@@ -1,0 +1,18 @@
+{
+  "title": "CREW pilot library",
+  "builtFrom": "C:\\Users\\wtopm\\Downloads\\PPlan\\e-NP",
+  "books": ["NP18", "NP19", "NP20", "NP55", "NP100"],
+  "navigation": "INDEX.md",
+  "notBundledInExe": true,
+  "contents": {
+    "ports": "ports-all.json",
+    "features": "features-all.json",
+    "reporting": "lookup/reporting.json",
+    "bridges": "lookup/bridges.json",
+    "pilotage": "lookup/pilotage.json",
+    "anchorages": "lookup/anchorages.json",
+    "hazards": "lookup/hazards.json",
+    "calculations": "handbook/calculations.json"
+  },
+  "pending": ["ALRS Volume 6 for VHF channels", "Regs4Ships MARPOL and reporting resolutions"]
+}

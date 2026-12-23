@@ -1,0 +1,154 @@
+.pps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pps-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pps-count {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.pps-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  background: #f0fdfa;
+  color: #0f766e;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+
+.pps-add-btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.pps-add-btn:hover:not(:disabled) {
+  background: #ccfbf1;
+  border-color: #2dd4bf;
+}
+
+.pps-add-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pps-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.pps-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.pps-table th {
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.pps-table td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.pps-table .num-input,
+.pps-min-clearance .num-input {
+  display: flex;
+  width: 100%;
+}
+
+.pps-min-clearance .num-input {
+  width: 6.2rem;
+}
+
+.pps-table input {
+  width: 100%;
+  min-width: 5rem;
+  box-sizing: border-box;
+  padding: 0.35rem 0.45rem !important;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.pps-table input.pps-need {
+  border-color: #dc2626;
+  background: #fef2f2;
+  box-shadow: 0 0 0 2px rgb(220 38 38 / 16%);
+}
+
+.pps-table__actions {
+  width: 5.5rem;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.pps-icon-btn {
+  padding: 0.2rem 0.4rem !important;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.pps-icon-btn svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.pps-empty {
+  text-align: center;
+  color: #94a3b8;
+  padding: 0.75rem !important;
+}
+
+.pps-min-clearance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  font-size: 0.9rem;
+  color: #334155;
+  margin: 0;
+}
+
+.pps-min-clearance__input {
+  width: 5rem;
+  padding: 0.3rem 0.45rem !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font: inherit;
+}
+
+.pps-min-clearance__hint {
+  color: #64748b;
+  font-size: 0.82rem;
+}

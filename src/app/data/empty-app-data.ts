@@ -28,6 +28,7 @@ import { createDefaultDgUnReference } from '../models/dg-un-reference.models';
 import { createDefaultDgEmsReference } from '../models/dg-ems-reference.models';
 import { createDefaultReeferLibrary } from '../models/reefer.models';
 import { createDefaultEtaLibrary } from '../models/eta.models';
+import { createDefaultPplanLibrary } from '../models/pplan.models';
 import { createDefaultFuelLibrary } from '../models/fuel.models';
 import { createDefaultAdWorkspace } from '../models/a-and-d.models';
 import { createDefaultPhoneLibrary } from '../models/phone.models';
@@ -40,13 +41,14 @@ import {
 import { createDefaultShipSpeedTable } from '../models/ship-speeds.models';
 
 /** Bump when saved JSON shape migrations are required (no bundled sample data). */
-export const APP_DATA_SCHEMA_VERSION = 24;
+export const APP_DATA_SCHEMA_VERSION = 25;
 
 /** Fresh install — no ship, crew, ports, or forms pre-filled. */
 export function createEmptyAppData(): AppData {
   return {
     ship: createEmptyShip(),
     shipSpeeds: createDefaultShipSpeedTable(),
+    shipFoCurve: [],
     crew: [],
     crewArr: createDefaultCrewArrSettings(),
     homeListView: createDefaultHomeListViewSettings(),
@@ -74,6 +76,7 @@ export function createEmptyAppData(): AppData {
     dgEmsReference: createDefaultDgEmsReference(),
     reeferLibrary: createDefaultReeferLibrary(),
     etaLibrary: createDefaultEtaLibrary(),
+    pplanLibrary: createDefaultPplanLibrary(),
     fuelLibrary: createDefaultFuelLibrary(),
     adWorkspace: createDefaultAdWorkspace(),
     phoneLibrary: createDefaultPhoneLibrary(),

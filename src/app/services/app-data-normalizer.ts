@@ -81,7 +81,8 @@ import { normalizeUnNumber, type UnNumberReferenceRow } from '../utils/dg-un-num
 import { unNumberReferenceVariantKey } from '../utils/dg-un-reference-variant.util';
 import { normalizeReeferLibrary } from '../models/reefer.models';
 import { normalizeEtaLibrary } from '../models/eta.models';
-import { normalizeShipSpeedTable } from '../models/ship-speeds.models';
+import { normalizePplanLibrary } from '../models/pplan.models';
+import { normalizeShipFoCurve, normalizeShipSpeedTable } from '../models/ship-speeds.models';
 import { normalizeFuelLibrary } from '../models/fuel.models';
 import { normalizeAdWorkspace } from '../models/a-and-d.models';
 import { normalizePhoneLibrary } from '../models/phone.models';
@@ -113,6 +114,7 @@ import {
 export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): AppData {
   const ship = { ...createEmptyShip(), ...raw.ship };
   const shipSpeeds = normalizeShipSpeedTable(raw.shipSpeeds);
+  const shipFoCurve = normalizeShipFoCurve(raw.shipFoCurve);
   migrateLegacyShipDraftFields(ship, raw.ship);
   ship.dateOfArrival = coerceIsoDate(ship.dateOfArrival);
   ship.dateOfDeparture = coerceIsoDate(ship.dateOfDeparture);
@@ -196,6 +198,7 @@ export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): A
   const dgEmsReference = normalizeDgEmsReference(raw.dgEmsReference);
   const reeferLibrary = normalizeReeferLibrary(raw.reeferLibrary, ports, ship);
   const etaLibrary = normalizeEtaLibrary(raw.etaLibrary);
+  const pplanLibrary = normalizePplanLibrary(raw.pplanLibrary);
   const fuelLibrary = normalizeFuelLibrary(raw.fuelLibrary);
   const adWorkspace = normalizeAdWorkspace(raw.adWorkspace);
   const phoneLibrary = normalizePhoneLibrary(raw.phoneLibrary);
@@ -213,6 +216,7 @@ export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): A
   return {
     ship,
     shipSpeeds,
+    shipFoCurve,
     crew,
     crewArrivalOrder: normalizeListOrder(raw.crewArrivalOrder),
     crewDepartureOrder: normalizeListOrder(raw.crewDepartureOrder),
@@ -244,6 +248,7 @@ export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): A
     dgEmsReference,
     reeferLibrary,
     etaLibrary,
+    pplanLibrary,
     fuelLibrary,
     adWorkspace,
     phoneLibrary,

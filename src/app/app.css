@@ -588,6 +588,22 @@
   background: #0369a1;
 }
 
+.nav-pplan {
+  font-weight: 700;
+  color: #0f766e;
+  letter-spacing: 0.06em;
+}
+
+.nav-pplan:hover {
+  color: #fff;
+  background: #14b8a6;
+}
+
+.nav-pplan.active {
+  color: #fff;
+  background: #0f766e;
+}
+
 .nav-settings {
   display: inline-flex;
   align-items: center;

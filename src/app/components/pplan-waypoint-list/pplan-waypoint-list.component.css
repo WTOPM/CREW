@@ -1,0 +1,142 @@
+.pwl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pwl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.pwl-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pwl-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: #475569;
+  margin: 0;
+}
+
+.pwl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.pwl-meta__src {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.pwl-meta__hint {
+  color: #64748b;
+}
+
+.pwl-meta__warn {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.pwl-empty {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.pwl-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.pwl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 920px;
+}
+
+.pwl-table th {
+  text-align: left;
+  padding: 0.4rem 0.4rem;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.pwl-table td {
+  padding: 0.25rem 0.3rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.pwl-table input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.28rem 0.35rem !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f8fafc;
+  font: inherit;
+}
+
+.pwl-table input:disabled {
+  opacity: 0.55;
+  background: #f1f5f9;
+}
+
+.pwl-num {
+  min-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwl-num--sm {
+  min-width: 3.2rem;
+  max-width: 4.5rem;
+}
+
+.pwl-col-vis {
+  width: 2.2rem;
+  text-align: center;
+}
+
+.pwl-col-no {
+  width: 2rem;
+  font-variant-numeric: tabular-nums;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.pwl-col-ro {
+  font-variant-numeric: tabular-nums;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.pwl-row--hidden {
+  background: #f8fafc;
+}
+
+.pwl-row--hidden td {
+  color: #94a3b8;
+}
+
+.pwl-muted {
+  color: #cbd5e1;
+}

@@ -10,12 +10,38 @@
     >
       <header class="eta-rcsv-modal__head">
         <div class="eta-rcsv-modal__intro">
-          <h3 id="eta-rcsv-title">Route CSV</h3>
+          <h3 id="eta-rcsv-title">{{ routeIdentityTitle() }}</h3>
           @if (route(); as r) {
-            <p>
-              {{ r.sourceName }} · {{ r.points.length }} points — select an ETA target, then click a
-              CSV row to bind. Apply writes NM rounded to tenths (+ GPS when needed).
+            <p class="eta-rcsv-modal__file">
+              File: {{ r.sourceName }} · {{ r.points.length }} points — select an ETA target, then
+              click a CSV row to bind.
             </p>
+            <div class="eta-rcsv-identity">
+              <label class="eta-rcsv-identity__field">
+                <span>Folder</span>
+                <input
+                  type="text"
+                  [ngModel]="draft().routeFolder"
+                  (ngModelChange)="onRouteFolder($event)"
+                />
+              </label>
+              <label class="eta-rcsv-identity__field eta-rcsv-identity__field--no">
+                <span>Route No.</span>
+                <input
+                  type="text"
+                  [ngModel]="draft().routeNo"
+                  (ngModelChange)="onRouteNo($event)"
+                />
+              </label>
+              <label class="eta-rcsv-identity__field eta-rcsv-identity__field--name">
+                <span>Route name</span>
+                <input
+                  type="text"
+                  [ngModel]="draft().routeName"
+                  (ngModelChange)="onRouteName($event)"
+                />
+              </label>
+            </div>
           }
         </div>
       </header>

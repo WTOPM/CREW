@@ -3,6 +3,7 @@ import {
   formatAirdraftMetres,
   normalizeShipMetresInput,
   parseAirdraftMetres,
+  resolveAirdraftPresentDraftMetres,
   shipPresentDraftMetres,
 } from './airdraft-field-positions';
 
@@ -24,6 +25,21 @@ describe('airdraft metres helpers', () => {
     expect(shipPresentDraftMetres('9.2', '')).toBe('9.2');
     expect(shipPresentDraftMetres('', '8.0')).toBe('8.0');
     expect(shipPresentDraftMetres('', '')).toBe('');
+  });
+
+  it('prefers P.PLAN UKC drafts over ship for Airdraft', () => {
+    expect(
+      resolveAirdraftPresentDraftMetres({
+        ship: { draftFore: '7.0', draftAft: '7.5' },
+        pplanLibrary: { draft: { ukc: { draftFwdM: '8.00', draftAftM: '8.20' } } },
+      }),
+    ).toBe('8.2');
+    expect(
+      resolveAirdraftPresentDraftMetres({
+        ship: { draftFore: '7.0', draftAft: '7.5' },
+        pplanLibrary: { draft: { ukc: { draftFwdM: '', draftAftM: '' } } },
+      }),
+    ).toBe('7.5');
   });
 
   it('normalizes confirm display to one decimal with a dot', () => {

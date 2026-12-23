@@ -710,6 +710,23 @@
   padding: 0.85rem 1.1rem 0.25rem;
 }
 
+.pkg-load-search {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.55rem;
+}
+
+.pkg-load-search input {
+  box-sizing: border-box;
+  width: 8.75rem;
+  height: 1.7rem;
+  padding: 0 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
 .pkg-load-modal-empty {
   display: flex;
   flex-direction: column;

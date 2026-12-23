@@ -217,11 +217,9 @@ export class AppSnapshotArchiveService {
   defaultSaveLabel(): string {
     const ship = this.storage.ship();
     const parts: string[] = [];
-    const name = ship.name?.trim();
     const port = ship.portOfCall?.trim();
     const voy = ship.voyageNumber?.trim();
     const dateIso = ship.dateOfArrival?.trim() || ship.dateOfDeparture?.trim();
-    if (name) parts.push(name);
     if (port) parts.push(port);
     if (voy) parts.push(`Voy ${voy}`);
     if (dateIso) parts.push(formatIsoDateLabel(dateIso));

@@ -137,6 +137,8 @@ declare global {
       pickExcelFile: (defaultPath?: string) => Promise<string | null>;
       /** Save-as dialog for .xlsx — returns absolute path or null if cancelled. */
       pickSaveExcelFile: (defaultPath?: string) => Promise<string | null>;
+      /** Save-as dialog for .docx — returns absolute path or null if cancelled. */
+      pickSaveDocxFile: (defaultPath?: string) => Promise<string | null>;
       /** File names (.xlsx/.xlsm) in a folder — not full paths. */
       listExcelFiles: (dirPath: string) => Promise<string[]>;
       /** Rename a path on disk (same volume). */

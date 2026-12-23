@@ -1,0 +1,57 @@
+@if (open() && meta(); as section) {
+  <div class="modal-backdrop">
+    <div
+      class="modal pplan-library-pick-modal"
+      role="dialog"
+      [attr.aria-label]="section.title + ' from ports'"
+      appClickOutside
+      (appClickOutside)="onClose()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="plp-head">
+        <div>
+          <h3>{{ section.title }}</h3>
+          <p>{{ depLabel() || '—' }} → {{ arrLabel() || '—' }}</p>
+        </div>
+        <button type="button" class="btn btn-ghost" (click)="onClose()">Close</button>
+      </header>
+
+      <div class="plp-toolbar">
+        <input
+          class="plp-filter"
+          type="text"
+          [ngModel]="filter()"
+          (ngModelChange)="filter.set($event)"
+          placeholder="Filter"
+        />
+      </div>
+
+      @if (!filtered().length) {
+        <p class="plp-empty">No pilot rows for these ports</p>
+      } @else {
+        <ul class="plp-list">
+          @for (item of filtered(); track item.id) {
+            <li class="plp-item">
+              <div class="plp-item__text">
+                <span class="plp-port">{{ item.side === 'dep' ? 'From' : 'To' }} · {{ item.portName }}</span>
+                <span>{{ item.summary }}</span>
+                @if (item.detail && item.detail !== item.summary) {
+                  <span class="plp-detail">{{ item.detail }}</span>
+                }
+                <span class="plp-cite">{{ item.cite }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="atCap()"
+                (click)="apply.emit(item)"
+              >
+                Use
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}
