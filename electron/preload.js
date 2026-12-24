@@ -80,6 +80,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   pickSaveDocxFile: (defaultPath) =>
     ipcRenderer.invoke('pick-save-docx-file', defaultPath ?? ''),
   listExcelFiles: (dirPath) => ipcRenderer.invoke('list-excel-files', dirPath ?? ''),
+  listSubdirectories: (dirPath) => ipcRenderer.invoke('list-subdirectories', dirPath ?? ''),
+  listFolderFiles: (dirPath) => ipcRenderer.invoke('list-folder-files', dirPath ?? ''),
+  ensureDirectory: (dirPath) => ipcRenderer.invoke('ensure-directory', dirPath ?? ''),
   renamePath: (fromPath, toPath) => ipcRenderer.invoke('rename-path', fromPath, toPath),
   pathExists: (filePath) => ipcRenderer.invoke('path-exists', filePath),
   openFilePath: (filePath) => ipcRenderer.invoke('open-file-path', filePath),

@@ -1422,6 +1422,45 @@ ipcMain.handle('rename-path', async (_event, fromPath, toPath) => {
 });
 
 /** List Excel workbook names in a folder (.xlsx / .xlsm only; skip Excel lock ~$ files). */
+ipcMain.handle('list-subdirectories', (_event, dirPath) => {
+  try {
+    const dir = String(dirPath || '').trim();
+    if (!dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return [];
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+      .map((e) => e.name)
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  } catch {
+    return [];
+  }
+});
+
+ipcMain.handle('list-folder-files', (_event, dirPath) => {
+  try {
+    const dir = String(dirPath || '').trim();
+    if (!dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return [];
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isFile() && !e.name.startsWith('.') && !e.name.startsWith('~$'))
+      .map((e) => e.name)
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  } catch {
+    return [];
+  }
+});
+
+ipcMain.handle('ensure-directory', (_event, dirPath) => {
+  try {
+    const dir = String(dirPath || '').trim();
+    if (!dir) return { ok: false, error: 'Empty folder' };
+    fs.mkdirSync(dir, { recursive: true });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+});
+
 ipcMain.handle('list-excel-files', (_event, dirPath) => {
   try {
     const dir = String(dirPath || '').trim();

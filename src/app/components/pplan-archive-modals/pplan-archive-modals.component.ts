@@ -1,7 +1,6 @@
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
-import type { AppSnapshotEntry } from '../../models/app-snapshot.models';
 import type { PplanArchiveEntry } from '../../models/pplan.models';
 import { AppSnapshotArchiveService } from '../../services/app-snapshot-archive.service';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
@@ -9,8 +8,12 @@ import { PplanStore } from '../../services/pplan.store';
 import { StorageService } from '../../services/storage.service';
 import { ToastService } from '../../services/toast.service';
 import { appSnapshotListTitle } from '../../utils/app-snapshot.util';
-
-const CURRENT_STATE = '__current__';
+import {
+  pplanArchiveSavedLabel,
+  pplanArchiveTitle,
+  pplanHomeEtaPortsMatch,
+  pplanPlanTitle,
+} from '../../utils/pplan-archive-title.util';
 
 @Component({
   selector: 'app-pplan-archive-modals',
@@ -30,11 +33,8 @@ export class PplanArchiveModalsComponent {
   readonly closeSave = output<void>();
   readonly closeLoad = output<void>();
 
-  protected readonly saveSnapshotId = signal('');
   protected readonly loadSearch = signal('');
   protected readonly saving = signal(false);
-
-  protected readonly snapshots = computed(() => this.archive.entriesNewestFirst());
 
   protected readonly hasAnyPlans = computed(
     () => (this.storage.pplanLibrary().archives ?? []).length > 0,
@@ -47,29 +47,65 @@ export class PplanArchiveModalsComponent {
     return list.filter((plan) => this.planMatches(plan, q));
   });
 
-  constructor() {
-    effect(() => {
-      if (!this.showSave()) return;
-      untracked(() => {
-        const loaded = this.archive.loaded()?.id;
-        const match = this.archive.findByCurrentVoyageKey()?.id;
-        this.saveSnapshotId.set(loaded || match || CURRENT_STATE);
-      });
+  protected readonly planName = computed(() => {
+    const ship = this.storage.ship();
+    const eta = this.storage.etaLibrary().draft;
+    return pplanPlanTitle({
+      voyageNumber: ship.voyageNumber,
+      fromPort: ship.portOfCall || eta.fromPort,
+      toPort: ship.nextPortOfCall || eta.toPort,
+      departureDate: eta.departureDate || ship.dateOfDeparture,
+      arrivalDate: eta.arrivalDate || ship.dateOfArrival,
     });
+  });
+
+  protected readonly portsMatch = computed(() => {
+    const ship = this.storage.ship();
+    const eta = this.storage.etaLibrary().draft;
+    return pplanHomeEtaPortsMatch(
+      ship.portOfCall || '',
+      ship.nextPortOfCall || '',
+      eta.fromPort || '',
+      eta.toPort || '',
+    );
+  });
+
+  protected readonly portCheckText = computed(() => {
+    const ship = this.storage.ship();
+    const eta = this.storage.etaLibrary().draft;
+    const home = `${ship.portOfCall?.trim() || '—'} → ${ship.nextPortOfCall?.trim() || '—'}`;
+    const route = `${eta.fromPort?.trim() || '—'} → ${eta.toPort?.trim() || '—'}`;
+    const etaEmpty = !eta.fromPort?.trim() && !eta.toPort?.trim();
+    if (this.portsMatch() && etaEmpty) return `Current program state · ${home}`;
+    if (this.portsMatch()) return `Home and ETA match · ${home}`;
+    return `Home ${home} · ETA ${route}. Make the Home ports the same as ETA.`;
+  });
+
+  constructor() {
     effect(() => {
       if (this.showLoad()) untracked(() => this.loadSearch.set(''));
     });
-  }
-
-  protected snapshotTitle(entry: AppSnapshotEntry): string {
-    return appSnapshotListTitle(entry);
+    effect((onCleanup) => {
+      if (!this.showSave() && !this.showLoad()) return;
+      const html = document.documentElement;
+      const body = document.body;
+      const prevHtml = html.style.overflow;
+      const prevBody = body.style.overflow;
+      html.style.overflow = 'hidden';
+      body.style.overflow = 'hidden';
+      onCleanup(() => {
+        html.style.overflow = prevHtml;
+        body.style.overflow = prevBody;
+      });
+    });
   }
 
   protected planTitle(plan: PplanArchiveEntry): string {
-    const parts = [plan.portName, plan.voyageNumber ? `Voy ${plan.voyageNumber}` : '', plan.arrivalDate]
-      .map((v) => v.trim())
-      .filter(Boolean);
-    return parts.join(' · ') || plan.snapshotTitle || 'P.PLAN';
+    return pplanArchiveTitle(plan);
+  }
+
+  protected savedLabel(plan: PplanArchiveEntry): string {
+    return pplanArchiveSavedLabel(plan.savedAt);
   }
 
   protected onCloseSave(): void {
@@ -81,30 +117,16 @@ export class PplanArchiveModalsComponent {
   }
 
   protected async confirmSave(): Promise<void> {
-    if (this.saving()) return;
+    if (this.saving() || !this.portsMatch()) return;
     this.saving.set(true);
     try {
-      let snapshotId = this.saveSnapshotId().trim();
-      if (!snapshotId || snapshotId === CURRENT_STATE) {
-        const loaded = this.archive.loaded();
-        if (loaded) {
-          snapshotId = loaded.id;
-        } else {
-          const label = this.archive.defaultSaveLabel();
-          const existing = this.archive.findByCurrentVoyageKey();
-          const entry = await this.archive.save(label, existing ? { overwriteId: existing.id } : undefined);
-          if (!entry) {
-            this.toast.showError('Could not save the current program state');
-            return;
-          }
-          snapshotId = entry.id;
-        }
-      }
+      const snapshotId = await this.currentProgramStateId();
+      if (!snapshotId) return;
       const already = this.pplanStore.archiveForSnapshot(snapshotId);
       if (already) {
         const ok = await this.confirmDialog.confirm({
           title: 'Overwrite P.PLAN',
-          message: `A plan is already bound to this program state:\n"${already.snapshotTitle || this.planTitle(already)}"\n\nReplace it with the current P.PLAN?`,
+          message: `A plan is already saved for this program state:\n"${this.planTitle(already)}"\n\nReplace it with the current P.PLAN?`,
           confirmLabel: 'Overwrite',
           variant: 'danger',
         });
@@ -112,14 +134,31 @@ export class PplanArchiveModalsComponent {
       }
       const saved = this.pplanStore.saveArchiveForSnapshot(snapshotId);
       if (!saved) {
-        this.toast.showError('Choose a saved program state');
+        this.toast.showError('Could not save P.PLAN to the current program state');
         return;
       }
-      this.toast.show(`P.PLAN saved · ${saved.snapshotTitle || saved.portName || 'plan'}`, 'success');
+      this.toast.show(`P.PLAN saved · ${this.planTitle(saved)}`, 'success');
       this.closeSave.emit();
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected async copyPlan(plan: PplanArchiveEntry): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: 'Copy as new plan?',
+      message: `Copy "${this.planTitle(plan)}" into the current voyage.\n\nThe current P.PLAN will be replaced. Reports, bridges, waypoints and UKC route inputs stay. Condition and tide tables will be cleared. Current Home and ETA stay.`,
+      confirmLabel: 'Copy as new',
+      cancelLabel: 'Cancel',
+    });
+    if (ok !== true) return;
+    if (!this.pplanStore.copyArchiveAsNew(plan.id)) {
+      this.toast.showError('Could not copy P.PLAN');
+      return;
+    }
+    this.pplanStore.markMissingTideTables();
+    this.toast.show('Plan copied. Load the new Condition and tide tables.', 'success');
+    this.closeLoad.emit();
   }
 
   protected async pickPlan(plan: PplanArchiveEntry): Promise<void> {
@@ -149,17 +188,50 @@ export class PplanArchiveModalsComponent {
     this.closeLoad.emit();
   }
 
-  protected deletePlan(plan: PplanArchiveEntry, event: MouseEvent): void {
+  protected async deletePlan(plan: PplanArchiveEntry, event: MouseEvent): Promise<void> {
     event.stopPropagation();
+    const ok = await this.confirmDialog.confirm({
+      title: 'Delete saved plan',
+      message: `Delete "${this.planTitle(plan)}"?\nThe saved P.PLAN will be removed permanently. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     this.pplanStore.deleteArchive(plan.id);
     this.toast.show('Saved P.PLAN deleted', 'success');
   }
 
+  /** Bind to the open program state, or save the current state when none is open. */
+  private async currentProgramStateId(): Promise<string> {
+    const loaded = this.archive.loaded();
+    if (loaded) return loaded.id;
+    const existing = this.archive.findByCurrentVoyageKey();
+    const entry = await this.archive.save(
+      this.archive.defaultSaveLabel(),
+      existing ? { overwriteId: existing.id } : undefined,
+    );
+    if (!entry) {
+      this.toast.showError('Could not save the current program state');
+      return '';
+    }
+    return entry.id;
+  }
+
   private planMatches(plan: PplanArchiveEntry, q: string): boolean {
-    const hay = [plan.portName, plan.voyageNumber, plan.arrivalDate, plan.snapshotTitle, plan.savedAt]
+    const eta = plan.etaDraft;
+    const hay = [
+      this.planTitle(plan),
+      plan.voyageNumber,
+      plan.portName,
+      plan.arrivalDate,
+      eta?.fromPort,
+      eta?.toPort,
+      eta?.departureDate,
+      eta?.arrivalDate,
+      plan.savedAt,
+    ]
       .join(' ')
       .toLowerCase();
     return hay.includes(q);
   }
-
 }

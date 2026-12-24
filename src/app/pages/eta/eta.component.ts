@@ -32,6 +32,7 @@ import {
 } from '../../models/eta.models';
 import { ElectronLocalPrefsService } from '../../services/electron-local-prefs.service';
 import { EtaStore } from '../../services/eta.store';
+import { PplanPlanFolderService } from '../../services/pplan-plan-folder.service';
 import { StorageService } from '../../services/storage.service';
 import { ToastService } from '../../services/toast.service';
 import {
@@ -109,6 +110,7 @@ type EtaCumKind = 'nm' | 'dur';
 export class EtaComponent implements OnDestroy {
   private readonly storage = inject(StorageService);
   private readonly etaStore = inject(EtaStore);
+  private readonly planFolder = inject(PplanPlanFolderService);
   private readonly localPrefs = inject(ElectronLocalPrefsService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -477,6 +479,13 @@ export class EtaComponent implements OnDestroy {
         this.toast.show(parsed.warnings[0]!, 'info');
       }
       this.toast.show(`Imported ${parsed.points.length} route points`, 'success');
+      if (this.planFolder.rootPath()) {
+        try {
+          await this.planFolder.archiveFile(file);
+        } catch {
+          this.toast.showError('Could not copy the route CSV into the plan folder');
+        }
+      }
       this.routeCsvFocusIndex.set(null);
       this.showRouteCsvModal.set(true);
     } catch (err) {

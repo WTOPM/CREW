@@ -30,7 +30,7 @@
       <button
         type="button"
         class="btn btn-secondary pplan-archive-btn pplan-archive-btn--load"
-        title="Load a saved voyage plan"
+        title="Open, copy or delete a saved plan"
         (click)="archiveLoadOpen.set(true)"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -39,7 +39,21 @@
             d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v2H8v-2zm0 4h8v2H8v-2zm0-8h5v2H8V9z"
           />
         </svg>
-        <span>Load plan</span>
+        <span>Plans</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary pplan-settings-btn"
+        title="Signatures"
+        aria-label="Signatures"
+        (click)="signaturesOpen.set(true)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+          />
+        </svg>
       </button>
       <button
         type="button"
@@ -64,11 +78,93 @@
     </div>
   }
 
-  <section class="pplan-drop-row pplan-drop-row--condition" aria-label="Condition Summary import">
+  <section class="pplan-path" [class.pplan-path--empty]="!plansRoot()">
+    <div class="pplan-path__folder">
+      <span class="pplan-path__label">Folder</span>
+      <div class="pplan-path__row">
+        <div class="pplan-path-crumbs" [class.pplan-path-crumbs--empty]="!pathCrumbs().length">
+          @if (pathCrumbs().length) {
+            @for (seg of pathCrumbs(); track seg.openPath; let last = $last) {
+              <button
+                type="button"
+                class="pplan-path-seg"
+                [class.pplan-path-seg--root]="seg.isRoot"
+                [class.pplan-path-seg--last]="last"
+                [title]="'Open folder'"
+                (click)="openPlansRoot(seg.openPath)"
+              >
+                {{ seg.label }}
+              </button>
+              @if (!last) {
+                <span class="pplan-path-sep" aria-hidden="true">\</span>
+              }
+            }
+          } @else {
+            <span class="pplan-path-placeholder">Choose a folder…</span>
+          }
+        </div>
+        <button
+          type="button"
+          class="pplan-path-folder-btn"
+          title="Choose folder"
+          aria-label="Choose folder"
+          (click)="pickPlansRoot()"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 8v8M8 12h8" stroke-linecap="round" />
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="pplan-path__plan">
+      <span class="pplan-path__label">Files</span>
+      <select
+        class="pplan-path-select"
+        [disabled]="!plansRoot()"
+        [ngModel]="draft().planFolderName"
+        (ngModelChange)="onPlanFolder($event)"
+        (focus)="refreshPlanFolders()"
+        title="Folder for Word, Excel and source copies"
+      >
+        <option value="">{{ plansRoot() ? 'Choose files folder…' : 'Choose folder first' }}</option>
+        @for (name of planFolders(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </div>
+    <p class="pplan-path__hint">Plans are saved in the program. This folder only keeps Word, Excel and source copies.</p>
+  </section>
+
+  <section class="pplan-voyage-strip" aria-label="Voyage">
+    <div>
+      <span class="pplan-meta-label">Voyage</span>
+      <strong>{{ headerPorts().voyage }}</strong>
+    </div>
+    <div>
+      <span class="pplan-meta-label">From</span>
+      <strong>{{ headerPorts().depPort }}</strong>
+    </div>
+    <div>
+      <span class="pplan-meta-label">Departure</span>
+      <strong>{{ headerPorts().depDate }}</strong>
+    </div>
+    <div>
+      <span class="pplan-meta-label">To</span>
+      <strong>{{ headerPorts().arrPort }}</strong>
+    </div>
+    <div>
+      <span class="pplan-meta-label">Arrival</span>
+      <strong>{{ headerPorts().arrDate }}</strong>
+    </div>
+  </section>
+
+  <section class="pplan-drop-row" aria-label="Condition Summary and tide tables">
     <div
       class="pplan-drop"
       [class.pplan-drop--over]="dropOver() === 'condition'"
       [class.pplan-drop--filled]="!!draft().conditionSummarySourceName"
+      [class.pplan-drop--missing]="!draft().conditionSummarySourceName"
       role="button"
       tabindex="0"
       (click)="pickConditionFile()"
@@ -78,26 +174,24 @@
       (dragleave)="onDropLeave($event, 'condition')"
       (drop)="onConditionDrop($event)"
     >
-      <strong>Condition Summary</strong>
+      <span class="pplan-drop__top">
+        <strong>Condition</strong>
+        <span
+          class="pplan-drop__badge"
+          [class.pplan-drop__badge--on]="!!draft().conditionSummarySourceName"
+        >
+          {{ draft().conditionSummarySourceName ? 'Loaded' : 'Not loaded' }}
+        </span>
+      </span>
       <span class="pplan-drop__hint">
-        {{ draft().conditionSummarySourceName || 'Drop MACS3 PDF here' }}
+        {{ draft().conditionSummarySourceName || 'Drop MACS3 PDF' }}
       </span>
     </div>
-    <input
-      #conditionFile
-      type="file"
-      accept=".pdf,application/pdf"
-      hidden
-      (change)="onConditionFileInput($event)"
-    />
-  </section>
-
-  <section class="pplan-drop-row" aria-label="Tide tables by port">
     <div
       class="pplan-drop pplan-drop--tide"
       [class.pplan-drop--over]="dropOver() === 'tideDep'"
-      [class.pplan-drop--filled]="tideDrop('dep').loaded"
-      [class.pplan-drop--missing]="!tideDrop('dep').loaded"
+      [class.pplan-drop--filled]="tideDrop('dep').heights"
+      [class.pplan-drop--missing]="!tideDrop('dep').heights"
       role="button"
       tabindex="0"
       (click)="pickTideFile('dep')"
@@ -109,20 +203,23 @@
     >
       <span class="pplan-drop__top">
         <strong>Dep {{ headerPorts().depPort }}</strong>
-        <span class="pplan-drop__badge" [class.pplan-drop__badge--on]="tideDrop('dep').loaded">
-          {{ tideDrop('dep').loaded ? 'Loaded' : 'Not loaded' }}
+        <span
+          class="pplan-drop__badge"
+          [class.pplan-drop__badge--on]="tideDrop('dep').heights"
+        >
+          {{ tideDrop('dep').heights ? 'Loaded' : 'Not loaded' }}
         </span>
       </span>
       <span class="pplan-drop__hint">{{ tideDrop('dep').detail }}</span>
-      @if (tideDrop('dep').files) {
-        <span class="pplan-drop__file">{{ tideDrop('dep').files }}</span>
-      }
+      <span class="pplan-drop__file">
+        Heights · {{ tideDrop('dep').heights ? 'Loaded' : 'Not loaded' }}
+      </span>
     </div>
     <div
       class="pplan-drop pplan-drop--tide"
       [class.pplan-drop--over]="dropOver() === 'tideArr'"
-      [class.pplan-drop--filled]="tideDrop('arr').loaded"
-      [class.pplan-drop--missing]="!tideDrop('arr').loaded"
+      [class.pplan-drop--filled]="tideDrop('arr').heights"
+      [class.pplan-drop--missing]="!tideDrop('arr').heights"
       role="button"
       tabindex="0"
       (click)="pickTideFile('arr')"
@@ -134,80 +231,76 @@
     >
       <span class="pplan-drop__top">
         <strong>Arr {{ headerPorts().arrPort }}</strong>
-        <span class="pplan-drop__badge" [class.pplan-drop__badge--on]="tideDrop('arr').loaded">
-          {{ tideDrop('arr').loaded ? 'Loaded' : 'Not loaded' }}
+        <span
+          class="pplan-drop__badge"
+          [class.pplan-drop__badge--on]="tideDrop('arr').heights"
+        >
+          {{ tideDrop('arr').heights ? 'Loaded' : 'Not loaded' }}
         </span>
       </span>
       <span class="pplan-drop__hint">{{ tideDrop('arr').detail }}</span>
-      @if (tideDrop('arr').files) {
-        <span class="pplan-drop__file">{{ tideDrop('arr').files }}</span>
-      }
+      <span class="pplan-drop__file">
+        Heights · {{ tideDrop('arr').heights ? 'Loaded' : 'Not loaded' }}
+      </span>
     </div>
-    <input
-      #tideDepFile
-      type="file"
-      accept=".pdf,application/pdf"
-      multiple
-      hidden
-      (change)="onTideFileInput($event, 'dep')"
-    />
-    <input
-      #tideArrFile
-      type="file"
-      accept=".pdf,application/pdf"
-      multiple
-      hidden
-      (change)="onTideFileInput($event, 'arr')"
-    />
   </section>
 
-  <div class="pplan-accordions" role="list">
-    <section class="pplan-acc" [class.pplan-acc--open]="isOpen('voyage')" role="listitem">
-      <button
-        type="button"
-        class="pplan-acc__trigger"
-        [attr.aria-expanded]="isOpen('voyage')"
-        (click)="togglePanel('voyage')"
-      >
-        <span class="pplan-acc__chevron" aria-hidden="true"></span>
-        <span class="pplan-acc__title">Voyage</span>
-        <span class="pplan-acc__meta"
-          >{{ headerPorts().voyage }} · {{ headerPorts().depPort }} →
-          {{ headerPorts().arrPort }}</span
-        >
-      </button>
-      @if (isOpen('voyage')) {
-        <div class="pplan-acc__body">
-          <div class="pplan-voyage-meta">
-            <label class="pplan-voyage-field">
-              <span class="pplan-meta-label">Voyage</span>
-              <input
-                type="text"
-                [ngModel]="ship().voyageNumber"
-                (ngModelChange)="onVoyageNumber($event)"
-              />
-            </label>
-            <div>
-              <span class="pplan-meta-label">From</span>
-              <strong>{{ headerPorts().depPort }}</strong>
-            </div>
-            <div>
-              <span class="pplan-meta-label">Departure</span>
-              <strong>{{ headerPorts().depDate }}</strong>
-            </div>
-            <div>
-              <span class="pplan-meta-label">To</span>
-              <strong>{{ headerPorts().arrPort }}</strong>
-            </div>
-            <div>
-              <span class="pplan-meta-label">Arrival</span>
-              <strong>{{ headerPorts().arrDate }}</strong>
-            </div>
-          </div>
-        </div>
-      }
-    </section>
+  <div class="pplan-gen-bar">
+    <button type="button" class="pplan-icon-btn pplan-icon-btn--check" (click)="fillCheckOpen.set(true)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M8 12.2 10.6 15 16 9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Check {{ fillCheck().percent }}%</span>
+    </button>
+    <button
+      type="button"
+      class="pplan-icon-btn pplan-icon-btn--excel"
+      [disabled]="generateBusy()"
+      (click)="generateUkc()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h3.2l1.3 2.2L13.8 13H17l-2.4 3.5L17 20h-3.2l-1.4-2.3L11 20H8l2.5-3.5L8 13z" />
+      </svg>
+      <span>UKC Excel</span>
+    </button>
+    <button
+      type="button"
+      class="pplan-icon-btn pplan-icon-btn--word"
+      [disabled]="generateBusy()"
+      (click)="generateVoyagePlan()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 12.5h8v1.6H8v-1.6zm0 3.2h8V17H8v-1.3zm0-6.4h5v1.6H8V9.3z" />
+      </svg>
+      <span>Voyage Plan Word</span>
+    </button>
+  </div>
+  <input
+    #conditionFile
+    type="file"
+    accept=".pdf,application/pdf"
+    hidden
+    (change)="onConditionFileInput($event)"
+  />
+  <input
+    #tideDepFile
+    type="file"
+    accept=".pdf,application/pdf"
+    multiple
+    hidden
+    (change)="onTideFileInput($event, 'dep')"
+  />
+  <input
+    #tideArrFile
+    type="file"
+    accept=".pdf,application/pdf"
+    multiple
+    hidden
+    (change)="onTideFileInput($event, 'arr')"
+  />
 
+  <div class="pplan-accordions" role="list">
     <section class="pplan-acc" [class.pplan-acc--open]="isOpen('ports')" role="listitem">
       <button
         type="button"
@@ -380,6 +473,26 @@
               />
             </label>
             <label>
+              Rolling period [s]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().rollingPeriodS"
+                (ngModelChange)="patchLoading('rollingPeriodS', $event)"
+              />
+            </label>
+            <label>
+              Rolling amplitude [°]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="loading().rollingAmplitudeDeg"
+                (ngModelChange)="patchLoading('rollingAmplitudeDeg', $event)"
+              />
+            </label>
+            <label>
               Cargo [t]
               <input
                 type="text"
@@ -410,6 +523,31 @@
               />
             </label>
           </div>
+          <p class="pplan-pub-hint">
+            @if (loading().rollingPeriodAuto && loading().rollingPeriodS.trim()) {
+              Rolling period is filled from GM′ by the IS Code formula. Edit the field if you measured it.
+            } @else if (loading().rollingPeriodS.trim()) {
+              Word uses the entered rolling period.
+              @if (rollPeriodText()) {
+                IS Code estimate from GM′ is {{ rollPeriodText() }} s.
+              }
+            } @else if (rollEstimate().missing.length) {
+              Rolling period needs {{ rollEstimate().missing.join(', ') }}. Breadth and LBP are in Settings.
+            }
+            @if (rollEstimate().outsideCodeRange) {
+              The IS Code weather-criterion tables were fitted for B/d below 3.5 and a period below 20 s.
+            }
+            @if (loading().rollingAmplitudeAuto && loading().rollingAmplitudeDeg.trim()) {
+              Rolling amplitude is an estimate for moderate sea over the passage: WMO sea state 4, significant wave height 1.9 m, beam seas in resonance with the rolling period. KG is not in the Condition Summary, so the effective wave-slope coefficient is 1. Edit the field if you observed the roll.
+            } @else if (loading().rollingAmplitudeDeg.trim()) {
+              Word uses the entered rolling amplitude.
+              @if (rollAmplitudeText()) {
+                The moderate-weather estimate is {{ rollAmplitudeText() }}°.
+              }
+            } @else {
+              Rolling amplitude needs the rolling period. It is then filled as a moderate-weather estimate.
+            }
+          </p>
         </div>
       }
     </section>
@@ -679,6 +817,9 @@
       </button>
       @if (isOpen('publications')) {
         <div class="pplan-acc__body">
+          <p class="pplan-pub-hint">
+            §1.8 and §1.9 of the Voyage Plan. Names, ALRS volumes and NAVTEX stations for this voyage are filled from the ports and the route.
+          </p>
           <div class="pplan-shared-grid">
             <label class="pplan-span2">
               Admiralty Sailing Directions
@@ -756,6 +897,37 @@
               </select>
             </label>
           </div>
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--publications"
+      [class.pplan-acc--open]="isOpen('nautical')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('nautical')"
+        (click)="togglePanel('nautical')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.19 Nautical publications</span>
+        <span class="pplan-acc__meta">Yes · {{ ntmEdition() }}</span>
+      </button>
+      @if (isOpen('nautical')) {
+        <div class="pplan-acc__body">
+          <p class="pplan-pub-hint">
+            Written into Voyage Plan §1.19 as Yes, with the current weekly NtM edition.
+          </p>
+          <ul class="pplan-pub-checks">
+            <li>Are all Nautical Publications up to date? <strong>Yes</strong></li>
+            <li>Are all voyage charts prepared, and passage planned berth to berth? <strong>Yes</strong></li>
+            <li>Are all voyage charts fully corrected to the latest available NtM? <strong>Yes</strong></li>
+            <li>Last available weekly NtM edition: <strong>{{ ntmEdition() }}</strong></li>
+            <li>Digital publications: ECDIS / OneOcean / Regs4Ships up to date? <strong>Yes</strong></li>
+          </ul>
         </div>
       }
     </section>
@@ -857,7 +1029,7 @@
             <p class="pplan-tide-station">{{ tide().station }}</p>
           }
           @if (tideDrop('arr').loaded && !tide().days.length) {
-            <p class="pplan-hint">Hourly table is loaded. Drop the HW/LW PDF on the arrival zone for the schedule.</p>
+            <p class="pplan-hint">Tide table is loaded, but the schedule is empty.</p>
           }
           @if (tideDrop('arr').loaded && tide().days.length) {
             <div class="pplan-ukc-scroll">
@@ -941,58 +1113,27 @@
       }
     </section>
 
-    <section
-      class="pplan-acc pplan-acc--generate"
-      [class.pplan-acc--open]="isOpen('generate')"
-      role="listitem"
-    >
-      <button
-        type="button"
-        class="pplan-acc__trigger"
-        [attr.aria-expanded]="isOpen('generate')"
-        (click)="togglePanel('generate')"
-      >
-        <span class="pplan-acc__chevron" aria-hidden="true"></span>
-        <span class="pplan-acc__title">Generate</span>
-        <span class="pplan-acc__meta">2M-0103 · 2M-0101</span>
-      </button>
-      @if (isOpen('generate')) {
-        <div class="pplan-acc__body">
-          <div class="pplan-gen-folder">
-            <div class="pplan-gen-folder__path">
-              <span class="pplan-meta-label">Folder</span>
-              <strong>{{ outputFolder() || '—' }}</strong>
-            </div>
-            <button type="button" class="btn btn-ghost" (click)="pickOutputFolder()">
-              Choose
-            </button>
-          </div>
-
-          <div class="pplan-gen-actions">
-            <button
-              type="button"
-              class="btn btn-primary"
-              [disabled]="generateBusy()"
-              (click)="generateUkc()"
-            >
-              UKC Excel
-            </button>
-            <button
-              type="button"
-              class="btn btn-secondary"
-              [disabled]="generateBusy()"
-              (click)="generateVoyagePlan()"
-            >
-              Voyage Plan Word
-            </button>
-          </div>
-        </div>
-      }
-    </section>
   </div>
 </div>
 
+<app-pplan-fill-order
+  [open]="fillCheckOpen()"
+  [check]="fillCheck()"
+  [dropOver]="dropOver()"
+  [conditionName]="draft().conditionSummarySourceName"
+    [tideDepHeights]="tideDrop('dep').heights"
+    [tideArrHeights]="tideDrop('arr').heights"
+  (pickCondition)="pickConditionFile()"
+  (pickTide)="pickTideFile($event)"
+  (dropOverChange)="dropOver.set($event)"
+  (conditionDrop)="onConditionDrop($event)"
+  (tideDrop)="onTideDrop($event.event, $event.side)"
+  (openStep)="onFillStep($event)"
+  (closed)="fillCheckOpen.set(false)"
+/>
+
 <app-pplan-settings-modal [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+<app-pplan-signature-modal [open]="signaturesOpen()" (closed)="signaturesOpen.set(false)" />
 
 <app-pplan-library-pick-modal
   [open]="!!libraryPickSection()"

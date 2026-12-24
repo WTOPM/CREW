@@ -141,6 +141,9 @@ declare global {
       pickSaveDocxFile: (defaultPath?: string) => Promise<string | null>;
       /** File names (.xlsx/.xlsm) in a folder — not full paths. */
       listExcelFiles: (dirPath: string) => Promise<string[]>;
+      listSubdirectories: (dirPath: string) => Promise<string[]>;
+      listFolderFiles: (dirPath: string) => Promise<string[]>;
+      ensureDirectory: (dirPath: string) => Promise<{ ok: boolean; error?: string }>;
       /** Rename a path on disk (same volume). */
       renamePath: (
         fromPath: string,

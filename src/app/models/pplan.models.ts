@@ -201,6 +201,17 @@ export interface PplanLoadingCondition {
   marineDieselT: string;
   lubricOilT: string;
   gmCorrectedM: string;
+  /** Roll period [s]. Filled from GM' when Condition is loaded, unless a measured value was typed. */
+  rollingPeriodS: string;
+  /** True while rollingPeriodS is the IS Code estimate. */
+  rollingPeriodAuto: boolean;
+  /**
+   * Rolling amplitude [°]. Filled as a moderate-weather estimate when the
+   * rolling period is known, unless the officer typed a value.
+   */
+  rollingAmplitudeDeg: string;
+  /** True while rollingAmplitudeDeg is the moderate-weather estimate. */
+  rollingAmplitudeAuto: boolean;
   cargoMt: string;
   ballastWaterT: string;
   freshWaterT: string;
@@ -223,6 +234,38 @@ export interface PplanBunkerReserve {
   robHs: string;
   robLs: string;
 }
+
+/** §1.24 — insert the stored crew signature on that approval line. */
+export interface PplanApprovalSignatureFlags {
+  prepared: boolean;
+  master: boolean;
+  chiefOfficer: boolean;
+  secondOfficer: boolean;
+  thirdOfficer: boolean;
+}
+
+/** §1.24 signature size and nudge, millimetres. Offset X right, Y down. */
+export interface PplanApprovalSignatureLayout {
+  heightMm: number;
+  offsetXMm: number;
+  offsetYMm: number;
+}
+
+export const PPLAN_APPROVAL_SIGNATURE_KEYS = [
+  'prepared',
+  'master',
+  'chiefOfficer',
+  'secondOfficer',
+  'thirdOfficer',
+] as const;
+
+export type PplanApprovalSignatureKey = (typeof PPLAN_APPROVAL_SIGNATURE_KEYS)[number];
+
+/** §1.24 size and offset for each approval line. */
+export type PplanApprovalSignatureLayouts = Record<
+  PplanApprovalSignatureKey,
+  PplanApprovalSignatureLayout
+>;
 
 export interface PplanVoyageDraft {
   id: string;
@@ -248,8 +291,10 @@ export interface PplanVoyageDraft {
   waypointList: PplanWaypointListState;
   /** §§1.13–1.18 voyage tables. */
   passage: PplanPassageBlock;
-  /** Folder for generated files (A&D-style). */
+  /** Folder for this voyage: sources and the two generated files. */
   outputFolderPath: string;
+  /** Plan folder name inside the P.PLAN root. */
+  planFolderName: string;
   /** Last imported Condition Summary filename (display only). */
   conditionSummarySourceName: string;
   /** Last dropped Tide tables filename(s). */
@@ -262,6 +307,10 @@ export interface PplanVoyageDraft {
   depNoTideTable: boolean;
   /** Arrival port has no tide table; §1.21 stays empty and Arr UKC tide height stays 0. */
   arrNoTideTable: boolean;
+  /** §1.24 signature checkboxes. Missing flag means insert the signature. */
+  approvalSignatures: PplanApprovalSignatureFlags;
+  /** §1.24 signature height and offset for each approval line. */
+  approvalSignatureLayouts: PplanApprovalSignatureLayouts;
 }
 
 /** Saved voyage plan bound to one Home program snapshot. */
@@ -288,6 +337,8 @@ export interface PplanLibrarySettings {
   archives: PplanArchiveEntry[];
   /** Reusable catalogs for §§1.13–1.18. */
   catalogs: PplanCatalogs;
+  /** Root folder that holds one subfolder per voyage plan. */
+  plansRootPath: string;
 }
 
 export function createDefaultPplanPublications(): PplanPublicationsSettings {
@@ -431,6 +482,10 @@ export function createDefaultPplanLoadingCondition(): PplanLoadingCondition {
     marineDieselT: '',
     lubricOilT: '',
     gmCorrectedM: '',
+    rollingPeriodS: '',
+    rollingPeriodAuto: false,
+    rollingAmplitudeDeg: '',
+    rollingAmplitudeAuto: false,
     cargoMt: '',
     ballastWaterT: '',
     freshWaterT: '',
@@ -440,7 +495,7 @@ export function createDefaultPplanLoadingCondition(): PplanLoadingCondition {
 
 export function createDefaultPplanBunkerReserve(): PplanBunkerReserve {
   return {
-    activeFuel: 'hs',
+    activeFuel: 'ls',
     passageKind: 'ocean',
     steamingRpm: '',
     requiredHs: '',
@@ -449,6 +504,82 @@ export function createDefaultPplanBunkerReserve(): PplanBunkerReserve {
     reserveLs: '',
     robHs: '',
     robLs: '',
+  };
+}
+
+export function createDefaultPplanApprovalSignatures(): PplanApprovalSignatureFlags {
+  return {
+    prepared: true,
+    master: true,
+    chiefOfficer: true,
+    secondOfficer: true,
+    thirdOfficer: true,
+  };
+}
+
+export const PPLAN_SIGNATURE_HEIGHT_MM = { min: 3, max: 18, default: 7 } as const;
+export const PPLAN_SIGNATURE_OFFSET_MM = { min: -30, max: 30, default: 0 } as const;
+
+function clampMm(raw: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').replace(',', '.'));
+  if (!Number.isFinite(n)) return fallback;
+  const rounded = Math.round(n * 10) / 10;
+  return Math.min(max, Math.max(min, rounded));
+}
+
+export function createDefaultPplanApprovalSignatureLayout(): PplanApprovalSignatureLayout {
+  return {
+    heightMm: PPLAN_SIGNATURE_HEIGHT_MM.default,
+    offsetXMm: PPLAN_SIGNATURE_OFFSET_MM.default,
+    offsetYMm: PPLAN_SIGNATURE_OFFSET_MM.default,
+  };
+}
+
+export function normalizePplanApprovalSignatureLayout(raw: unknown): PplanApprovalSignatureLayout {
+  const d = createDefaultPplanApprovalSignatureLayout();
+  if (!raw || typeof raw !== 'object') return d;
+  const r = raw as Partial<PplanApprovalSignatureLayout>;
+  return {
+    heightMm: clampMm(r.heightMm, d.heightMm, PPLAN_SIGNATURE_HEIGHT_MM.min, PPLAN_SIGNATURE_HEIGHT_MM.max),
+    offsetXMm: clampMm(r.offsetXMm, d.offsetXMm, PPLAN_SIGNATURE_OFFSET_MM.min, PPLAN_SIGNATURE_OFFSET_MM.max),
+    offsetYMm: clampMm(r.offsetYMm, d.offsetYMm, PPLAN_SIGNATURE_OFFSET_MM.min, PPLAN_SIGNATURE_OFFSET_MM.max),
+  };
+}
+
+export function createDefaultPplanApprovalSignatureLayouts(): PplanApprovalSignatureLayouts {
+  return {
+    prepared: createDefaultPplanApprovalSignatureLayout(),
+    master: createDefaultPplanApprovalSignatureLayout(),
+    chiefOfficer: createDefaultPplanApprovalSignatureLayout(),
+    secondOfficer: createDefaultPplanApprovalSignatureLayout(),
+    thirdOfficer: createDefaultPplanApprovalSignatureLayout(),
+  };
+}
+
+/** Per-line layouts. A missing line keeps the previous shared layout when one was saved. */
+export function normalizePplanApprovalSignatureLayouts(
+  raw: unknown,
+  legacyShared?: unknown,
+): PplanApprovalSignatureLayouts {
+  const shared = normalizePplanApprovalSignatureLayout(legacyShared);
+  const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  const out = createDefaultPplanApprovalSignatureLayouts();
+  for (const key of PPLAN_APPROVAL_SIGNATURE_KEYS) {
+    out[key] = normalizePplanApprovalSignatureLayout(src && key in src ? src[key] : shared);
+  }
+  return out;
+}
+
+export function normalizePplanApprovalSignatures(raw: unknown): PplanApprovalSignatureFlags {
+  const d = createDefaultPplanApprovalSignatures();
+  if (!raw || typeof raw !== 'object') return d;
+  const r = raw as Partial<PplanApprovalSignatureFlags>;
+  return {
+    prepared: r.prepared !== false,
+    master: r.master !== false,
+    chiefOfficer: r.chiefOfficer !== false,
+    secondOfficer: r.secondOfficer !== false,
+    thirdOfficer: r.thirdOfficer !== false,
   };
 }
 
@@ -469,12 +600,15 @@ export function createDefaultPplanVoyageDraft(): PplanVoyageDraft {
     waypointList: createEmptyPplanWaypointList(),
     passage: createDefaultPplanPassage(),
     outputFolderPath: '',
+    planFolderName: '',
     conditionSummarySourceName: '',
     tideTablesSourceName: '',
     tide: createEmptyPplanTideTable(),
     tideDep: createEmptyPplanTideTable(),
     depNoTideTable: false,
     arrNoTideTable: false,
+    approvalSignatures: createDefaultPplanApprovalSignatures(),
+    approvalSignatureLayouts: createDefaultPplanApprovalSignatureLayouts(),
   };
 }
 
@@ -484,6 +618,7 @@ export function createDefaultPplanLibrary(): PplanLibrarySettings {
     draft: createDefaultPplanVoyageDraft(),
     archives: [],
     catalogs: createDefaultPplanCatalogs(),
+    plansRootPath: '',
   };
 }
 
@@ -723,7 +858,7 @@ function normalizeBunkerReserve(raw: unknown): PplanBunkerReserve {
   if (!raw || typeof raw !== 'object') return d;
   const r = raw as Partial<PplanBunkerReserve>;
   return {
-    activeFuel: r.activeFuel === 'ls' ? 'ls' : 'hs',
+    activeFuel: r.activeFuel === 'hs' ? 'hs' : 'ls',
     passageKind: r.passageKind === 'coastal' ? 'coastal' : 'ocean',
     steamingRpm: str(r.steamingRpm),
     requiredHs: str(r.requiredHs),
@@ -745,6 +880,10 @@ function normalizeLoading(raw: unknown): PplanLoadingCondition {
     marineDieselT: str(r.marineDieselT),
     lubricOilT: str(r.lubricOilT),
     gmCorrectedM: str(r.gmCorrectedM),
+    rollingPeriodS: str(r.rollingPeriodS),
+    rollingPeriodAuto: r.rollingPeriodAuto === true,
+    rollingAmplitudeDeg: str(r.rollingAmplitudeDeg),
+    rollingAmplitudeAuto: r.rollingAmplitudeAuto === true,
     cargoMt: str(r.cargoMt),
     ballastWaterT: str(r.ballastWaterT),
     freshWaterT: str(r.freshWaterT),
@@ -755,7 +894,7 @@ function normalizeLoading(raw: unknown): PplanLoadingCondition {
 function normalizeDraft(raw: unknown): PplanVoyageDraft {
   const d = createDefaultPplanVoyageDraft();
   if (!raw || typeof raw !== 'object') return d;
-  const r = raw as Partial<PplanVoyageDraft>;
+  const r = raw as Partial<PplanVoyageDraft> & { approvalSignatureLayout?: unknown };
   return {
     id: str(r.id, d.id),
     name: str(r.name),
@@ -771,12 +910,18 @@ function normalizeDraft(raw: unknown): PplanVoyageDraft {
     waypointList: normalizePplanWaypointList(r.waypointList),
     passage: normalizePplanPassage(r.passage),
     outputFolderPath: str(r.outputFolderPath),
+    planFolderName: str(r.planFolderName),
     conditionSummarySourceName: str(r.conditionSummarySourceName),
     tideTablesSourceName: str(r.tideTablesSourceName),
     tide: normalizePplanTideTable(r.tide),
     tideDep: normalizePplanTideTable(r.tideDep),
     depNoTideTable: r.depNoTideTable === true,
     arrNoTideTable: r.arrNoTideTable === true,
+    approvalSignatures: normalizePplanApprovalSignatures(r.approvalSignatures),
+    approvalSignatureLayouts: normalizePplanApprovalSignatureLayouts(
+      r.approvalSignatureLayouts,
+      r.approvalSignatureLayout,
+    ),
   };
 }
 
@@ -819,5 +964,6 @@ export function normalizePplanLibrary(raw: unknown): PplanLibrarySettings {
     draft: normalizeDraft(r.draft),
     archives: normalizePplanArchives(r.archives),
     catalogs: normalizePplanCatalogs(r.catalogs),
+    plansRootPath: str(r.plansRootPath),
   };
 }

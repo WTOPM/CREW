@@ -10,22 +10,29 @@
     >
       <header class="pplan-archive-modal__head">
         <h3 id="pplan-archive-save-title">Save P.PLAN</h3>
-        <p>The plan is bound to one program state. Default is the current save.</p>
+        <p>Saved in the program and bound to the current program state.</p>
       </header>
       <div class="pplan-archive-modal__body">
-        <label class="pplan-archive-field">
-          Program state
-          <select [ngModel]="saveSnapshotId()" (ngModelChange)="saveSnapshotId.set($event)">
-            <option value="__current__">Current program state</option>
-            @for (snap of snapshots(); track snap.id) {
-              <option [value]="snap.id">{{ snapshotTitle(snap) }}</option>
-            }
-          </select>
-        </label>
+        <div class="pplan-archive-preview">
+          <span class="pplan-archive-preview__label">Plan name</span>
+          <strong>{{ planName() }}</strong>
+        </div>
+        <p
+          class="pplan-archive-check"
+          [class.pplan-archive-check--ok]="portsMatch()"
+          [class.pplan-archive-check--bad]="!portsMatch()"
+        >
+          {{ portCheckText() }}
+        </p>
       </div>
       <footer class="modal-actions">
         <button type="button" class="btn btn-secondary" (click)="onCloseSave()">Cancel</button>
-        <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirmSave()">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="saving() || !portsMatch()"
+          (click)="confirmSave()"
+        >
           Save
         </button>
       </footer>
@@ -43,14 +50,18 @@
       (appClickOutside)="onCloseLoad()"
       (click)="$event.stopPropagation()"
     >
-      <header class="pplan-archive-modal__head pplan-archive-modal__head--row">
-        <h3 id="pplan-archive-load-title">Load P.PLAN</h3>
+      <header class="pplan-archive-modal__head">
+        <div class="pplan-archive-modal__head--row">
+          <h3 id="pplan-archive-load-title">Plans</h3>
+          <span class="pplan-archive-count">{{ savedPlans().length }}</span>
+        </div>
+        <p>Open restores a saved voyage. Copy as new keeps reports and waypoints for a repeat passage.</p>
         <div class="pplan-archive-search">
           <input
             type="text"
             [ngModel]="loadSearch()"
             (ngModelChange)="loadSearch.set($event)"
-            placeholder="Search"
+            placeholder="Voyage, ports or dates"
             aria-label="Search saved plans"
             autocomplete="off"
           />
@@ -58,21 +69,28 @@
       </header>
       <div class="pplan-archive-modal__body">
         @if (!hasAnyPlans()) {
-          <p class="pplan-archive-empty">No saved P.PLAN yet. Use Save plan.</p>
+          <p class="pplan-archive-empty">No saved plans yet. Use Save plan.</p>
         } @else if (!savedPlans().length) {
           <p class="pplan-archive-empty">No matches.</p>
         } @else {
           <ul class="pplan-archive-list">
             @for (plan of savedPlans(); track plan.id) {
               <li>
-                <button type="button" class="pplan-archive-card" (click)="pickPlan(plan)">
+                <div class="pplan-archive-card">
                   <strong>{{ planTitle(plan) }}</strong>
-                  <span>{{ plan.snapshotTitle || 'Program state' }} · Saved {{ plan.savedAt }}</span>
-                </button>
+                  <span>{{ savedLabel(plan) }}</span>
+                  <div class="pplan-archive-card__actions">
+                    <button type="button" class="btn btn-primary" (click)="pickPlan(plan)">Open</button>
+                    <button type="button" class="btn btn-secondary" (click)="copyPlan(plan)">
+                      Copy as new
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="button"
                   class="pplan-archive-delete"
                   title="Delete"
+                  aria-label="Delete saved plan"
                   (click)="deletePlan(plan, $event)"
                 >
                   ×

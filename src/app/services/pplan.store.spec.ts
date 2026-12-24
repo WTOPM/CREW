@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { createEmptyAppData } from '../data/empty-app-data';
 import { PPLAN_PASSAGE_CAPS } from '../models/pplan.models';
+import {
+  estimatePplanRollPeriod,
+  formatPplanRollPeriodS,
+} from '../utils/pplan-roll-period.util';
+import { pplanEstimatedRollAmplitudeText } from '../utils/pplan-roll-amplitude.util';
 import { AppStateStore } from './app-state.store';
 import { PplanStore } from './pplan.store';
 
@@ -139,6 +144,69 @@ describe('PplanStore passage / catalogs', () => {
     expect(draft.loading.cargoMt).toBe('9592');
     expect(draft.loading.ballastWaterT).toBe('3816');
     expect(draft.loading.freshWaterT).toBe('68');
+    expect(draft.loading.heavyFuelT).toBe('420');
+    expect(draft.bunkerReserve.activeFuel).toBe('ls');
+    expect(draft.bunkerReserve.robLs).toBe('420');
+    expect(draft.bunkerReserve.robHs).toBe('');
+  });
+
+  it('fills the §1.5 roll period when Condition Summary is loaded', () => {
+    store.updateVessel({ breadthM: '25.19', lbpM: '160.70' }, 'silent');
+    store.applyMacs3ConditionSummary(
+      {
+        vesselName: 'Judith',
+        voyageNo: '146',
+        currentPol: 'DEEGB',
+        nextPod: 'LVBCT',
+        densitySeawater: '1.0080',
+        draftForeM: '7.84',
+        draftMidM: '8.01',
+        draftAftM: '8.18',
+        trimM: '-0.34',
+        gmCorrectedM: '1.69',
+        freshWaterT: '68',
+        heavyFuelT: '420',
+        lubricOilT: '49',
+        marineDieselT: '45',
+        ballastWaterT: '3816',
+        containerMt: '9592',
+        teu: '1140',
+        containerCount: '701',
+        deadweightT: '14336',
+        lightShipT: '7245',
+        displacementT: '21581',
+        bunkersMt: '514',
+      },
+      'silent',
+    );
+    const expected = formatPplanRollPeriodS(
+      estimatePplanRollPeriod({
+        gmM: '1.69',
+        breadthM: '25.19',
+        lbpM: '160.70',
+        draftMidM: '8.01',
+        draftFwdM: '7.84',
+        draftAftM: '8.18',
+      }).periodS!,
+    );
+    const loading = state.data().pplanLibrary.draft.loading;
+    expect(loading.rollingPeriodS).toBe(expected);
+    expect(loading.rollingPeriodAuto).toBe(true);
+    expect(loading.rollingAmplitudeDeg).toBe(pplanEstimatedRollAmplitudeText(expected));
+    expect(loading.rollingAmplitudeAuto).toBe(true);
+
+    store.updateLoading({ rollingPeriodS: '14.0' }, 'silent');
+    store.updateLoading({ gmCorrectedM: '1.20' }, 'silent');
+    expect(state.data().pplanLibrary.draft.loading.rollingPeriodS).toBe('14.0');
+    expect(state.data().pplanLibrary.draft.loading.rollingPeriodAuto).toBe(false);
+    expect(state.data().pplanLibrary.draft.loading.rollingAmplitudeDeg).toBe(
+      pplanEstimatedRollAmplitudeText('14.0'),
+    );
+
+    store.updateLoading({ rollingAmplitudeDeg: '4.0' }, 'silent');
+    store.updateLoading({ rollingPeriodS: '16.0' }, 'silent');
+    expect(state.data().pplanLibrary.draft.loading.rollingAmplitudeDeg).toBe('4.0');
+    expect(state.data().pplanLibrary.draft.loading.rollingAmplitudeAuto).toBe(false);
   });
 
   it('keeps current draught when Condition Summary import is declined', () => {
@@ -187,6 +255,55 @@ describe('PplanStore passage / catalogs', () => {
     expect(state.data().pplanLibrary.draft.loading.draftMidM).toBe('8.6');
   });
 
+  it('copies a saved plan as a new voyage and clears condition and tides', () => {
+    state.data.update((d) => ({
+      ...d,
+      ship: { ...d.ship, voyageNumber: '112', portOfCall: 'HAMBURG', nextPortOfCall: 'BREMERHAVEN' },
+      appSnapshots: [
+        {
+          id: 'snap-1',
+          label: 'Hamburg',
+          savedAt: '2026-09-01T00:00:00.000Z',
+          portName: 'HAMBURG',
+          voyageNumber: '111',
+          arrivalDate: '2026-09-10',
+          data: {} as never,
+        },
+      ],
+    }));
+    store.updateUkc({ draftFwdM: '7.4', displacementT: '23513', densityDep: '1.008', densitySea: '1.025' }, 'silent');
+    store.updateDraft({ densityFrom: '1.008', planFolderName: '111 HAMBURG-BREMERHAVEN' }, 'silent');
+    store.updateBunkerReserve({ passageKind: 'coastal' }, 'silent');
+    store.updateUkcLeg('dep', { chartDepthM: '12.4', tideHeightM: '1.1' }, 'silent');
+    store.addPassageRow('reporting', 'silent');
+    store.updatePassageRow('reporting', 0, { stationName: 'Elbe' }, 'silent');
+    const saved = store.saveArchiveForSnapshot('snap-1', 'silent');
+    store.updateDraft({ planFolderName: '112 HAMBURG-BREMERHAVEN' }, 'silent');
+    state.data.update((d) => ({
+      ...d,
+      etaLibrary: {
+        ...d.etaLibrary,
+        draft: { ...d.etaLibrary.draft, fromPort: 'HAMBURG', toPort: 'BREMERHAVEN' },
+      },
+    }));
+    expect(store.copyArchiveAsNew(saved!.id, 'silent')).toBe(true);
+    const draft = state.data().pplanLibrary.draft;
+    expect(draft.ukc.draftFwdM).toBe('');
+    expect(draft.ukc.displacementT).toBe('');
+    expect(draft.conditionSummarySourceName).toBe('');
+    expect(draft.tide.hourly).toEqual([]);
+    expect(draft.ukc.legs.dep.tideHeightM).toBe('');
+    expect(draft.ukc.legs.dep.chartDepthM).toBe('12.4');
+    expect(draft.ukc.densityDep).toBe('1.008');
+    expect(draft.ukc.densitySea).toBe('1.025');
+    expect(draft.densityFrom).toBe('1.008');
+    expect(draft.bunkerReserve.passageKind).toBe('coastal');
+    expect(draft.planFolderName).toBe('112 HAMBURG-BREMERHAVEN');
+    expect(draft.passage.reporting[0]?.stationName).toBe('Elbe');
+    expect(state.data().ship.voyageNumber).toBe('112');
+    expect(state.data().etaLibrary.draft.toPort).toBe('BREMERHAVEN');
+  });
+
   it('new voyage plan clears condition and keeps passage rows', () => {
     store.updateUkc({ draftFwdM: '7.4', displacementT: '23513' }, 'silent');
     store.addPassageRow('bridges', 'silent');
@@ -198,7 +315,18 @@ describe('PplanStore passage / catalogs', () => {
     expect(draft.passage.bridges[0]?.name).toBe('Köhlbrandbrücke');
   });
 
-  it('recalcBunkerReserve writes the active HS column', () => {
+  it('moves an unused bunker table from High Sulphur to Low Sulphur', () => {
+    store.updateBunkerReserve({ activeFuel: 'hs' }, 'silent');
+    store.updateLoading({ heavyFuelT: '666' }, 'silent');
+    store.adoptLowSulphurDefaultIfBunkerEmpty('silent');
+    store.syncBunkerRobFromCondition('silent');
+    const bunker = state.data().pplanLibrary.draft.bunkerReserve;
+    expect(bunker.activeFuel).toBe('ls');
+    expect(bunker.robLs).toBe('666');
+    expect(bunker.robHs).toBe('');
+  });
+
+  it('recalcBunkerReserve writes the active LS column', () => {
     state.data.update((d) => ({
       ...d,
       shipSpeeds: d.shipSpeeds.map((row) => {
@@ -226,9 +354,9 @@ describe('PplanStore passage / catalogs', () => {
     }));
     expect(store.recalcBunkerReserve('silent')).toBe(true);
     const b = state.data().pplanLibrary.draft.bunkerReserve;
-    expect(b.requiredHs).toBe('13');
-    expect(b.reserveHs).toBe('76');
-    expect(b.requiredLs).toBe('');
+    expect(b.requiredLs).toBe('13');
+    expect(b.reserveLs).toBe('76');
+    expect(b.requiredHs).toBe('');
   });
 
   it('saves one P.PLAN archive per snapshot and loads plan without changing ship', () => {

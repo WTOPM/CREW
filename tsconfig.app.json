@@ -6,6 +6,6 @@
     "outDir": "./out-tsc/app",
     "types": []
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "public/pilot-library/navtex-stations.json"],
   "exclude": ["src/**/*.spec.ts"]
 }

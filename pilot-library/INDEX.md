@@ -3,7 +3,7 @@
 База собрана из пяти книг Admiralty в `C:\Users\wtopm\Downloads\PPlan\e-NP`.
 В файлах лежат рабочие факты и ссылка на книгу, страницу и параграф. Полный текст лоций сюда не копировался.
 
-Полная база лежит в `pilot-library/` и не входит в assets exe. Для выбора в P.PLAN программа читает короткий список `public/pilot-library/port-picks.json`, собранный командой `node scripts/build-pplan-port-picks.mjs`. Для автоподстановки по маршруту программа читает `public/pilot-library/route-features.json`, собранный командой `node scripts/build-pplan-route-features.mjs`.
+Полная база лежит в `pilot-library/` и не входит в assets exe. Для выбора в P.PLAN программа читает короткий список `public/pilot-library/port-picks.json`, собранный командой `node scripts/build-pplan-port-picks.mjs`. Для автоподстановки по маршруту программа читает `public/pilot-library/route-features.json`, собранный командой `node scripts/build-pplan-route-features.mjs`. Станции NAVTEX 518 кГц лежат в `public/pilot-library/navtex-stations.json`.
 
 ## Что открывать
 
@@ -53,7 +53,7 @@
 
 ## Что эти книги не закрывают
 
-- Точные каналы УКВ и полный текст доклада: ALRS Volume 6.
+- Точные каналы УКВ и полный текст доклада: ALRS Volume 6. Номера томов ALRS для района программа ставит сама: 1(1), 2(1), 3(1), 4, 5, для Северного моря 6(1), для Балтики 6(2).
 - Глубина и CATZOC на конкретной точке маршрута: ECDIS, не лоция.
 - Текущий прогноз погоды: не лоция.
 - Осадка, водоизмещение, бункер: MACS3.

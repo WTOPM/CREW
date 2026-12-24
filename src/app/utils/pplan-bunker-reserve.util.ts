@@ -150,6 +150,52 @@ export function calcPplanBunkerReserve(input: {
   };
 }
 
+/**
+ * Write Condition Summary heavy fuel into Quantity on board before departure,
+ * in the FO column that is selected now.
+ *
+ * fill-empty: only an empty selected cell.
+ * overwrite-active: a new Condition Summary replaces the selected cell.
+ * move-to-active: the FO column changed; the summary figure follows the selection.
+ * A figure the officer typed, different from the summary, stays in its column.
+ */
+export function pplanBunkerRobFromHeavyFuel(
+  bunker: PplanBunkerReserve,
+  heavyFuelT: string,
+  mode: 'fill-empty' | 'overwrite-active' | 'move-to-active',
+  previousFuel?: PplanBunkerReserve['activeFuel'],
+): PplanBunkerReserve {
+  const heavy = String(heavyFuelT ?? '').trim();
+  if (!heavy) return bunker;
+  const ls = bunker.activeFuel === 'ls';
+  const activeKey = ls ? 'robLs' : 'robHs';
+  const otherKey = ls ? 'robHs' : 'robLs';
+  const active = bunker[activeKey].trim();
+  const other = bunker[otherKey].trim();
+
+  let nextActive = active;
+  let nextOther = other;
+  if (mode === 'overwrite-active') {
+    nextActive = heavy;
+    if (other === heavy) nextOther = '';
+  } else if (mode === 'move-to-active') {
+    const previousKey = previousFuel === 'ls' ? 'robLs' : previousFuel === 'hs' ? 'robHs' : otherKey;
+    const previous = bunker[previousKey].trim();
+    if (previous === heavy && previousKey !== activeKey) nextOther = '';
+    if (!active) nextActive = heavy;
+  } else if (!active) {
+    nextActive = heavy;
+    if (other === heavy) nextOther = '';
+  }
+
+  if (nextActive === active && nextOther === other) return bunker;
+  return {
+    ...bunker,
+    [activeKey]: nextActive,
+    [otherKey]: nextOther,
+  };
+}
+
 export function bunkerColumnTotal(required: string, reserve: string): string {
   const a = parseShipDecimal(required);
   const b = parseShipDecimal(reserve);

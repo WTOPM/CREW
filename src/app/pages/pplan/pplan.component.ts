@@ -21,11 +21,13 @@ import {
 } from '../../components/pplan-passage-section/pplan-passage-section.component';
 import { PplanPresetModalComponent } from '../../components/pplan-preset-modal/pplan-preset-modal.component';
 import { PplanSettingsModalComponent } from '../../components/pplan-settings-modal/pplan-settings-modal.component';
+import { PplanSignatureModalComponent } from '../../components/pplan-signature-modal/pplan-signature-modal.component';
 import { PplanWaypointListComponent } from '../../components/pplan-waypoint-list/pplan-waypoint-list.component';
 import { PplanBunkerReserveComponent } from '../../components/pplan-bunker-reserve/pplan-bunker-reserve.component';
 import { PplanArchiveModalsComponent } from '../../components/pplan-archive-modals/pplan-archive-modals.component';
 import { PplanPortLibraryComponent } from '../../components/pplan-port-library/pplan-port-library.component';
 import { PplanLibraryPickModalComponent } from '../../components/pplan-library-pick-modal/pplan-library-pick-modal.component';
+import { PplanFillOrderComponent } from '../../components/pplan-fill-order/pplan-fill-order.component';
 import { PPLAN_PASSAGE_SECTION_META, pplanPassageMetaById } from '../../models/pplan-passage.meta';
 import {
   PPLAN_PASSAGE_CAPS,
@@ -38,6 +40,14 @@ import {
 } from '../../models/pplan.models';
 import type { PplanWaypointRow } from '../../utils/pplan-waypoint-list.util';
 import { pplanWaypointListTotals } from '../../utils/pplan-waypoint-list.util';
+import {
+  estimatePplanRollPeriod,
+  formatPplanRollPeriodS,
+} from '../../utils/pplan-roll-period.util';
+import {
+  estimatePplanRollAmplitude,
+  formatPplanRollAmplitudeDeg,
+} from '../../utils/pplan-roll-amplitude.util';
 import {
   SHIP_SPEED_ORDER_IDS,
   SHIP_SPEED_ORDER_LABELS,
@@ -82,29 +92,39 @@ import { pplanVoyageWaypointFillMeta } from '../../utils/pplan-voyage-docx.util'
 import type { PplanLoadingCondition } from '../../models/pplan.models';
 import type { PplanPilotPickChoice } from '../../models/pplan-pilot-library.models';
 import { PplanPilotLibraryService } from '../../services/pplan-pilot-library.service';
+import { PplanPlanFolderService } from '../../services/pplan-plan-folder.service';
+import { pplanFolderCrumbs } from '../../utils/pplan-plan-folder.util';
 import {
   matchPilotPort,
   pilotPicksForSection,
-  pplanSailingDirectionsFromPorts,
 } from '../../utils/pplan-pilot-library.util';
+import {
+  pplanIsoWeekEdition,
+  pplanPublicationsFillPatch,
+  pplanPublicationsForVoyage,
+} from '../../utils/pplan-publications.util';
 import {
   PPLAN_MARSEC_LEVELS,
   pplanMarsecOptionLabel,
   type PplanMarsecLevel,
 } from '../../utils/pplan-marsec.util';
+import { pplanApprovalCrewList } from '../../utils/pplan-approval-crew.util';
+import {
+  buildPplanFillCheck,
+  type PplanFillStep,
+} from '../../utils/pplan-fill-check.util';
 
 export type PplanPanelId =
-  | 'voyage'
   | 'ports'
   | 'security'
   | 'condition'
   | 'bunkers'
   | 'ukc'
   | 'publications'
+  | 'nautical'
   | 'tides'
   | 'waypoints'
-  | PplanPassageSectionId
-  | 'generate';
+  | PplanPassageSectionId;
 
 type PplanDropKind = 'condition' | 'tideDep' | 'tideArr';
 type PplanTideSide = 'dep' | 'arr';
@@ -119,6 +139,7 @@ const TIDE_FILE_RE = /\.pdf$/i;
     DecimalStepDirective,
     TimeStepDirective,
     PplanSettingsModalComponent,
+    PplanSignatureModalComponent,
     PplanPassageSectionComponent,
     PplanWaypointListComponent,
     PplanPresetModalComponent,
@@ -126,6 +147,7 @@ const TIDE_FILE_RE = /\.pdf$/i;
     PplanArchiveModalsComponent,
     PplanPortLibraryComponent,
     PplanLibraryPickModalComponent,
+    PplanFillOrderComponent,
   ],
   templateUrl: './pplan.component.html',
   styleUrl: './pplan.component.css',
@@ -135,10 +157,30 @@ export class PplanComponent {
     void this.pilotLibrary.ensureLoaded();
     this.pplanStore.alignTideTablesToPorts();
     this.pplanStore.markMissingTideTables();
+    this.adoptLegacyOutputFolder();
+    this.pplanStore.adoptLowSulphurDefaultIfBunkerEmpty();
+    effect(() => {
+      this.plansRoot();
+      untracked(() => {
+        void this.refreshPlanFolders();
+      });
+    });
     effect(() => {
       const next = this.requiredBridgeClearance();
       if (this.passage().minBridgeVerticalClearanceM === next) return;
       this.pplanStore.updateMinBridgeClearance(next);
+    });
+    effect(() => {
+      this.loading();
+      this.rollEstimate();
+      untracked(() => this.pplanStore.syncEstimatedRollPeriod());
+    });
+    effect(() => {
+      this.loading().heavyFuelT;
+      this.bunkerReserve().activeFuel;
+      this.bunkerReserve().robHs;
+      this.bunkerReserve().robLs;
+      untracked(() => this.pplanStore.syncBunkerRobFromCondition());
     });
     effect(() => {
       const catalog = this.pilotLibrary.routeCatalog();
@@ -155,6 +197,19 @@ export class PplanComponent {
         if (!bridges.length) this.applyRouteSection('bridges', true);
       });
     });
+    effect(() => {
+      if (!this.pilotReady()) return;
+      const voyage = pplanPublicationsForVoyage({
+        dep: this.matchedDepPort(),
+        arr: this.matchedArrPort(),
+        ports: this.pilotPorts(),
+        route: this.routeMatchPoints(),
+      });
+      if (!voyage) return;
+      const patch = pplanPublicationsFillPatch(this.publications(), voyage);
+      if (!Object.keys(patch).length) return;
+      untracked(() => this.pplanStore.updatePublications(patch));
+    });
   }
 
   private readonly storage = inject(StorageService);
@@ -165,11 +220,15 @@ export class PplanComponent {
   private readonly ukcExcel = inject(PplanUkcExcelService);
   private readonly voyageDocx = inject(PplanVoyageDocxService);
   private readonly pilotLibrary = inject(PplanPilotLibraryService);
+  private readonly planFolder = inject(PplanPlanFolderService);
 
   protected readonly settingsOpen = signal(false);
+  protected readonly signaturesOpen = signal(false);
   protected readonly archiveSaveOpen = signal(false);
   protected readonly archiveLoadOpen = signal(false);
   protected readonly generateBusy = signal(false);
+  protected readonly fillCheckOpen = signal(false);
+  protected readonly planFolders = signal<string[]>([]);
   protected readonly presetSection = signal<PplanPassageSectionId | null>(null);
   protected readonly libraryPickSection = signal<PplanPassageSectionId | null>(null);
   /** Accordion: one focused panel at a time (click open panel again to collapse). */
@@ -203,6 +262,25 @@ export class PplanComponent {
   protected readonly draft = computed(() => this.pplan().draft);
   protected readonly ukc = computed(() => this.pplan().draft.ukc);
   protected readonly loading = computed(() => this.pplan().draft.loading);
+  protected readonly rollEstimate = computed(() =>
+    estimatePplanRollPeriod({
+      gmM: this.loading().gmCorrectedM,
+      breadthM: this.pplan().vessel.breadthM,
+      lbpM: this.pplan().vessel.lbpM,
+      draftMidM: this.loading().draftMidM,
+      draftFwdM: this.ukc().draftFwdM,
+      draftAftM: this.ukc().draftAftM,
+    }),
+  );
+  protected readonly rollPeriodText = computed(() => {
+    const period = this.rollEstimate().periodS;
+    return period == null ? '' : formatPplanRollPeriodS(period);
+  });
+  protected readonly rollAmplitudeText = computed(() => {
+    const period = this.loading().rollingPeriodS.trim() || this.rollPeriodText();
+    const estimate = estimatePplanRollAmplitude(period);
+    return estimate.amplitudeDeg == null ? '' : formatPplanRollAmplitudeDeg(estimate.amplitudeDeg);
+  });
   protected readonly bunkerReserve = computed(() => this.pplan().draft.bunkerReserve);
   protected readonly waypointList = computed(() => this.pplan().draft.waypointList);
   protected readonly passage = computed(() => this.pplan().draft.passage);
@@ -234,25 +312,26 @@ export class PplanComponent {
 
   protected tideDrop(side: PplanTideSide): {
     loaded: boolean;
+    heights: boolean;
     detail: string;
-    files: string;
   } {
     const draft = this.draft();
     const table = side === 'dep' ? draft.tideDep : draft.tide;
     const height = side === 'dep' ? draft.ukc.legs.dep.tideHeightM : draft.ukc.legs.arr.tideHeightM;
-    const loaded = pplanTideTableHasData(table) || !!table.station.trim();
+    const heights = table.hourly.length > 0;
+    const loaded = heights || table.days.some((day) => day.events.length > 0) || !!table.station.trim();
     if (!loaded) {
       return {
         loaded: false,
-        detail: 'No tide table · UKC 0. Drop TotalTide here only if this port has one.',
-        files: '',
+        heights: false,
+        detail: 'No table · UKC 0',
       };
     }
     const station = table.station.replace(/^\d+\s+/, '') || 'Table loaded';
     return {
       loaded: true,
+      heights,
       detail: height ? `${station} · ${height} m` : station,
-      files: [table.sourceHwLw, table.sourceHourly].filter(Boolean).join(' · '),
     };
   }
 
@@ -414,6 +493,58 @@ export class PplanComponent {
     return this.passage()[id].length >= this.passageCaps[id];
   });
 
+  protected readonly fillCheck = computed(() =>
+    buildPplanFillCheck({
+      ship: this.ship(),
+      eta: this.eta().draft,
+      route: this.importedRoute(),
+      draft: this.draft(),
+      vessel: this.pplan().vessel,
+      speeds: this.shipSpeeds(),
+      matchedDep: this.matchedDepPort(),
+      matchedArr: this.matchedArrPort(),
+      crew: pplanApprovalCrewList(this.state.data()),
+    }),
+  );
+
+  protected onFillStep(step: PplanFillStep): void {
+    if (step.action === 'settings') {
+      this.settingsOpen.set(true);
+      return;
+    }
+    if (step.action === 'crew') {
+      this.signaturesOpen.set(true);
+      return;
+    }
+    if (step.action === 'condition') {
+      this.openPanel.set('condition');
+      return;
+    }
+    if (step.action === 'ports') {
+      this.openPanel.set('ports');
+      return;
+    }
+    if (step.action === 'publications') {
+      this.openPanel.set('publications');
+      return;
+    }
+    if (step.action === 'bunkers') {
+      this.openPanel.set('bunkers');
+      return;
+    }
+    if (step.action === 'ukc') {
+      this.openPanel.set('ukc');
+      return;
+    }
+    if (step.action === 'passage') {
+      this.openPanel.set('reporting');
+      return;
+    }
+    if (step.action === 'waypoints') {
+      this.openPanel.set('waypoints');
+    }
+  }
+
   protected readonly portEtaMismatch = computed(() => {
     const h = this.headerPorts();
     const from = h.etaFrom.trim().toLowerCase();
@@ -566,14 +697,21 @@ export class PplanComponent {
     this.pplanStore.updateDraft({ libraryArrPortId: id });
   }
 
+  protected readonly ntmEdition = computed(() => pplanIsoWeekEdition());
+
   protected fillPublicationsFromPorts(): void {
-    const text = pplanSailingDirectionsFromPorts([this.matchedDepPort(), this.matchedArrPort()]);
-    if (!text) {
+    const voyage = pplanPublicationsForVoyage({
+      dep: this.matchedDepPort(),
+      arr: this.matchedArrPort(),
+      ports: this.pilotPorts(),
+      route: this.routeMatchPoints(),
+    });
+    if (!voyage) {
       this.toast.showError('Match departure and arrival ports first');
       return;
     }
-    this.patchPublication('admiraltySailingDirections', text);
-    this.toast.show(`Sailing Directions: ${text}`, 'success');
+    this.pplanStore.updatePublications(voyage);
+    this.toast.show(`Publications: ${voyage.admiraltySailingDirections}`, 'success');
   }
 
   protected onLibraryPick(choice: PplanPilotPickChoice): void {
@@ -692,20 +830,6 @@ export class PplanComponent {
     this.pplanStore.updatePublications({ [key]: value } as Partial<PplanPublicationsSettings>);
   }
 
-  protected onVoyageNumber(value: string): void {
-    if (this.ship().voyageNumber === value) return;
-    this.storage.updateShip({ voyageNumber: value }, 'memory', 'Voyage number updated');
-  }
-
-  protected pickConditionFile(): void {
-    this.conditionFile()?.nativeElement.click();
-  }
-
-  protected pickTideFile(side: PplanTideSide): void {
-    const input = side === 'dep' ? this.tideDepFile() : this.tideArrFile();
-    input?.nativeElement.click();
-  }
-
   protected onDropOver(event: DragEvent, kind: PplanDropKind): void {
     event.preventDefault();
     event.stopPropagation();
@@ -717,6 +841,73 @@ export class PplanComponent {
     const related = event.relatedTarget as Node | null;
     if (related && (event.currentTarget as Node).contains(related)) return;
     if (this.dropOver() === kind) this.dropOver.set(null);
+  }
+
+  protected readonly plansRoot = computed(() => (this.pplan().plansRootPath || '').trim());
+  protected readonly pathCrumbs = computed(() => pplanFolderCrumbs(this.plansRoot()));
+
+  private adoptLegacyOutputFolder(): void {
+    if (this.plansRoot()) return;
+    const legacy = this.draft().outputFolderPath.trim();
+    if (!legacy || this.draft().planFolderName.trim()) return;
+    this.pplanStore.updatePlansRoot(legacy);
+  }
+
+  private planFolderRefresh = 0;
+
+  protected async refreshPlanFolders(): Promise<void> {
+    const ticket = ++this.planFolderRefresh;
+    const names = await this.planFolder.listPlanFolders();
+    if (ticket !== this.planFolderRefresh) return;
+    this.planFolders.set(names);
+  }
+
+  protected async pickPlansRoot(): Promise<void> {
+    const api = window.electronAPI;
+    if (!api?.pickDirectory) {
+      this.toast.showError('Folder picker works in the desktop app');
+      return;
+    }
+    const picked = await api.pickDirectory(this.plansRoot() || undefined);
+    if (!picked) return;
+    this.pplanStore.updatePlansRoot(picked);
+    try {
+      await this.planFolder.ensureWorkingFolder();
+    } catch {
+      /* Keep the chosen root even when the voyage folder cannot be created yet. */
+    }
+    await this.refreshPlanFolders();
+    this.toast.show('P.PLAN folder saved', 'success');
+  }
+
+  protected async openPlansRoot(path: string): Promise<void> {
+    const api = window.electronAPI;
+    if (!api?.openDirectory) {
+      this.toast.showError('Open folder works in the desktop app');
+      return;
+    }
+    const res = await api.openDirectory(path);
+    if (!res.ok) this.toast.showError(res.error || 'Could not open folder');
+  }
+
+  protected async onPlanFolder(folderName: string): Promise<void> {
+    const name = folderName.trim();
+    if (!name) return;
+    const folder = await this.planFolder.selectPlanFolder(name);
+    if (!folder) {
+      this.toast.showError('Could not open the plan folder');
+      return;
+    }
+    await this.refreshPlanFolders();
+  }
+
+  protected pickConditionFile(): void {
+    this.conditionFile()?.nativeElement.click();
+  }
+
+  protected pickTideFile(side: PplanTideSide): void {
+    const input = side === 'dep' ? this.tideDepFile() : this.tideArrFile();
+    input?.nativeElement.click();
   }
 
   protected async onConditionDrop(event: DragEvent): Promise<void> {
@@ -832,6 +1023,7 @@ export class PplanComponent {
       if (keepDrafts === null) return;
       this.pplanStore.applyMacs3ConditionSummary(summary, 'memory', { keepDrafts });
       this.pplanStore.updateDraft({ conditionSummarySourceName: file.name });
+      await this.keepSourceCopy(file);
       this.openPanel.set('condition');
       const bits = [
         summary.draftForeM && `FWD ${summary.draftForeM}`,
@@ -885,6 +1077,7 @@ export class PplanComponent {
         imported.push(
           parsed.kind === 'hwlw' ? `${file.name} (HW/LW)` : `${file.name} (hourly)`,
         );
+        await this.keepSourceCopy(file);
       } catch (e) {
         this.toast.showError(
           e instanceof Error ? e.message : `Tide import failed: ${file.name}`,
@@ -1037,20 +1230,30 @@ export class PplanComponent {
     this.pplanStore.updateWaypointRow(ev.id, ev.partial);
   }
 
-  protected readonly outputFolder = computed(
-    () => this.pplan().draft.outputFolderPath.trim(),
-  );
+  protected readonly outputFolder = computed(() => this.planFolder.workingPath());
 
-  protected async pickOutputFolder(): Promise<void> {
-    const api = window.electronAPI;
-    if (!api?.pickDirectory) {
-      this.toast.showError('Output folder picker works in the desktop app');
+  private async keepSourceCopy(file: File): Promise<void> {
+    if (!this.plansRoot()) {
+      this.toast.showError('Choose the P.PLAN folder to keep a copy of this file');
       return;
     }
-    const picked = await api.pickDirectory(this.outputFolder() || undefined);
-    if (!picked) return;
-    this.pplanStore.updateDraft({ outputFolderPath: picked });
-    this.toast.show('Output folder saved', 'success');
+    try {
+      await this.planFolder.archiveFile(file);
+      await this.refreshPlanFolders();
+    } catch {
+      this.toast.showError(`Could not copy ${file.name} into the plan folder`);
+    }
+  }
+
+  private async workingFolderOrToast(): Promise<string> {
+    if (!this.plansRoot()) {
+      this.toast.showError('Choose the P.PLAN folder first');
+      return '';
+    }
+    const folder = await this.planFolder.ensureWorkingFolder();
+    if (!folder) this.toast.showError('Could not create the plan folder');
+    else await this.refreshPlanFolders();
+    return folder;
   }
 
   protected async generateUkc(): Promise<void> {
@@ -1059,12 +1262,14 @@ export class PplanComponent {
       this.toast.showError('Fix Home ↔ ETA port mismatch before generating');
       return;
     }
+    const folder = await this.workingFolderOrToast();
+    if (!folder) return;
     this.generateBusy.set(true);
     try {
       const data = this.state.data();
       const bytes = await this.ukcExcel.build(data);
       const res = await deliverPplanFile(bytes, this.ukcExcel.fileName(data), {
-        folderPath: this.outputFolder(),
+        folderPath: folder,
       });
       if (!res.ok) {
         this.toast.showError(res.error || 'Could not save UKC Excel');
@@ -1092,11 +1297,13 @@ export class PplanComponent {
       );
       return;
     }
+    const folder = await this.workingFolderOrToast();
+    if (!folder) return;
     this.generateBusy.set(true);
     try {
       const bytes = await this.voyageDocx.build(data);
       const res = await deliverPplanFile(bytes, this.voyageDocx.fileName(data), {
-        folderPath: this.outputFolder(),
+        folderPath: folder,
       });
       if (!res.ok) {
         this.toast.showError(res.error || 'Could not save Voyage Plan');

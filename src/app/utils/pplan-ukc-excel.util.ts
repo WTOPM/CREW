@@ -1,9 +1,20 @@
 import type ExcelJS from 'exceljs';
 import type { AppData } from '../models/crew.models';
-import type { PplanUkcLeg, PplanUkcLegInputs } from '../models/pplan.models';
+import type {
+  PplanApprovalSignatureKey,
+  PplanUkcLeg,
+  PplanUkcLegInputs,
+} from '../models/pplan.models';
 import { PPLAN_UKC_SHEET_NAME } from '../models/pplan.paths';
 import { formatPplanUkcLatLon, pplanStaticDraftFromFa } from './pplan-ukc-format.util';
 import { etaPlanArrivalLocal } from './eta-calculator.util';
+import {
+  findPplanApprovalCrew,
+  formatPplanApprovalName,
+  pplanApprovalCrewList,
+  type PplanApprovalRole,
+} from './pplan-approval-crew.util';
+import { pngPixelSize } from './pplan-signature-image.util';
 
 const LEG_COL: Record<PplanUkcLeg, string> = {
   dep: 'H',
@@ -103,11 +114,67 @@ function fillLegInputs(
   setNum(ws, `${col}53`, inputs.requiredUhcM);
 }
 
+/** Name, rank and signature block on the UKC form. */
+const UKC_APPROVAL_LINES: Array<{
+  key: PplanApprovalSignatureKey;
+  role: PplanApprovalRole;
+  nameCell: string;
+  rankCell: string;
+  rankText: string;
+  /** 0-based Excel row of the name line. */
+  row: number;
+}> = [
+  { key: 'prepared', role: 'secondOfficer', nameCell: 'E57', rankCell: 'H57', rankText: '2nd Mate', row: 56 },
+  { key: 'master', role: 'master', nameCell: 'E61', rankCell: 'H61', rankText: 'Master', row: 60 },
+  { key: 'thirdOfficer', role: 'thirdOfficer', nameCell: 'E65', rankCell: 'H65', rankText: '3rd Mate', row: 64 },
+  { key: 'chiefOfficer', role: 'chiefOfficer', nameCell: 'E68', rankCell: 'H68', rankText: 'Chief Mate', row: 67 },
+];
+
+export interface PplanUkcSignatureImage {
+  key: PplanApprovalSignatureKey;
+  png: Uint8Array;
+  heightMm: number;
+}
+
+function fillApprovalBlock(
+  wb: ExcelJS.Workbook,
+  ws: ExcelJS.Worksheet,
+  data: AppData,
+  signatures: readonly PplanUkcSignatureImage[],
+): void {
+  const crew = pplanApprovalCrewList(data);
+  const flags = data.pplanLibrary.draft.approvalSignatures;
+  for (const line of UKC_APPROVAL_LINES) {
+    setCell(ws, line.rankCell, line.rankText);
+    const member = findPplanApprovalCrew(crew, line.role);
+    setCell(ws, line.nameCell, formatPplanApprovalName(member) || null);
+    if (flags?.[line.key] === false) continue;
+    const image = signatures.find((item) => item.key === line.key);
+    const size = image ? pngPixelSize(image.png) : null;
+    if (!image || !size) continue;
+    const heightPx = Math.max(12, Math.round((image.heightMm * 96) / 25.4));
+    const widthPx = Math.max(12, Math.round((heightPx * size.width) / size.height));
+    const imageId = wb.addImage({
+      buffer: image.png as unknown as ExcelJS.Buffer,
+      extension: 'png',
+    });
+    ws.addImage(imageId, {
+      tl: { col: 9.15, row: line.row + 0.15 },
+      ext: { width: Math.min(widthPx, 150), height: heightPx },
+      editAs: 'oneCell',
+    });
+  }
+}
+
 /**
  * Fill unlocked input cells on sheet `2M-0103`. Leaves formulas locked.
  * Mutates the workbook in place.
  */
-export function fillPplanUkcWorkbook(wb: ExcelJS.Workbook, data: AppData): void {
+export function fillPplanUkcWorkbook(
+  wb: ExcelJS.Workbook,
+  data: AppData,
+  signatures: readonly PplanUkcSignatureImage[] = [],
+): void {
   const ws = wb.getWorksheet(PPLAN_UKC_SHEET_NAME) ?? wb.worksheets[0];
   if (!ws) throw new Error('UKC template sheet not found');
 
@@ -154,10 +221,7 @@ export function fillPplanUkcWorkbook(wb: ExcelJS.Workbook, data: AppData): void 
   fillLegInputs(ws, data, 'sea', staticDraft);
   fillLegInputs(ws, data, 'arr', staticDraft);
 
-  // Clear sample signature names (user can fill later / crew pickers next)
-  for (const addr of ['E57', 'H57', 'E61', 'H61', 'E65', 'H65', 'E68', 'H68']) {
-    setCell(ws, addr, null);
-  }
+  fillApprovalBlock(wb, ws, data, signatures);
 }
 
 export function pplanUkcFileName(data: AppData): string {

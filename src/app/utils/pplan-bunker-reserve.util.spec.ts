@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyAppData } from '../data/empty-app-data';
 import { createDefaultPplanLibrary } from '../models/pplan.models';
-import { calcPplanBunkerReserve, resolvePplanBunkerWordValues } from './pplan-bunker-reserve.util';
+import {
+  calcPplanBunkerReserve,
+  pplanBunkerRobFromHeavyFuel,
+  resolvePplanBunkerWordValues,
+} from './pplan-bunker-reserve.util';
 
 function speedsHalfFull() {
   return createEmptyAppData().shipSpeeds.map((row) => {
@@ -82,6 +86,7 @@ describe('pplan bunker reserve §1.2', () => {
     ];
     const bunker = {
       ...createDefaultPplanLibrary().draft.bunkerReserve,
+      activeFuel: 'hs' as const,
       passageKind: 'coastal' as const,
       robHs: '420',
       robLs: '145',
@@ -99,5 +104,22 @@ describe('pplan bunker reserve §1.2', () => {
     expect(word.totalHs).toBe('45');
     expect(word.robHs).toBe('420');
     expect(word.requiredLs).toBe('');
+  });
+
+  it('writes Condition Summary heavy fuel into the selected FO column', () => {
+    const bunker = createDefaultPplanLibrary().draft.bunkerReserve;
+    expect(bunker.activeFuel).toBe('ls');
+    const filled = pplanBunkerRobFromHeavyFuel(bunker, '666', 'overwrite-active');
+    expect(filled.robLs).toBe('666');
+    expect(filled.robHs).toBe('');
+
+    const moved = pplanBunkerRobFromHeavyFuel(
+      { ...filled, activeFuel: 'hs' },
+      '666',
+      'move-to-active',
+      'ls',
+    );
+    expect(moved.robHs).toBe('666');
+    expect(moved.robLs).toBe('');
   });
 });

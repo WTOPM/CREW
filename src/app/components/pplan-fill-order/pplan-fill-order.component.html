@@ -1,0 +1,88 @@
+@if (open()) {
+  <div class="modal-backdrop pplan-fill-backdrop">
+    <div
+      class="modal pplan-fill-modal"
+      role="dialog"
+      aria-labelledby="pplan-fill-title"
+      appClickOutside
+      (appClickOutside)="closed.emit()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pplan-fill__head">
+        <div>
+          <h2 id="pplan-fill-title">Fill order</h2>
+          <p>{{ check().doneRequired }} / {{ check().requiredCount }} required steps · {{ check().percent }}%</p>
+        </div>
+        <button type="button" class="btn btn-ghost" (click)="closed.emit()">Close</button>
+      </header>
+      <div class="pplan-fill__bar" aria-hidden="true">
+        <span [style.width.%]="check().percent"></span>
+      </div>
+
+      <div class="pplan-fill__report" role="status">
+        @if (!check().issues.length) {
+          <p>Plan is filled. UKC Excel and Voyage Plan Word can be generated.</p>
+        } @else {
+          <p>Still needed:</p>
+          <ul>
+            @for (issue of check().issues; track issue) {
+              <li>{{ issue }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <ol class="pplan-fill__list">
+        @for (step of check().steps; track step.id) {
+          <li
+            class="pplan-fill__step"
+            [class.pplan-fill__step--done]="step.status === 'done'"
+            [class.pplan-fill__step--missing]="step.status === 'missing'"
+            [class.pplan-fill__step--mismatch]="step.status === 'mismatch'"
+            [class.pplan-fill__step--review]="step.status === 'review'"
+          >
+            <span class="pplan-fill__n">{{ step.n }}</span>
+            <div class="pplan-fill__body">
+              <div class="pplan-fill__title-row">
+                <strong>{{ step.title }}</strong>
+                <span class="pplan-fill__badge">{{ statusLabel(step) }}</span>
+              </div>
+              <span class="pplan-fill__detail">{{ step.detail }}</span>
+              @if (isDrop(step)) {
+                <div
+                  class="pplan-fill__drop"
+                  [class.pplan-fill__drop--over]="dropOver() === dropKind(step)"
+                  role="button"
+                  tabindex="0"
+                  (click)="onDropClick(step)"
+                  (keydown.enter)="onDropClick(step)"
+                  (keydown.space)="$event.preventDefault(); onDropClick(step)"
+                  (dragover)="onDragOver($event, step)"
+                  (dragleave)="onDragLeave($event, step)"
+                  (drop)="onDrop($event, step)"
+                >
+                  @if (step.action === 'condition') {
+                    {{ filesFor(step) || 'Drop PDF here' }}
+                  } @else {
+                    <span
+                      [class.pplan-fill__on]="tideHeightsLoaded(step)"
+                      [class.pplan-fill__off]="!tideHeightsLoaded(step)"
+                    >
+                      Tide Tables Heights · {{ tideHeightsLoaded(step) ? 'Loaded' : 'Not loaded' }}
+                    </span>
+                  }
+                </div>
+              } @else if (step.action === 'eta') {
+                <a routerLink="/eta" class="pplan-fill__link">Open ETA</a>
+              } @else if (step.action !== 'home') {
+                <button type="button" class="pplan-fill__link" (click)="openStep.emit(step)">
+                  Open
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+}

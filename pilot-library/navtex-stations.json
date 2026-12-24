@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "service": "518 kHz international NAVTEX",
+  "navarea": "I",
+  "sources": [
+    "IMO GMDSS.1/Circ.21 (2017) positions and ranges",
+    "IHO WWNWS13 NAVAREA I Baltic sub-area: Tallinn B1 is F",
+    "Current NAVAREA I broadcasts confirm Tallinn [F], Pinneberg [S], Grimeton [I], Gislövshammar [J]"
+  ],
+  "stations": [
+    { "id": "A", "name": "Svalbard", "lat": 78.057, "lon": 13.610, "rangeNm": 450 },
+    { "id": "B", "name": "Bodø", "lat": 67.269, "lon": 14.423, "rangeNm": 450 },
+    { "id": "C", "name": "Vardø", "lat": 70.371, "lon": 31.097, "rangeNm": 450 },
+    { "id": "D", "name": "Tórshavn", "lat": 62.015, "lon": -6.791, "rangeNm": 300 },
+    { "id": "E", "name": "Niton", "lat": 50.586, "lon": -1.255, "rangeNm": 300 },
+    { "id": "F", "name": "Tallinn", "lat": 59.464, "lon": 24.357, "rangeNm": 250 },
+    { "id": "G", "name": "Cullercoats", "lat": 55.075, "lon": -1.463, "rangeNm": 300 },
+    { "id": "H", "name": "Bjuröklubb", "lat": 64.462, "lon": 21.591, "rangeNm": 300 },
+    { "id": "I", "name": "Grimeton", "lat": 57.105, "lon": 12.389, "rangeNm": 300 },
+    { "id": "J", "name": "Gislövshammar", "lat": 55.490, "lon": 14.315, "rangeNm": 300 },
+    { "id": "K", "name": "Niton", "lat": 50.586, "lon": -1.255, "rangeNm": 300 },
+    { "id": "L", "name": "Rogaland", "lat": 58.649, "lon": 5.610, "rangeNm": 450 },
+    { "id": "M", "name": "Jeløy", "lat": 59.435, "lon": 10.591, "rangeNm": 200 },
+    { "id": "N", "name": "Ørlandet", "lat": 63.662, "lon": 9.547, "rangeNm": 450 },
+    { "id": "O", "name": "Portpatrick", "lat": 54.844, "lon": -5.125, "rangeNm": 300 },
+    { "id": "P", "name": "Netherlands Coastguard", "lat": 52.918, "lon": 4.739, "rangeNm": 250 },
+    { "id": "Q", "name": "Malin Head", "lat": 55.363, "lon": -7.340, "rangeNm": 400 },
+    { "id": "R", "name": "Saudanes", "lat": 66.186, "lon": -18.952, "rangeNm": 450 },
+    { "id": "S", "name": "Pinneberg", "lat": 53.675, "lon": 9.808, "rangeNm": 250 },
+    { "id": "T", "name": "Oostende", "lat": 51.183, "lon": 2.808, "rangeNm": 150 },
+    { "id": "V", "name": "Oostende", "lat": 51.183, "lon": 2.808, "rangeNm": 150 },
+    { "id": "W", "name": "Valentia", "lat": 51.933, "lon": -10.350, "rangeNm": 400 },
+    { "id": "X", "name": "Grindavik", "lat": 63.833, "lon": -22.451, "rangeNm": 450 }
+  ]
+}

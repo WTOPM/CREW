@@ -25,7 +25,18 @@ import { etaPlanArrivalLocal } from '../utils/eta-calculator.util';
 import { EtaStore } from './eta.store';
 import type { Macs3ConditionSummary } from '../utils/pplan-macs3-condition.util';
 import { pplanMidDraftFromFa } from '../utils/pplan-ukc-format.util';
-import { calcPplanBunkerReserve } from '../utils/pplan-bunker-reserve.util';
+import {
+  estimatePplanRollPeriod,
+  formatPplanRollPeriodS,
+} from '../utils/pplan-roll-period.util';
+import {
+  estimatePplanRollAmplitude,
+  formatPplanRollAmplitudeDeg,
+} from '../utils/pplan-roll-amplitude.util';
+import {
+  calcPplanBunkerReserve,
+  pplanBunkerRobFromHeavyFuel,
+} from '../utils/pplan-bunker-reserve.util';
 import {
   createEmptyPplanTideTable,
   pplanTideTableHasData,
@@ -54,6 +65,63 @@ function newCatalogId(): string {
   return `pcat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Write the IS Code roll period and the moderate-weather roll amplitude,
+ * unless the officer typed a value.
+ */
+function withEstimatedRoll(
+  lib: PplanLibrarySettings,
+  force: boolean,
+): PplanLibrarySettings {
+  const loading = lib.draft.loading;
+  const estimate = estimatePplanRollPeriod({
+    gmM: loading.gmCorrectedM,
+    breadthM: lib.vessel.breadthM,
+    lbpM: lib.vessel.lbpM,
+    draftMidM: loading.draftMidM,
+    draftFwdM: lib.draft.ukc.draftFwdM,
+    draftAftM: lib.draft.ukc.draftAftM,
+  });
+  const periodText = estimate.periodS == null ? '' : formatPplanRollPeriodS(estimate.periodS);
+  const currentPeriod = loading.rollingPeriodS.trim();
+  const periodAuto = force || loading.rollingPeriodAuto || !currentPeriod;
+  const nextPeriod = periodAuto ? periodText : currentPeriod;
+  const nextPeriodAuto = periodAuto ? !!periodText : loading.rollingPeriodAuto;
+
+  const amplitudeEstimate = estimatePplanRollAmplitude(nextPeriod);
+  const amplitudeText =
+    amplitudeEstimate.amplitudeDeg == null
+      ? ''
+      : formatPplanRollAmplitudeDeg(amplitudeEstimate.amplitudeDeg);
+  const currentAmplitude = loading.rollingAmplitudeDeg.trim();
+  const amplitudeAuto = force || loading.rollingAmplitudeAuto || !currentAmplitude;
+  const nextAmplitude = amplitudeAuto ? amplitudeText : currentAmplitude;
+  const nextAmplitudeAuto = amplitudeAuto ? !!amplitudeText : loading.rollingAmplitudeAuto;
+
+  if (
+    currentPeriod === nextPeriod &&
+    loading.rollingPeriodAuto === nextPeriodAuto &&
+    currentAmplitude === nextAmplitude &&
+    loading.rollingAmplitudeAuto === nextAmplitudeAuto
+  ) {
+    return lib;
+  }
+
+  return {
+    ...lib,
+    draft: {
+      ...lib.draft,
+      loading: {
+        ...loading,
+        rollingPeriodS: nextPeriod,
+        rollingPeriodAuto: nextPeriodAuto,
+        rollingAmplitudeDeg: nextAmplitude,
+        rollingAmplitudeAuto: nextAmplitudeAuto,
+      },
+    },
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class PplanStore {
   private readonly state = inject(AppStateStore);
@@ -72,10 +140,18 @@ export class PplanStore {
   }
 
   updateVessel(partial: Partial<PplanVesselSettings>, notify: PersistNotify = 'memory'): void {
-    this.patchLibrary((prev) => ({
+    this.patchLibrary((prev) => withEstimatedRoll({
       ...prev,
       vessel: { ...prev.vessel, ...partial },
-    }), notify);
+    }, false), notify);
+  }
+
+  /** Fill an empty or previously estimated §1.5 roll period and amplitude. */
+  syncEstimatedRollPeriod(notify: PersistNotify = 'memory'): void {
+    const prev = this.data().pplanLibrary ?? createDefaultPplanLibrary();
+    const next = withEstimatedRoll(prev, false);
+    if (next === prev) return;
+    this.patchLibrary(() => next, notify);
   }
 
   updatePublications(
@@ -153,10 +229,62 @@ export class PplanStore {
     return true;
   }
 
+  /**
+   * Start a new working plan from a saved one.
+   * Passage, waypoints and UKC route inputs stay. Condition and tide tables are cleared.
+   * Current Home and ETA stay, so the new voyage keeps its own dates.
+   */
+  copyArchiveAsNew(archiveId: string, notify: PersistNotify = 'saved'): boolean {
+    const entry = this.archives().find((a) => a.id === archiveId);
+    if (!entry) return false;
+    const source = structuredClone(entry.draft);
+    const fresh = createDefaultPplanVoyageDraft();
+    const legs = { ...fresh.ukc.legs };
+    for (const leg of ['dep', 'sea', 'arr'] as const) {
+      legs[leg] = { ...source.ukc.legs[leg], tideHeightM: '' };
+    }
+    this.patchLibrary((prev) => ({
+      ...prev,
+      draft: {
+        ...fresh,
+        marsecLevel: source.marsecLevel,
+        libraryDepPortId: source.libraryDepPortId,
+        libraryArrPortId: source.libraryArrPortId,
+        densityFrom: source.densityFrom,
+        densityTo: source.densityTo,
+        ukc: {
+          ...fresh.ukc,
+          densityDep: source.ukc.densityDep,
+          densitySea: source.ukc.densitySea,
+          densityArr: source.ukc.densityArr,
+          legs,
+        },
+        bunkerReserve: {
+          ...fresh.bunkerReserve,
+          passageKind: source.bunkerReserve.passageKind,
+        },
+        waypointList: source.waypointList,
+        passage: source.passage,
+        approvalSignatures: source.approvalSignatures,
+        approvalSignatureLayouts: source.approvalSignatureLayouts,
+        outputFolderPath: prev.draft.outputFolderPath,
+        planFolderName: prev.draft.planFolderName,
+      },
+    }), notify);
+    return true;
+  }
+
   deleteArchive(archiveId: string, notify: PersistNotify = 'saved'): void {
     this.patchLibrary((prev) => ({
       ...prev,
       archives: prev.archives.filter((a) => a.id !== archiveId),
+    }), notify);
+  }
+
+  updatePlansRoot(plansRootPath: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      plansRootPath: plansRootPath.trim(),
     }), notify);
   }
 
@@ -180,7 +308,7 @@ export class PplanStore {
       const draftFwdM = partial.draftFwdM ?? prev.draft.ukc.draftFwdM;
       const draftAftM = partial.draftAftM ?? prev.draft.ukc.draftAftM;
       const mid = pplanMidDraftFromFa(draftFwdM, draftAftM);
-      return {
+      return withEstimatedRoll({
         ...prev,
         draft: {
           ...prev.draft,
@@ -191,7 +319,7 @@ export class PplanStore {
           },
           updatedAt: new Date().toISOString(),
         },
-      };
+      }, false);
     }, notify);
   }
 
@@ -245,28 +373,79 @@ export class PplanStore {
     partial: Partial<PplanLoadingCondition>,
     notify: PersistNotify = 'memory',
   ): void {
-    this.patchLibrary((prev) => ({
-      ...prev,
-      draft: {
-        ...prev.draft,
-        loading: { ...prev.draft.loading, ...partial },
-        updatedAt: new Date().toISOString(),
-      },
-    }), notify);
+    this.patchLibrary((prev) => {
+      const typedPeriod = Object.prototype.hasOwnProperty.call(partial, 'rollingPeriodS');
+      const typedAmplitude = Object.prototype.hasOwnProperty.call(partial, 'rollingAmplitudeDeg');
+      return withEstimatedRoll({
+        ...prev,
+        draft: {
+          ...prev.draft,
+          loading: {
+            ...prev.draft.loading,
+            ...partial,
+            rollingPeriodAuto: typedPeriod ? false : prev.draft.loading.rollingPeriodAuto,
+            rollingAmplitudeAuto: typedAmplitude ? false : prev.draft.loading.rollingAmplitudeAuto,
+          },
+          updatedAt: new Date().toISOString(),
+        },
+      }, false);
+    }, notify);
   }
 
   updateBunkerReserve(
     partial: Partial<PplanBunkerReserve>,
     notify: PersistNotify = 'memory',
   ): void {
-    this.patchLibrary((prev) => ({
-      ...prev,
-      draft: {
-        ...prev.draft,
-        bunkerReserve: { ...prev.draft.bunkerReserve, ...partial },
-        updatedAt: new Date().toISOString(),
-      },
-    }), notify);
+    this.patchLibrary((prev) => {
+      const previousFuel = prev.draft.bunkerReserve.activeFuel;
+      const bunker = { ...prev.draft.bunkerReserve, ...partial };
+      const columnChanged =
+        partial.activeFuel != null && partial.activeFuel !== previousFuel;
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          bunkerReserve: columnChanged
+            ? pplanBunkerRobFromHeavyFuel(
+                bunker,
+                prev.draft.loading.heavyFuelT,
+                'move-to-active',
+                previousFuel,
+              )
+            : bunker,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  /**
+   * A bunker table that was never filled still carries the old High Sulphur default.
+   * Switch that empty table to Low Sulphur. A column the officer already used stays.
+   */
+  adoptLowSulphurDefaultIfBunkerEmpty(notify: PersistNotify = 'memory'): void {
+    const bunker = (this.data().pplanLibrary ?? createDefaultPplanLibrary()).draft.bunkerReserve;
+    const unused =
+      !bunker.requiredHs.trim() &&
+      !bunker.requiredLs.trim() &&
+      !bunker.reserveHs.trim() &&
+      !bunker.reserveLs.trim() &&
+      !bunker.robHs.trim() &&
+      !bunker.robLs.trim();
+    if (!unused || bunker.activeFuel === 'ls') return;
+    this.updateBunkerReserve({ activeFuel: 'ls' }, notify);
+  }
+
+  /** Fill an empty departure ROB from Heavy Fuel already read from the Condition Summary. */
+  syncBunkerRobFromCondition(notify: PersistNotify = 'memory'): void {
+    const prev = this.data().pplanLibrary ?? createDefaultPplanLibrary();
+    const bunker = pplanBunkerRobFromHeavyFuel(
+      prev.draft.bunkerReserve,
+      prev.draft.loading.heavyFuelT,
+      'fill-empty',
+    );
+    if (bunker === prev.draft.bunkerReserve) return;
+    this.updateBunkerReserve(bunker, notify);
   }
 
   /** Recalc writes required + reserve into the active HS/LS column. */
@@ -599,7 +778,7 @@ export class PplanStore {
       const draftMid = keepDrafts
         ? prev.draft.loading.draftMidM
         : summary.draftMidM || prev.draft.loading.draftMidM;
-      return {
+      return withEstimatedRoll({
         ...prev,
         draft: {
           ...prev.draft,
@@ -623,9 +802,14 @@ export class PplanStore {
             freshWaterT: summary.freshWaterT || prev.draft.loading.freshWaterT,
             draftMidM: draftMid,
           },
+          bunkerReserve: pplanBunkerRobFromHeavyFuel(
+            prev.draft.bunkerReserve,
+            summary.heavyFuelT || prev.draft.loading.heavyFuelT,
+            'overwrite-active',
+          ),
           updatedAt: new Date().toISOString(),
         },
-      };
+      }, true);
     }, notify);
   }
 
@@ -643,6 +827,7 @@ export class PplanStore {
           ...fresh,
           passage: prev.draft.passage,
           outputFolderPath: prev.draft.outputFolderPath,
+          planFolderName: prev.draft.planFolderName,
           marsecLevel: prev.draft.marsecLevel,
         },
       };

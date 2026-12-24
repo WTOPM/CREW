@@ -11,6 +11,17 @@ import { pplanTideTableHasData } from '../models/pplan-tide.models';
 import { resolvePplanBunkerWordValues } from './pplan-bunker-reserve.util';
 import { formatPplanMarsecWordText } from './pplan-marsec.util';
 import { pplanShipAirDraftFromData } from './pplan-air-draft.util';
+import { pplanIsoWeekEdition } from './pplan-publications.util';
+import {
+  estimatePplanRollPeriod,
+  pplanVoyageRollPeriodS,
+} from './pplan-roll-period.util';
+import { pplanVoyageRollAmplitudeDeg } from './pplan-roll-amplitude.util';
+import { buildPplanApprovalWrites } from './pplan-approval-crew.util';
+import {
+  insertPplanApprovalSignatures,
+  type PplanVoyageSignatureImage,
+} from './pplan-voyage-signature.util';
 import type { PplanPassageBlock } from '../models/pplan.models';
 import { PPLAN_PASSAGE_CAPS } from '../models/pplan.models';
 
@@ -63,6 +74,33 @@ export function setWordFormTextOccurrence(
   const attrs = m[1].includes('xml:space') ? m[1] : `${m[1]} xml:space="preserve"`;
   const replacedRegion = resultRegion.replace(tRe, `<w:t${attrs}>${safe}</w:t>`);
   return documentXml.slice(0, sepAt) + replacedRegion + documentXml.slice(endAt);
+}
+
+/** Tick or clear the Nth legacy form checkbox with this field name. */
+export function setWordFormCheckboxOccurrence(
+  documentXml: string,
+  fieldName: string,
+  occurrence: number,
+  checked: boolean,
+): string {
+  const nameToken = `<w:name w:val="${fieldName}"/>`;
+  let searchFrom = 0;
+  let found = -1;
+  let nameAt = -1;
+  while (found < occurrence) {
+    nameAt = documentXml.indexOf(nameToken, searchFrom);
+    if (nameAt < 0) return documentXml;
+    found += 1;
+    searchFrom = nameAt + nameToken.length;
+  }
+  const boxAt = documentXml.indexOf('<w:checkBox>', nameAt);
+  const boxEnd = documentXml.indexOf('</w:checkBox>', boxAt);
+  if (boxAt < 0 || boxEnd < 0) return documentXml;
+  const next =
+    checked
+      ? '<w:checkBox><w:sizeAuto/><w:checked w:val="1"/></w:checkBox>'
+      : '<w:checkBox><w:sizeAuto/><w:default w:val="0"/></w:checkBox>';
+  return documentXml.slice(0, boxAt) + next + documentXml.slice(boxEnd + '</w:checkBox>'.length);
 }
 
 function formatTz(hours: number | null | undefined): string {
@@ -303,12 +341,13 @@ function applyFormWrites(xml: string, writes: PplanVoyageFormWrite[]): string {
 }
 
 /**
- * Fill Voyage Plan header, §1.1, loading (§1.5), and §1.25 waypoint list.
+ * Fill Voyage Plan header, §1.1, loading (§1.5), §1.24 approval names, and §1.25 waypoint list.
  * Returns new .docx bytes (does not mutate the template buffer).
  */
 export async function fillPplanVoyagePlanDocx(
   templateBytes: Uint8Array,
   data: AppData,
+  signatures: readonly PplanVoyageSignatureImage[] = [],
 ): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(templateBytes);
   const file = zip.file('word/document.xml');
@@ -383,10 +422,23 @@ export async function fillPplanVoyagePlanDocx(
   }
 
   // §1.5 loading — Text2 occurrences (document order)
+  const rollPeriod = pplanVoyageRollPeriodS(
+    loading.rollingPeriodS,
+    estimatePplanRollPeriod({
+      gmM: loading.gmCorrectedM,
+      breadthM: vessel.breadthM,
+      lbpM: vessel.lbpM,
+      draftMidM: loading.draftMidM,
+      draftFwdM: draft.ukc.draftFwdM,
+      draftAftM: draft.ukc.draftAftM,
+    }),
+  );
   const loadingWrites: PplanVoyageFormWrite[] = [
     { name: 'Text2', occ: 1, value: loading.gmCorrectedM },
     { name: 'Text2', occ: 2, value: loading.cargoMt },
+    { name: 'Text2', occ: 3, value: rollPeriod },
     { name: 'Text2', occ: 4, value: loading.ballastWaterT },
+    { name: 'Text2', occ: 5, value: pplanVoyageRollAmplitudeDeg(loading.rollingAmplitudeDeg, rollPeriod) },
     { name: 'Text2', occ: 6, value: loading.freshWaterT },
     { name: 'Text2', occ: 7, value: loading.bunkersMt },
   ];
@@ -399,6 +451,35 @@ export async function fillPplanVoyagePlanDocx(
     0,
     formatPplanMarsecWordText(draft.marsecLevel || ship.presentMarsecLevel),
   );
+
+  // §1.8 / §1.9 publication lines. Text16 occ 0 is the security text.
+  const pubs = vessel.publications;
+  xml = applyFormWrites(xml, [
+    { name: 'Text16', occ: 1, value: pubs.admiraltySailingDirections },
+    { name: 'Text17', occ: 0, value: pubs.admiraltyListOfLights },
+    { name: 'Text17', occ: 1, value: pubs.admiraltyListOfRadioSignals },
+    { name: 'Text18', occ: 0, value: pubs.navtexAreas },
+    { name: 'Text19', occ: 0, value: pubs.admiraltySailingDirections },
+    { name: 'Text20', occ: 0, value: pubs.admiraltyTideTables },
+    { name: 'Text21', occ: 0, value: pubs.pilotRouteingCharts },
+  ]);
+
+  // §1.19 — Yes on every question, No left clear, current ISO week in the NtM box.
+  const yesBoxes: Array<[string, number]> = [
+    ['Kontrollkästchen3', 0],
+    ['Kontrollkästchen3', 1],
+    ['Kontrollkästchen4', 0],
+    ['Kontrollkästchen3', 2],
+  ];
+  const noBoxes: Array<[string, number]> = [
+    ['Kontrollkästchen5', 0],
+    ['Kontrollkästchen5', 1],
+    ['Kontrollkästchen6', 0],
+    ['Kontrollkästchen5', 2],
+  ];
+  for (const [name, occ] of yesBoxes) xml = setWordFormCheckboxOccurrence(xml, name, occ, true);
+  for (const [name, occ] of noBoxes) xml = setWordFormCheckboxOccurrence(xml, name, occ, false);
+  xml = setWordFormTextOccurrence(xml, 'Text144', 0, pplanIsoWeekEdition());
 
   // §1.21 Tide schedule is the arrival port only. No loaded table means the port has none.
   const arrNoTideTable = draft.arrNoTideTable || !pplanTideTableHasData(draft.tide);
@@ -444,6 +525,10 @@ export async function fillPplanVoyagePlanDocx(
     toPort,
   );
   xml = applyFormWrites(xml, wp.writes);
+
+  // §1.24 — names from the Home crew list, matched by rank.
+  xml = applyFormWrites(xml, buildPplanApprovalWrites(data));
+  xml = await insertPplanApprovalSignatures(zip, xml, signatures);
 
   zip.file('word/document.xml', xml);
   const out = await zip.generateAsync({

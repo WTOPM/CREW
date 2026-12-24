@@ -1,3 +1,19 @@
+.pplan-pub-hint {
+  margin: 0 0 0.65rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.pplan-pub-checks {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
 .pplan-page {
   max-width: 1100px;
   margin: 0 auto;
@@ -106,23 +122,21 @@
 
 .pplan-drop-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.pplan-drop-row--condition {
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  align-items: stretch;
 }
 
 .pplan-drop {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.35rem;
-  min-height: 6.5rem;
-  padding: 1rem 1.15rem;
+  gap: 0.18rem;
+  min-width: 0;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.65rem;
   border: 2px dashed #5eead4;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #f0fdfa;
   cursor: pointer;
   transition:
@@ -145,16 +159,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
 .pplan-drop__badge {
   flex: 0 0 auto;
-  padding: 0.12rem 0.45rem;
+  padding: 0.08rem 0.35rem;
   border-radius: 999px;
   background: #fde68a;
   color: #92400e;
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -166,19 +181,25 @@
 }
 
 .pplan-drop strong {
-  font-size: 1.02rem;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.82rem;
   color: #0f172a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pplan-drop__hint {
-  font-size: 0.88rem;
+  overflow: hidden;
+  font-size: 0.72rem;
   color: #0f766e;
-  word-break: break-word;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pplan-drop--tide .pplan-drop__hint {
   color: #0369a1;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .pplan-drop--missing .pplan-drop__hint {
@@ -186,10 +207,12 @@
 }
 
 .pplan-drop__file {
-  font-size: 0.82rem;
+  overflow: hidden;
+  font-size: 0.7rem;
   font-weight: 700;
   color: #0f172a;
-  word-break: break-word;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pplan-drop:hover,
@@ -268,22 +291,6 @@
 
 .pplan-acc__ports:hover {
   background: #e0f2fe;
-}
-
-.pplan-voyage-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.pplan-voyage-field input {
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0.35rem 0.5rem;
-  font: inherit;
-  background: #f0fdf4;
-  width: 100%;
-  box-sizing: border-box;
 }
 
 .pplan-span2 {
@@ -462,8 +469,176 @@
   background: #f8fafc;
 }
 
-.pplan-acc--generate {
+.pplan-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(12rem, 0.7fr);
+  gap: 0.55rem 0.75rem;
+  align-items: end;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff 100%);
+}
+
+.pplan-path--empty {
+  border-color: #fde68a;
+}
+
+.pplan-path__folder,
+.pplan-path__plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.pplan-path__label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.pplan-path__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.pplan-path__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.pplan-path-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem 0.2rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.45rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.pplan-path-placeholder {
+  padding: 0.15rem 0.35rem;
+  color: #b45309;
+  opacity: 0.55;
+  font-size: 0.88rem;
+  font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace;
+}
+
+.pplan-path-sep {
+  color: #d97706;
+  font-weight: 700;
+}
+
+.pplan-path-seg {
+  margin: 0;
+  padding: 0.22rem 0.5rem;
+  border: 1px solid #fde68a;
+  border-radius: 7px;
+  background: #fffbeb;
+  color: #78350f;
+  font: inherit;
+  font-size: 0.82rem;
+  font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace;
+  cursor: pointer;
+}
+
+.pplan-path-seg--last {
+  border-color: #fbbf24;
+  background: #fff7ed;
+  font-weight: 650;
+  color: #9a3412;
+}
+
+.pplan-path-folder-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.45rem;
+  min-height: 2.45rem;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #b45309;
+  cursor: pointer;
+}
+
+.pplan-path-select {
+  min-height: 2.45rem;
+  width: 100%;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+
+.pplan-gen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.pplan-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pplan-icon-btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.pplan-icon-btn--check {
+  color: #0f766e;
   border-color: #5eead4;
+  background: #f0fdfa;
+}
+
+.pplan-icon-btn--excel {
+  color: #166534;
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.pplan-icon-btn--word {
+  color: #1d4ed8;
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.pplan-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .pplan-path {
+    grid-template-columns: 1fr;
+  }
 }
 
 .pplan-gen-folder {
@@ -604,6 +779,25 @@
   cursor: pointer;
 }
 
+.pplan-voyage-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.pplan-voyage-strip strong {
+  display: block;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pplan-voyage-meta {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -703,14 +897,10 @@
 }
 
 @media (max-width: 800px) {
-  .pplan-drop-row,
+  .pplan-voyage-strip,
   .pplan-voyage-meta,
   .pplan-shared-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pplan-drop-row--condition {
-    grid-template-columns: 1fr;
   }
 
   .pplan-span2 {
@@ -722,7 +912,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 720px) {
   .pplan-drop-row {
     grid-template-columns: 1fr;
   }

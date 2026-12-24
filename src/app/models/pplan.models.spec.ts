@@ -38,12 +38,27 @@ describe('pplan.models', () => {
     expect(n.draft.tideDep.days).toEqual([]);
     expect(n.draft.depNoTideTable).toBe(false);
     expect(n.draft.arrNoTideTable).toBe(false);
-    expect(n.draft.bunkerReserve.activeFuel).toBe('hs');
+    expect(n.draft.approvalSignatures).toEqual({
+      prepared: true,
+      master: true,
+      chiefOfficer: true,
+      secondOfficer: true,
+      thirdOfficer: true,
+    });
+    expect(n.draft.approvalSignatureLayouts.prepared).toEqual({
+      heightMm: 7,
+      offsetXMm: 0,
+      offsetYMm: 0,
+    });
+    expect(n.draft.approvalSignatureLayouts.master).toEqual(n.draft.approvalSignatureLayouts.prepared);
+    expect(n.draft.bunkerReserve.activeFuel).toBe('ls');
     expect(n.draft.bunkerReserve.passageKind).toBe('ocean');
     expect(n.draft.bunkerReserve.robHs).toBe('');
     expect(n.draft.marsecLevel).toBe('1');
     expect(n.draft.libraryDepPortId).toBe('');
     expect(n.archives).toEqual([]);
+    expect(n.plansRootPath).toBe('');
+    expect(n.draft.planFolderName).toBe('');
   });
 
   it('keeps one P.PLAN archive per snapshot id', () => {
@@ -57,6 +72,46 @@ describe('pplan.models', () => {
     });
     expect(n.archives.map((a) => a.snapshotId)).toEqual(['snap-1', 'snap-2']);
     expect(n.archives[0]?.portName).toBe('Alger');
+  });
+
+  it('keeps an unchecked §1.24 signature flag', () => {
+    const n = normalizePplanLibrary({
+      draft: { approvalSignatures: { master: false } },
+    });
+    expect(n.draft.approvalSignatures.master).toBe(false);
+    expect(n.draft.approvalSignatures.prepared).toBe(true);
+  });
+
+  it('clamps each signature size and offset, and keeps a shared layout for older voyages', () => {
+    const shared = normalizePplanLibrary({
+      draft: { approvalSignatureLayout: { heightMm: 40, offsetXMm: -80, offsetYMm: 1.26 } },
+    });
+    expect(shared.draft.approvalSignatureLayouts.master).toEqual({
+      heightMm: 18,
+      offsetXMm: -30,
+      offsetYMm: 1.3,
+    });
+    expect(shared.draft.approvalSignatureLayouts.prepared).toEqual(shared.draft.approvalSignatureLayouts.master);
+
+    const n = normalizePplanLibrary({
+      draft: {
+        approvalSignatureLayouts: {
+          master: { heightMm: 9, offsetXMm: 1.26, offsetYMm: -2 },
+          prepared: { heightMm: 40, offsetXMm: -80, offsetYMm: 0 },
+        },
+      },
+    });
+    expect(n.draft.approvalSignatureLayouts.master).toEqual({
+      heightMm: 9,
+      offsetXMm: 1.3,
+      offsetYMm: -2,
+    });
+    expect(n.draft.approvalSignatureLayouts.prepared).toEqual({
+      heightMm: 18,
+      offsetXMm: -30,
+      offsetYMm: 0,
+    });
+    expect(n.draft.approvalSignatureLayouts.chiefOfficer.heightMm).toBe(7);
   });
 
   it('preserves filled UKC leg fields', () => {
