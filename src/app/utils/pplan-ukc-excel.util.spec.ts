@@ -65,4 +65,87 @@ describe('pplan-ukc-excel.util', () => {
     expect(ws.getCell('H68').value).toBe('Chief Mate');
     expect(ws.getImages().length).toBe(before + 1);
   });
+
+  it('writes the UKC name and can sign UKC while the Voyage Plan line stays unsigned', async () => {
+    const template = readFileSync(
+      resolve(process.cwd(), 'public/templates/pplan/2M-0103_UKC_Calculation.xlsx'),
+    );
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(template as unknown as ExcelJS.Buffer);
+    const before = (wb.getWorksheet('2M-0103') ?? wb.worksheets[0]!).getImages().length;
+    const data = createEmptyAppData();
+    data.crew = [
+      member({
+        id: '2o',
+        familyName: 'MAKAR',
+        givenNames: 'Maksym',
+        rank: '2nd Off',
+        onDepartureList: true,
+      }),
+    ];
+    data.pplanLibrary.draft.approvalSignatures.prepared = false;
+    data.pplanLibrary.draft.ukcApprovalSignatures.prepared = true;
+
+    fillPplanUkcWorkbook(wb, data, [{ key: 'prepared', png: PNG_1X1, heightMm: 7 }]);
+    const ws = wb.getWorksheet('2M-0103') ?? wb.worksheets[0]!;
+    expect(ws.getCell('E57').value).toBe('MAKAR Maksym');
+    expect(ws.getImages().length).toBe(before + 1);
+
+    data.pplanLibrary.draft.ukcApprovalSignatures.prepared = false;
+    const unsigned = new ExcelJS.Workbook();
+    await unsigned.xlsx.load(template as unknown as ExcelJS.Buffer);
+    const unsignedBefore = (unsigned.getWorksheet('2M-0103') ?? unsigned.worksheets[0]!).getImages().length;
+    fillPplanUkcWorkbook(unsigned, data, [{ key: 'prepared', png: PNG_1X1, heightMm: 7 }]);
+    const unsignedWs = unsigned.getWorksheet('2M-0103') ?? unsigned.worksheets[0]!;
+    expect(unsignedWs.getCell('E57').value).toBe('MAKAR Maksym');
+    expect(unsignedWs.getImages().length).toBe(unsignedBefore);
+  });
+
+  it('writes ship length into LOA and LBP, and stern-to-mast into the highest-point cell', async () => {
+    const template = readFileSync(
+      resolve(process.cwd(), 'public/templates/pplan/2M-0103_UKC_Calculation.xlsx'),
+    );
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(template as unknown as ExcelJS.Buffer);
+    const data = createEmptyAppData();
+    data.pplanLibrary.vessel.loaM = '170.15';
+    data.pplanLibrary.vessel.breadthM = '25.19';
+    data.pplanLibrary.vessel.lbpM = '160.70';
+    data.pplanLibrary.vessel.aftDraftToHighestM = '13.65';
+    data.pplanLibrary.draft.ukc.draftFwdM = '8.47';
+    data.pplanLibrary.draft.ukc.draftAftM = '8.78';
+    fillPplanUkcWorkbook(wb, data, []);
+    const ws = wb.getWorksheet('2M-0103') ?? wb.worksheets[0]!;
+    expect(ws.getCell('I7').value).toBe(170.15);
+    expect(ws.getCell('A10').value).toBe(160.7);
+    expect(ws.getCell('I10').value).toBe(13.65);
+  });
+
+  it('moves a UKC signature when the line offset is set', async () => {
+    const template = readFileSync(
+      resolve(process.cwd(), 'public/templates/pplan/2M-0103_UKC_Calculation.xlsx'),
+    );
+    const base = new ExcelJS.Workbook();
+    await base.xlsx.load(template as unknown as ExcelJS.Buffer);
+    const moved = new ExcelJS.Workbook();
+    await moved.xlsx.load(template as unknown as ExcelJS.Buffer);
+    const data = createEmptyAppData();
+    data.crew = [
+      member({
+        id: '2o',
+        familyName: 'MAKAR',
+        givenNames: 'Maksym',
+        rank: '2nd Off',
+        onDepartureList: true,
+      }),
+    ];
+    fillPplanUkcWorkbook(base, data, [{ key: 'prepared', png: PNG_1X1, heightMm: 7 }]);
+    fillPplanUkcWorkbook(moved, data, [
+      { key: 'prepared', png: PNG_1X1, heightMm: 7, offsetXMm: 4, offsetYMm: 3 },
+    ]);
+    const baseImage = (base.getWorksheet('2M-0103') ?? base.worksheets[0]!).getImages().at(-1)!;
+    const movedImage = (moved.getWorksheet('2M-0103') ?? moved.worksheets[0]!).getImages().at(-1)!;
+    expect(movedImage.range.tl.col).toBeGreaterThan(baseImage.range.tl.col);
+    expect(movedImage.range.tl.row).toBeGreaterThan(baseImage.range.tl.row);
+  });
 });

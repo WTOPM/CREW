@@ -11,13 +11,36 @@
       <header class="pplan-sign-modal__head">
         <div>
           <h3 id="pplan-sign-title">Signatures</h3>
-          <p>Voyage Plan §1.24. Choose a line, then set that signature on its own.</p>
+          <p>Each line keeps its own size and position for that person, including Prepared by and 2nd Officer.</p>
         </div>
         <button type="button" class="btn btn-ghost" (click)="onClose()">Close</button>
       </header>
 
+      <div class="pplan-sign-tabs" role="tablist" aria-label="Document">
+        <button
+          type="button"
+          role="tab"
+          class="pplan-sign-tab"
+          [class.pplan-sign-tab--on]="docTab() === 'plan'"
+          [attr.aria-selected]="docTab() === 'plan'"
+          (click)="setDoc('plan')"
+        >
+          Voyage Plan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="pplan-sign-tab"
+          [class.pplan-sign-tab--on]="docTab() === 'ukc'"
+          [attr.aria-selected]="docTab() === 'ukc'"
+          (click)="setDoc('ukc')"
+        >
+          UKC
+        </button>
+      </div>
+
       <div class="pplan-sign-modal__body">
-        <section class="pplan-sign-list" aria-label="Approval lines">
+        <section class="pplan-sign-list" [attr.aria-label]="docTitle() + ' signature lines'">
           @for (row of rows(); track row.key) {
             <div
               class="pplan-sign-row"
@@ -29,8 +52,23 @@
               (keydown.enter)="select(row.key)"
               (keydown.space)="$event.preventDefault(); select(row.key)"
             >
+              <span class="pplan-sign-row__role">{{ row.role }}</span>
+              <select
+                class="pplan-sign-row__crew"
+                [class.pplan-sign-row__crew--empty]="!row.crewId"
+                [ngModel]="row.crewId"
+                [attr.aria-label]="'Crew for ' + row.role"
+                (click)="$event.stopPropagation()"
+                (keydown)="$event.stopPropagation()"
+                (ngModelChange)="onCrew(row.key, $event)"
+              >
+                <option value="">Choose crew…</option>
+                @for (member of crewOptions(); track member.id) {
+                  <option [value]="member.id">{{ crewLabel(member) }}</option>
+                }
+              </select>
               <label
-                class="pplan-sign-row__check"
+                class="pplan-sign-check"
                 (click)="$event.stopPropagation()"
                 (keydown)="$event.stopPropagation()"
               >
@@ -38,35 +76,26 @@
                   type="checkbox"
                   [checked]="row.checked"
                   [disabled]="!row.present"
-                  [attr.aria-label]="'Insert ' + row.role + ' signature'"
-                  (change)="onSignature(row.key, $any($event.target).checked)"
+                  [attr.aria-label]="'Sign ' + row.role + ' on ' + docTitle()"
+                  (change)="onSigned(row.key, $any($event.target).checked)"
                 />
+                <span class="pplan-sign-check__box" aria-hidden="true"></span>
+                <span class="pplan-sign-check__text">Sign</span>
               </label>
-              <span class="pplan-sign-row__text">
-                <span class="pplan-sign-row__role">{{ row.role }}</span>
-                <span class="pplan-sign-row__name">{{ row.name }}</span>
-                <span class="pplan-sign-row__meta">{{ layoutSummary(row.layout) }}</span>
-              </span>
-              @if (row.crewId && previewUrls()[row.crewId]; as src) {
-                <img class="pplan-sign-row__thumb" [src]="src" alt="" />
-              } @else {
-                <span class="pplan-sign-row__thumb pplan-sign-row__thumb--empty"></span>
-              }
             </div>
           }
         </section>
 
         <section class="pplan-sign-editor">
           <div class="pplan-sign-editor__title">
-            {{ selectedRow().role }}
-            <span>{{ selectedRow().name }}</span>
+            <strong>{{ selectedRow().role }}</strong>
+            <span>{{ docTitle() }} · {{ selectedRow().name }}</span>
           </div>
 
           <div class="pplan-sign-preview" aria-label="Signature placement preview">
-            <div class="pplan-sign-preview__label">{{ selectedRow().role }}</div>
             <div class="pplan-sign-preview__line">
               <span class="pplan-sign-preview__name">{{ selectedRow().name }}</span>
-              @if (previewSrc()) {
+              @if (previewSrc() && selectedRow().checked) {
                 <img
                   class="pplan-sign-preview__mark"
                   [src]="previewSrc()"
@@ -75,7 +104,7 @@
                   [style.right]="previewRight()"
                   [style.top]="previewTop()"
                 />
-              } @else {
+              } @else if (selectedRow().checked) {
                 <span
                   class="pplan-sign-preview__mark pplan-sign-preview__mark--sample"
                   [style.height]="previewHeight()"
@@ -85,72 +114,60 @@
               }
             </div>
             <div class="pplan-sign-preview__dash"></div>
-            <p class="pplan-sign-preview__hint">Preview is enlarged. Word uses the millimetre values below.</p>
           </div>
 
           <div class="pplan-sign-controls">
             <div class="pplan-sign-size">
-              <span class="pplan-sign-controls__label">Size</span>
-              <div class="pplan-sign-stepper">
-                <button type="button" class="btn btn-secondary" (click)="bumpHeight(-0.5)" aria-label="Smaller">−</button>
-                <label class="pplan-sign-field">
-                  <input
-                    type="text"
-                    [appDecimalStep]="0.5"
-                    [appDecimalStepMin]="heightRange.min"
-                    [appDecimalStepMax]="heightRange.max"
-                    [appDecimalStepButtons]="false"
-                    [ngModel]="layout().heightMm"
-                    (ngModelChange)="onLayout({ heightMm: $event })"
-                  />
-                  <span>mm</span>
-                </label>
-                <button type="button" class="btn btn-secondary" (click)="bumpHeight(0.5)" aria-label="Larger">+</button>
-              </div>
+              <span>Size</span>
+              <button type="button" class="btn btn-secondary" (click)="bumpHeight(-0.5)" aria-label="Smaller">−</button>
+              <input
+                type="text"
+                aria-label="Signature height, millimetres"
+                [appDecimalStep]="0.5"
+                [appDecimalStepMin]="heightRange.min"
+                [appDecimalStepMax]="heightRange.max"
+                [appDecimalStepButtons]="false"
+                [ngModel]="layout().heightMm"
+                (ngModelChange)="onLayout({ heightMm: $event })"
+              />
+              <span>mm</span>
+              <button type="button" class="btn btn-secondary" (click)="bumpHeight(0.5)" aria-label="Larger">+</button>
             </div>
 
             <div class="pplan-sign-place">
               <div class="pplan-sign-nudge" aria-label="Signature offset">
-                <span class="pplan-sign-controls__label">Position</span>
                 <button type="button" class="btn btn-secondary pplan-sign-nudge__up" (click)="nudge('offsetYMm', -0.5)">Up</button>
                 <button type="button" class="btn btn-secondary" (click)="nudge('offsetXMm', -0.5)">Left</button>
                 <button type="button" class="btn btn-ghost" (click)="resetSelected()">Reset</button>
                 <button type="button" class="btn btn-secondary" (click)="nudge('offsetXMm', 0.5)">Right</button>
                 <button type="button" class="btn btn-secondary pplan-sign-nudge__down" (click)="nudge('offsetYMm', 0.5)">Down</button>
               </div>
-
               <div class="pplan-sign-offsets">
                 <label>
-                  <span class="pplan-sign-offsets__arrows" aria-hidden="true">← →</span>
-                  <span class="pplan-sign-field">
-                    <input
-                      type="text"
-                      aria-label="Left and right offset, millimetres"
-                      [appDecimalStep]="0.5"
-                      [appDecimalStepMin]="offsetRange.min"
-                      [appDecimalStepMax]="offsetRange.max"
-                      [appDecimalStepButtons]="false"
-                      [ngModel]="layout().offsetXMm"
-                      (ngModelChange)="onLayout({ offsetXMm: $event })"
-                    />
-                    <span>mm</span>
-                  </span>
+                  X
+                  <input
+                    type="text"
+                    aria-label="Left and right offset, millimetres"
+                    [appDecimalStep]="0.5"
+                    [appDecimalStepMin]="offsetRange.min"
+                    [appDecimalStepMax]="offsetRange.max"
+                    [appDecimalStepButtons]="false"
+                    [ngModel]="layout().offsetXMm"
+                    (ngModelChange)="onLayout({ offsetXMm: $event })"
+                  />
                 </label>
                 <label>
-                  <span class="pplan-sign-offsets__arrows" aria-hidden="true">↓ ↑</span>
-                  <span class="pplan-sign-field">
-                    <input
-                      type="text"
-                      aria-label="Down and up offset, millimetres"
-                      [appDecimalStep]="0.5"
-                      [appDecimalStepMin]="offsetRange.min"
-                      [appDecimalStepMax]="offsetRange.max"
-                      [appDecimalStepButtons]="false"
-                      [ngModel]="layout().offsetYMm"
-                      (ngModelChange)="onLayout({ offsetYMm: $event })"
-                    />
-                    <span>mm</span>
-                  </span>
+                  Y
+                  <input
+                    type="text"
+                    aria-label="Down and up offset, millimetres"
+                    [appDecimalStep]="0.5"
+                    [appDecimalStepMin]="offsetRange.min"
+                    [appDecimalStepMax]="offsetRange.max"
+                    [appDecimalStepButtons]="false"
+                    [ngModel]="layout().offsetYMm"
+                    (ngModelChange)="onLayout({ offsetYMm: $event })"
+                  />
                 </label>
               </div>
             </div>
@@ -160,7 +177,7 @@
               <button type="button" class="btn btn-ghost" (click)="resetAll()">Reset all</button>
             </div>
           </div>
-          <p class="pplan-sign-keys">Arrow keys move the selected signature. Hold Shift for 1 mm steps.</p>
+          <p class="pplan-sign-keys">Arrows move the signature. Shift moves 1 mm.</p>
         </section>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import type { CrewMember } from '../models/crew.models';
 import type { EtaImportedRoute, EtaPlan } from '../models/eta.models';
+import { etaPlanArrivalLocal } from './eta-calculator.util';
 import type { PplanPilotPort } from '../models/pplan-pilot-library.models';
 import { pplanTideTableHasData, type PplanTideTable } from '../models/pplan-tide.models';
 import {
@@ -17,10 +18,13 @@ import {
 import type { ShipInfo } from '../models/crew.models';
 import type { ShipSpeedTable } from '../models/ship-speeds.models';
 import {
-  findPplanApprovalCrew,
   formatPplanApprovalName,
+  resolvePplanApprovalCrew,
 } from './pplan-approval-crew.util';
 import { pplanTideStationMatchesPort } from './pplan-totaltide.util';
+import { pplanShipLengthUsable } from './pplan-hull-length.util';
+import { pplanSquatDraftM } from './pplan-squat.util';
+import { pplanEnvironmentalGaps } from './pplan-environmental.util';
 
 export type PplanFillStepStatus = 'done' | 'missing' | 'mismatch' | 'review';
 
@@ -37,6 +41,7 @@ export type PplanFillStepAction =
   | 'ukc'
   | 'passage'
   | 'waypoints'
+  | 'environmental'
   | 'crew';
 
 export interface PplanFillStep {
@@ -72,7 +77,7 @@ export interface PplanFillCheckInput {
     | 'dateOfArrival'
     | 'heightKeelToMastTop'
   >;
-  eta: Pick<EtaPlan, 'fromPort' | 'toPort' | 'departureDate' | 'arrivalDate'>;
+  eta: EtaPlan;
   route: EtaImportedRoute | null;
   draft: PplanVoyageDraft;
   vessel: PplanVesselSettings;
@@ -145,13 +150,17 @@ function conditionGaps(ukc: PplanUkcVoyageBlock, loading: PplanLoadingCondition)
 function vesselGaps(
   vessel: PplanVesselSettings,
   heightKeelToMastTop: string,
+  draftM: string,
 ): string[] {
   const gaps: string[] = [];
   if (!text(vessel.loaM)) gaps.push('length');
   if (!text(vessel.breadthM)) gaps.push('breadth');
   if (!text(vessel.lbpM)) gaps.push('LBP');
+  else if (!pplanShipLengthUsable(vessel.lbpM, vessel.loaM, vessel.breadthM, draftM)) {
+    gaps.push('LBP');
+  }
   if (!text(heightKeelToMastTop)) gaps.push('mast height');
-  if (!text(vessel.aftDraftToHighestM)) gaps.push('air draft');
+  if (!text(vessel.aftDraftToHighestM)) gaps.push('stern to mast');
   if (!text(vessel.fwAllowanceMm)) gaps.push('fresh water allowance');
   return gaps;
 }
@@ -185,13 +194,14 @@ function bunkerGaps(bunker: PplanBunkerReserve): string[] {
   return gaps;
 }
 
-function crewGaps(crew: readonly CrewMember[]): string[] {
+function crewGaps(crew: readonly CrewMember[], draft: PplanVoyageDraft): string[] {
+  const ids = draft.approvalCrewIds;
   const gaps: string[] = [];
-  if (!formatPplanApprovalName(findPplanApprovalCrew(crew, 'master'))) gaps.push('Master');
-  if (!formatPplanApprovalName(findPplanApprovalCrew(crew, 'chiefOfficer'))) {
+  if (!formatPplanApprovalName(resolvePplanApprovalCrew(crew, 'master', ids))) gaps.push('Master');
+  if (!formatPplanApprovalName(resolvePplanApprovalCrew(crew, 'chiefOfficer', ids))) {
     gaps.push('Chief Officer');
   }
-  if (!formatPplanApprovalName(findPplanApprovalCrew(crew, 'secondOfficer'))) {
+  if (!formatPplanApprovalName(resolvePplanApprovalCrew(crew, 'secondOfficer', ids))) {
     gaps.push('2nd Officer');
   }
   return gaps;
@@ -218,17 +228,21 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
   const depPort = text(ship.portOfCall);
   const arrPort = text(ship.nextPortOfCall);
   const depDate = text(eta.departureDate) || text(ship.dateOfDeparture);
-  const arrDate = text(eta.arrivalDate) || text(ship.dateOfArrival);
+  const arrDate = etaPlanArrivalLocal(eta)?.dateIso || text(eta.arrivalDate);
   const etaFrom = text(eta.fromPort);
   const etaTo = text(eta.toPort);
   const routeCount = input.route?.points?.length ?? 0;
 
+  const voyageMissing = !text(ship.voyageNumber);
   const homeMissing: string[] = [];
-  if (!text(ship.voyageNumber)) homeMissing.push('voyage number');
   if (!depPort) homeMissing.push('departure port');
   if (!arrPort) homeMissing.push('arrival port');
   if (!depDate) homeMissing.push('departure date');
   if (!arrDate) homeMissing.push('arrival date');
+  const voyageHomeMissing = [
+    ...(voyageMissing ? ['voyage number'] : []),
+    ...homeMissing,
+  ];
 
   let etaStatus: PplanFillStepStatus = 'done';
   let etaDetail = `${etaFrom} → ${etaTo}`;
@@ -253,7 +267,12 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
   const depTide = tideStep(draft.tideDep, draft.depNoTideTable, depPort, 'Departure');
   const arrTide = tideStep(draft.tide, draft.arrNoTideTable, arrPort, 'Arrival');
 
-  const vesselMissing = vesselGaps(input.vessel, ship.heightKeelToMastTop);
+  const draftM = pplanSquatDraftM(draft.ukc.draftFwdM, draft.ukc.draftAftM, draft.loading.draftMidM);
+  const vesselMissing = vesselGaps(
+    input.vessel,
+    ship.heightKeelToMastTop,
+    draftM != null ? String(draftM) : '',
+  );
   const libraryMissing: string[] = [];
   if (!input.matchedDep) libraryMissing.push(depPort || 'departure port');
   if (!input.matchedArr) libraryMissing.push(arrPort || 'arrival port');
@@ -261,21 +280,29 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
   const bunkerMissing = bunkerGaps(draft.bunkerReserve);
   const ukcMissing = ukcGaps(draft.ukc, input.speeds, routeCount);
   const passageEmpty = emptyPassage(draft.passage);
+  const environmentalGaps = pplanEnvironmentalGaps(draft.environmental);
   const waypointCount = draft.waypointList.rows.length;
-  const crewMissing = crewGaps(input.crew);
-  const thirdMissing = !formatPplanApprovalName(findPplanApprovalCrew(input.crew, 'thirdOfficer'));
+  const crewMissing = crewGaps(input.crew, draft);
+  const thirdMissing = !formatPplanApprovalName(
+    resolvePplanApprovalCrew(input.crew, 'thirdOfficer', draft.approvalCrewIds),
+  );
 
   const steps: PplanFillStep[] = [
     step(1, {
       id: 'home',
       title: 'Home voyage',
-      detail: homeMissing.length
-        ? `Missing ${homeMissing.join(', ')}`
+      detail: voyageHomeMissing.length
+        ? `Missing ${voyageHomeMissing.join(', ')}`
         : `${text(ship.voyageNumber)} · ${depPort} → ${arrPort}`,
-      status: homeMissing.length ? 'missing' : 'done',
+      status: voyageHomeMissing.length ? 'missing' : 'done',
       required: true,
       action: 'home',
-      todo: homeMissing.length ? `Enter on Home: ${homeMissing.join(', ')}` : '',
+      todo: [
+        voyageMissing ? 'Enter the voyage number on P.PLAN' : '',
+        homeMissing.length ? `Enter on Home: ${homeMissing.join(', ')}` : '',
+      ]
+        .filter(Boolean)
+        .join('. '),
     }),
     step(2, {
       id: 'etaPorts',
@@ -334,7 +361,7 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
     step(8, {
       id: 'vessel',
       title: 'Vessel particulars',
-      detail: vesselMissing.length ? `Missing ${vesselMissing.join(', ')}` : 'LOA, breadth, LBP, air draft',
+      detail: vesselMissing.length ? `Missing ${vesselMissing.join(', ')}` : 'LOA, breadth, LBP, stern to mast',
       status: vesselMissing.length ? 'missing' : 'done',
       required: true,
       action: 'settings',
@@ -379,6 +406,15 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
       todo: ukcMissing.length ? `Fill UKC ${ukcMissing.join('; ')}` : '',
     }),
     step(13, {
+      id: 'environmental',
+      title: 'Environmental considerations',
+      detail: environmentalGaps.length ? environmentalGaps.join('; ') : 'Selected zones have enter and leave times',
+      status: environmentalGaps.length ? 'review' : 'done',
+      required: false,
+      action: 'environmental',
+      todo: environmentalGaps.length ? `Fill §1.12: ${environmentalGaps.join('; ')}` : '',
+    }),
+    step(14, {
       id: 'passage',
       title: 'Passage tables',
       detail: passageEmpty.length ? `Empty: ${passageEmpty.join(', ')}` : 'Reporting to anchorages filled',
@@ -389,7 +425,7 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
         ? `Add ${passageEmpty.join(', ').toLowerCase()} if this voyage has them`
         : '',
     }),
-    step(14, {
+    step(15, {
       id: 'waypoints',
       title: 'Waypoint list',
       detail: waypointCount
@@ -402,7 +438,7 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
       action: 'waypoints',
       todo: waypointCount ? '' : 'Load the waypoint list from the route',
     }),
-    step(15, {
+    step(16, {
       id: 'crew',
       title: 'Approval crew',
       detail: crewMissing.length
@@ -414,7 +450,7 @@ export function buildPplanFillCheck(input: PplanFillCheckInput): PplanFillCheck 
       required: true,
       action: 'crew',
       todo: crewMissing.length
-        ? `Add ${crewMissing.join(', ')} on the Home crew list`
+        ? `Choose ${crewMissing.join(', ')} from the crew list`
         : thirdMissing
           ? 'Add 3rd Officer if the ship has one'
           : '',

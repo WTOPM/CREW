@@ -15,29 +15,53 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
 import { DecimalStepDirective } from '../../directives/decimal-step.directive';
 import {
   createDefaultPplanApprovalSignatureLayout,
-  createDefaultPplanApprovalSignatureLayouts,
   normalizePplanApprovalSignatureLayout,
-  normalizePplanApprovalSignatureLayouts,
   PPLAN_SIGNATURE_HEIGHT_MM,
   PPLAN_SIGNATURE_OFFSET_MM,
   type PplanApprovalSignatureFlags,
   type PplanApprovalSignatureKey,
   type PplanApprovalSignatureLayout,
-  type PplanApprovalSignatureLayouts,
-  type PplanVoyageDraft,
 } from '../../models/pplan.models';
+import { pplanSignatureLayoutForCrew } from '../../utils/pplan-signature-layout.util';
 import { AppStateStore } from '../../services/app-state.store';
 import { CrewSignatureService } from '../../services/crew-signature.service';
 import { PplanStore } from '../../services/pplan.store';
 import { StorageService } from '../../services/storage.service';
+import type { CrewMember } from '../../models/crew.models';
 import {
-  findPplanApprovalCrew,
   formatPplanApprovalName,
   pplanApprovalCrewList,
+  resolvePplanApprovalCrew,
 } from '../../utils/pplan-approval-crew.util';
+import { acquireModalScrollLock, releaseModalScrollLock } from '../../utils/modal-scroll-lock.util';
 
 /** Screen preview: 1 mm of placement is shown larger so the nudge is visible. */
 const PREVIEW_PX_PER_MM = 4;
+
+type SignatureDoc = 'plan' | 'ukc';
+
+const PLAN_KEYS: readonly PplanApprovalSignatureKey[] = [
+  'prepared',
+  'master',
+  'chiefOfficer',
+  'secondOfficer',
+  'thirdOfficer',
+];
+
+const UKC_KEYS: readonly PplanApprovalSignatureKey[] = [
+  'prepared',
+  'master',
+  'chiefOfficer',
+  'thirdOfficer',
+];
+
+const ROLE_LABEL: Record<PplanApprovalSignatureKey, string> = {
+  prepared: 'Prepared by',
+  master: 'Master',
+  chiefOfficer: '1st Officer',
+  secondOfficer: '2nd Officer',
+  thirdOfficer: '3rd Officer',
+};
 
 @Component({
   selector: 'app-pplan-signature-modal',
@@ -58,39 +82,36 @@ export class PplanSignatureModalComponent implements OnDestroy {
   protected readonly offsetRange = PPLAN_SIGNATURE_OFFSET_MM;
   protected readonly previewUrls = signal<Record<string, string>>({});
   protected readonly selectedKey = signal<PplanApprovalSignatureKey>('prepared');
+  protected readonly docTab = signal<SignatureDoc>('plan');
 
   protected readonly draft = computed(() => this.storage.pplanLibrary().draft);
-  protected readonly layouts = computed(() => {
-    const raw = this.draft() as PplanVoyageDraft & { approvalSignatureLayout?: unknown };
-    return normalizePplanApprovalSignatureLayouts(
-      raw.approvalSignatureLayouts,
-      raw.approvalSignatureLayout,
-    );
-  });
+  protected readonly crewOptions = computed(() => pplanApprovalCrewList(this.state.data()));
+
   protected readonly rows = computed(() => {
-    const crew = pplanApprovalCrewList(this.state.data());
-    const flags = this.draft().approvalSignatures;
-    const layouts = this.layouts();
-    const row = (
-      key: PplanApprovalSignatureKey,
-      role: string,
-      member: ReturnType<typeof findPplanApprovalCrew>,
-    ) => ({
-      key,
-      role,
-      crewId: member?.id ?? '',
-      name: member ? formatPplanApprovalName(member) : 'Not on the departure list',
-      checked: flags?.[key] !== false,
-      present: !!member,
-      layout: layouts[key],
+    const crew = this.crewOptions();
+    const plan = this.docTab() === 'plan';
+    const flags = plan
+      ? this.draft().approvalSignatures
+      : (this.draft().ukcApprovalSignatures ?? this.draft().approvalSignatures);
+    const ids = this.draft().approvalCrewIds;
+    const byCrew = this.storage.pplanLibrary().signatureLayoutsByCrewId;
+    const doc = plan ? 'plan' : 'ukc';
+    const keys = plan ? PLAN_KEYS : UKC_KEYS;
+    return keys.map((key) => {
+      const member = resolvePplanApprovalCrew(crew, key, ids);
+      const crewId = member?.id ?? '';
+      return {
+        key,
+        role: ROLE_LABEL[key],
+        crewId,
+        name: member
+          ? `${formatPplanApprovalName(member)} · ${member.rank.trim() || '—'}`
+          : 'Choose from the crew list',
+        checked: flags?.[key] !== false,
+        present: !!member,
+        layout: pplanSignatureLayoutForCrew(byCrew, crewId, doc, key),
+      };
     });
-    return [
-      row('prepared', 'Prepared by', findPplanApprovalCrew(crew, 'secondOfficer')),
-      row('master', 'Master', findPplanApprovalCrew(crew, 'master')),
-      row('chiefOfficer', '1st Officer', findPplanApprovalCrew(crew, 'chiefOfficer')),
-      row('secondOfficer', '2nd Officer', findPplanApprovalCrew(crew, 'secondOfficer')),
-      row('thirdOfficer', '3rd Officer', findPplanApprovalCrew(crew, 'thirdOfficer')),
-    ];
   });
 
   protected readonly selectedRow = computed(() => {
@@ -107,15 +128,32 @@ export class PplanSignatureModalComponent implements OnDestroy {
     return id ? (this.previewUrls()[id] ?? '') : '';
   });
 
+  protected readonly docTitle = computed(() =>
+    this.docTab() === 'plan' ? 'Voyage Plan' : 'UKC',
+  );
+
+  private scrollLocked = false;
+
   constructor() {
     effect(() => {
       if (!this.open()) return;
       const ids = [...new Set(this.rows().map((row) => row.crewId).filter(Boolean))];
       untracked(() => void this.loadPreviews(ids));
     });
+    effect(() => {
+      const open = this.open();
+      if (open && !this.scrollLocked) {
+        acquireModalScrollLock();
+        this.scrollLocked = true;
+      } else if (!open && this.scrollLocked) {
+        releaseModalScrollLock();
+        this.scrollLocked = false;
+      }
+    });
   }
 
   ngOnDestroy(): void {
+    if (this.scrollLocked) releaseModalScrollLock();
     this.revokePreviews();
   }
 
@@ -128,7 +166,7 @@ export class PplanSignatureModalComponent implements OnDestroy {
       return;
     }
     const target = event.target as HTMLElement | null;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
       return;
     }
     const step = event.shiftKey ? 1 : 0.5;
@@ -151,30 +189,61 @@ export class PplanSignatureModalComponent implements OnDestroy {
     this.closed.emit();
   }
 
+  protected setDoc(tab: SignatureDoc): void {
+    this.docTab.set(tab);
+    if (tab === 'ukc' && this.selectedKey() === 'secondOfficer') {
+      this.selectedKey.set('prepared');
+    }
+  }
+
   protected select(key: PplanApprovalSignatureKey): void {
     this.selectedKey.set(key);
   }
 
-  protected onSignature(key: PplanApprovalSignatureKey, checked: boolean): void {
-    const next: PplanApprovalSignatureFlags = {
-      ...this.draft().approvalSignatures,
-      [key]: checked,
-    };
-    this.pplanStore.updateDraft({ approvalSignatures: next });
+  protected crewLabel(member: CrewMember): string {
+    const name = formatPplanApprovalName(member) || '—';
+    const rank = member.rank.trim();
+    return rank ? `${name} · ${rank}` : name;
+  }
+
+  protected onCrew(key: PplanApprovalSignatureKey, crewId: string): void {
+    this.pplanStore.updateDraft({
+      approvalCrewIds: {
+        ...this.draft().approvalCrewIds,
+        [key]: crewId.trim(),
+      },
+    });
+    this.selectedKey.set(key);
+  }
+
+  protected onSigned(key: PplanApprovalSignatureKey, checked: boolean): void {
+    if (this.docTab() === 'ukc') {
+      const current = this.draft().ukcApprovalSignatures ?? this.draft().approvalSignatures;
+      this.pplanStore.updateDraft({
+        ukcApprovalSignatures: { ...current, [key]: checked },
+      });
+    } else {
+      const next: PplanApprovalSignatureFlags = {
+        ...this.draft().approvalSignatures,
+        [key]: checked,
+      };
+      this.pplanStore.updateDraft({ approvalSignatures: next });
+    }
     this.selectedKey.set(key);
   }
 
   protected onLayout(partial: Partial<Record<keyof PplanApprovalSignatureLayout, string | number>>): void {
-    const key = this.selectedRow()?.key;
-    if (!key) return;
-    const layouts: PplanApprovalSignatureLayouts = {
-      ...this.layouts(),
-      [key]: normalizePplanApprovalSignatureLayout({
+    const row = this.selectedRow();
+    if (!row?.crewId) return;
+    this.pplanStore.saveCrewSignatureLayout(
+      row.crewId,
+      this.docTab(),
+      row.key,
+      normalizePplanApprovalSignatureLayout({
         ...this.layout(),
         ...partial,
       }),
-    };
-    this.pplanStore.updateDraft({ approvalSignatureLayouts: layouts });
+    );
   }
 
   protected nudge(axis: 'offsetXMm' | 'offsetYMm', delta: number): void {
@@ -186,29 +255,23 @@ export class PplanSignatureModalComponent implements OnDestroy {
   }
 
   protected resetSelected(): void {
-    const key = this.selectedRow()?.key;
-    if (!key) return;
-    this.pplanStore.updateDraft({
-      approvalSignatureLayouts: {
-        ...this.layouts(),
-        [key]: createDefaultPplanApprovalSignatureLayout(),
-      },
-    });
+    const row = this.selectedRow();
+    if (!row?.crewId) return;
+    this.pplanStore.clearCrewSignatureLayout(row.crewId, this.docTab(), row.key);
   }
 
   protected resetAll(): void {
-    this.pplanStore.updateDraft({
-      approvalSignatureLayouts: createDefaultPplanApprovalSignatureLayouts(),
-    });
+    for (const row of this.rows()) {
+      if (row.crewId) this.pplanStore.clearCrewSignatureLayout(row.crewId, this.docTab(), row.key);
+    }
   }
 
   protected applyToAll(): void {
     const layout = { ...this.layout() };
-    const layouts = createDefaultPplanApprovalSignatureLayouts();
-    for (const key of Object.keys(layouts) as PplanApprovalSignatureKey[]) {
-      layouts[key] = { ...layout };
+    for (const row of this.rows()) {
+      if (!row.crewId) continue;
+      this.pplanStore.saveCrewSignatureLayout(row.crewId, this.docTab(), row.key, layout);
     }
-    this.pplanStore.updateDraft({ approvalSignatureLayouts: layouts });
   }
 
   protected previewHeight(): string {
@@ -221,10 +284,6 @@ export class PplanSignatureModalComponent implements OnDestroy {
 
   protected previewTop(): string {
     return `${this.layout().offsetYMm * PREVIEW_PX_PER_MM}px`;
-  }
-
-  protected layoutSummary(layout: PplanApprovalSignatureLayout): string {
-    return `${layout.heightMm.toFixed(1)} mm · ${signed(layout.offsetXMm)} / ${signed(layout.offsetYMm)}`;
   }
 
   private async loadPreviews(ids: string[]): Promise<void> {
@@ -246,9 +305,4 @@ export class PplanSignatureModalComponent implements OnDestroy {
     for (const url of Object.values(this.previewUrls())) URL.revokeObjectURL(url);
     this.previewUrls.set({});
   }
-}
-
-function signed(value: number): string {
-  if (value > 0) return `+${value.toFixed(1)}`;
-  return value.toFixed(1);
 }

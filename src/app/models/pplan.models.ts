@@ -19,6 +19,29 @@ import {
   normalizePplanTideTable,
   type PplanTideTable,
 } from './pplan-tide.models';
+import {
+  createDefaultPplanBerthOptionLists,
+  createDefaultPplanBerthPrecautions,
+  normalizePplanBerthOptionLists,
+  normalizePplanBerthPrecautions,
+  type PplanBerthOptionLists,
+  type PplanBerthPrecautions,
+} from '../utils/pplan-berth-precautions.util';
+import {
+  createDefaultPplanPilotChartOptions,
+  normalizePplanPilotChartOptions,
+  pplanPilotChartValue,
+} from '../utils/pplan-pilot-charts.util';
+import { normalizePplanContingencyLines } from '../utils/pplan-contingency.util';
+import { normalizePplanSignatureLayoutsByCrewId } from '../utils/pplan-signature-layout.util';
+import {
+  createDefaultPplanEnvironmental,
+  createDefaultPplanEnvironmentalZones,
+  normalizePplanEnvironmental,
+  normalizePplanEnvironmentalZones,
+  type PplanEnvironmental,
+  type PplanEnvironmentalZone,
+} from '../utils/pplan-environmental.util';
 
 /** Voyage stage columns on 2M-0103 UKC sheet. */
 export const PPLAN_UKC_LEGS = ['dep', 'sea', 'arr'] as const;
@@ -130,7 +153,7 @@ export interface PplanVesselSettings {
   loaM: string;
   breadthM: string;
   lbpM: string;
-  /** Aft draft to highest point [m] — air draft geometry. */
+  /** Distance from the stern to the mast / highest point [m]. Air-draft geometry. */
   aftDraftToHighestM: string;
   /** Fresh-water allowance [mm]. */
   fwAllowanceMm: string;
@@ -225,8 +248,6 @@ export interface PplanBunkerReserve {
   activeFuel: 'hs' | 'ls';
   /** Ocean → 3 days reserve; coastal → 2 days. */
   passageKind: 'ocean' | 'coastal';
-  /** Optional steaming RPM override. Empty = from ETA speed + ship speeds. */
-  steamingRpm: string;
   requiredHs: string;
   requiredLs: string;
   reserveHs: string;
@@ -242,6 +263,15 @@ export interface PplanApprovalSignatureFlags {
   chiefOfficer: boolean;
   secondOfficer: boolean;
   thirdOfficer: boolean;
+}
+
+/** Crew id chosen for each §1.24 line. Empty means match by rank. */
+export interface PplanApprovalCrewIds {
+  prepared: string;
+  master: string;
+  chiefOfficer: string;
+  secondOfficer: string;
+  thirdOfficer: string;
 }
 
 /** §1.24 signature size and nudge, millimetres. Offset X right, Y down. */
@@ -291,6 +321,14 @@ export interface PplanVoyageDraft {
   waypointList: PplanWaypointListState;
   /** §§1.13–1.18 voyage tables. */
   passage: PplanPassageBlock;
+  /** §1.20 precautions at berth, next port. */
+  berthPrecautions: PplanBerthPrecautions;
+  /** §1.11 four Word lines. */
+  contingencyLines: [string, string, string, string];
+  /** True after the officer edits a §1.11 line. */
+  contingencyManual: boolean;
+  /** §1.12 Special Areas, times, statements and measures. */
+  environmental: PplanEnvironmental;
   /** Folder for this voyage: sources and the two generated files. */
   outputFolderPath: string;
   /** Plan folder name inside the P.PLAN root. */
@@ -309,8 +347,14 @@ export interface PplanVoyageDraft {
   arrNoTideTable: boolean;
   /** §1.24 signature checkboxes. Missing flag means insert the signature. */
   approvalSignatures: PplanApprovalSignatureFlags;
+  /** UKC Excel signature checkboxes. Separate from the Voyage Plan lines. */
+  ukcApprovalSignatures: PplanApprovalSignatureFlags;
   /** §1.24 signature height and offset for each approval line. */
   approvalSignatureLayouts: PplanApprovalSignatureLayouts;
+  /** UKC Excel signature height and offset. Separate from the Voyage Plan lines. */
+  ukcApprovalSignatureLayouts: PplanApprovalSignatureLayouts;
+  /** Crew chosen for each §1.24 line. Empty id keeps the rank match. */
+  approvalCrewIds: PplanApprovalCrewIds;
 }
 
 /** Saved voyage plan bound to one Home program snapshot. */
@@ -337,6 +381,14 @@ export interface PplanLibrarySettings {
   archives: PplanArchiveEntry[];
   /** Reusable catalogs for §§1.13–1.18. */
   catalogs: PplanCatalogs;
+  /** Saved §1.20 dropdown texts. */
+  berthOptionLists: PplanBerthOptionLists;
+  /** Saved §1.9 Pilot / Routeing Charts texts. */
+  pilotRouteingChartOptions: string[];
+  /** Saved §1.12 Special Area and PSSA zones. */
+  environmentalZones: PplanEnvironmentalZone[];
+  /** Signature size and position saved per crew id. New voyages reuse it. */
+  signatureLayoutsByCrewId: import('../utils/pplan-signature-layout.util').PplanSignatureLayoutsByCrewId;
   /** Root folder that holds one subfolder per voyage plan. */
   plansRootPath: string;
 }
@@ -348,7 +400,7 @@ export function createDefaultPplanPublications(): PplanPublicationsSettings {
     admiraltyListOfRadioSignals: '',
     navtexAreas: '',
     admiraltyTideTables: '',
-    pilotRouteingCharts: '',
+    pilotRouteingCharts: 'N/A',
     others: '',
     navareaNote: '',
     weatherRouteing: '',
@@ -497,7 +549,6 @@ export function createDefaultPplanBunkerReserve(): PplanBunkerReserve {
   return {
     activeFuel: 'ls',
     passageKind: 'ocean',
-    steamingRpm: '',
     requiredHs: '',
     requiredLs: '',
     reserveHs: '',
@@ -517,8 +568,31 @@ export function createDefaultPplanApprovalSignatures(): PplanApprovalSignatureFl
   };
 }
 
-export const PPLAN_SIGNATURE_HEIGHT_MM = { min: 3, max: 18, default: 7 } as const;
-export const PPLAN_SIGNATURE_OFFSET_MM = { min: -30, max: 30, default: 0 } as const;
+export function createDefaultPplanApprovalCrewIds(): PplanApprovalCrewIds {
+  return {
+    prepared: '',
+    master: '',
+    chiefOfficer: '',
+    secondOfficer: '',
+    thirdOfficer: '',
+  };
+}
+
+export function normalizePplanApprovalCrewIds(raw: unknown): PplanApprovalCrewIds {
+  const d = createDefaultPplanApprovalCrewIds();
+  if (!raw || typeof raw !== 'object') return d;
+  const r = raw as Partial<PplanApprovalCrewIds>;
+  return {
+    prepared: String(r.prepared ?? '').trim(),
+    master: String(r.master ?? '').trim(),
+    chiefOfficer: String(r.chiefOfficer ?? '').trim(),
+    secondOfficer: String(r.secondOfficer ?? '').trim(),
+    thirdOfficer: String(r.thirdOfficer ?? '').trim(),
+  };
+}
+
+export const PPLAN_SIGNATURE_HEIGHT_MM = { min: 3, max: 40, default: 7 } as const;
+export const PPLAN_SIGNATURE_OFFSET_MM = { min: -50, max: 50, default: 0 } as const;
 
 function clampMm(raw: unknown, fallback: number, min: number, max: number): number {
   const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').replace(',', '.'));
@@ -599,6 +673,10 @@ export function createDefaultPplanVoyageDraft(): PplanVoyageDraft {
     bunkerReserve: createDefaultPplanBunkerReserve(),
     waypointList: createEmptyPplanWaypointList(),
     passage: createDefaultPplanPassage(),
+    berthPrecautions: createDefaultPplanBerthPrecautions(),
+    contingencyLines: ['', '', '', ''],
+    contingencyManual: false,
+    environmental: createDefaultPplanEnvironmental(),
     outputFolderPath: '',
     planFolderName: '',
     conditionSummarySourceName: '',
@@ -608,7 +686,10 @@ export function createDefaultPplanVoyageDraft(): PplanVoyageDraft {
     depNoTideTable: false,
     arrNoTideTable: false,
     approvalSignatures: createDefaultPplanApprovalSignatures(),
+    ukcApprovalSignatures: createDefaultPplanApprovalSignatures(),
     approvalSignatureLayouts: createDefaultPplanApprovalSignatureLayouts(),
+    ukcApprovalSignatureLayouts: createDefaultPplanApprovalSignatureLayouts(),
+    approvalCrewIds: createDefaultPplanApprovalCrewIds(),
   };
 }
 
@@ -618,6 +699,10 @@ export function createDefaultPplanLibrary(): PplanLibrarySettings {
     draft: createDefaultPplanVoyageDraft(),
     archives: [],
     catalogs: createDefaultPplanCatalogs(),
+    berthOptionLists: createDefaultPplanBerthOptionLists(),
+    pilotRouteingChartOptions: createDefaultPplanPilotChartOptions(),
+    environmentalZones: createDefaultPplanEnvironmentalZones(),
+    signatureLayoutsByCrewId: {},
     plansRootPath: '',
   };
 }
@@ -779,7 +864,7 @@ function normalizePublications(raw: unknown): PplanPublicationsSettings {
     admiraltyListOfRadioSignals: str(r.admiraltyListOfRadioSignals),
     navtexAreas: str(r.navtexAreas),
     admiraltyTideTables: str(r.admiraltyTideTables),
-    pilotRouteingCharts: str(r.pilotRouteingCharts),
+    pilotRouteingCharts: pplanPilotChartValue(r.pilotRouteingCharts),
     others: str(r.others),
     navareaNote: str(r.navareaNote),
     weatherRouteing:
@@ -860,7 +945,6 @@ function normalizeBunkerReserve(raw: unknown): PplanBunkerReserve {
   return {
     activeFuel: r.activeFuel === 'hs' ? 'hs' : 'ls',
     passageKind: r.passageKind === 'coastal' ? 'coastal' : 'ocean',
-    steamingRpm: str(r.steamingRpm),
     requiredHs: str(r.requiredHs),
     requiredLs: str(r.requiredLs),
     reserveHs: str(r.reserveHs),
@@ -909,6 +993,10 @@ function normalizeDraft(raw: unknown): PplanVoyageDraft {
     bunkerReserve: normalizeBunkerReserve(r.bunkerReserve),
     waypointList: normalizePplanWaypointList(r.waypointList),
     passage: normalizePplanPassage(r.passage),
+    berthPrecautions: normalizePplanBerthPrecautions(r.berthPrecautions),
+    contingencyLines: normalizePplanContingencyLines(r.contingencyLines),
+    contingencyManual: r.contingencyManual === true,
+    environmental: normalizePplanEnvironmental(r.environmental),
     outputFolderPath: str(r.outputFolderPath),
     planFolderName: str(r.planFolderName),
     conditionSummarySourceName: str(r.conditionSummarySourceName),
@@ -918,10 +1006,21 @@ function normalizeDraft(raw: unknown): PplanVoyageDraft {
     depNoTideTable: r.depNoTideTable === true,
     arrNoTideTable: r.arrNoTideTable === true,
     approvalSignatures: normalizePplanApprovalSignatures(r.approvalSignatures),
+    ukcApprovalSignatures: normalizePplanApprovalSignatures(
+      r.ukcApprovalSignatures ?? r.approvalSignatures,
+    ),
     approvalSignatureLayouts: normalizePplanApprovalSignatureLayouts(
       r.approvalSignatureLayouts,
       r.approvalSignatureLayout,
     ),
+    ukcApprovalSignatureLayouts: normalizePplanApprovalSignatureLayouts(
+      r.ukcApprovalSignatureLayouts ??
+        normalizePplanApprovalSignatureLayouts(
+          r.approvalSignatureLayouts,
+          r.approvalSignatureLayout,
+        ),
+    ),
+    approvalCrewIds: normalizePplanApprovalCrewIds(r.approvalCrewIds),
   };
 }
 
@@ -959,11 +1058,19 @@ export function normalizePplanLibrary(raw: unknown): PplanLibrarySettings {
   const defaults = createDefaultPplanLibrary();
   if (!raw || typeof raw !== 'object') return defaults;
   const r = raw as Partial<PplanLibrarySettings>;
+  const vessel = normalizeVessel(r.vessel);
   return {
-    vessel: normalizeVessel(r.vessel),
+    vessel,
     draft: normalizeDraft(r.draft),
     archives: normalizePplanArchives(r.archives),
     catalogs: normalizePplanCatalogs(r.catalogs),
+    berthOptionLists: normalizePplanBerthOptionLists(r.berthOptionLists),
+    pilotRouteingChartOptions: normalizePplanPilotChartOptions(
+      r.pilotRouteingChartOptions,
+      vessel.publications.pilotRouteingCharts,
+    ),
+    environmentalZones: normalizePplanEnvironmentalZones(r.environmentalZones),
+    signatureLayoutsByCrewId: normalizePplanSignatureLayoutsByCrewId(r.signatureLayoutsByCrewId),
     plansRootPath: str(r.plansRootPath),
   };
 }

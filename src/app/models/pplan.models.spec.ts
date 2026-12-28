@@ -45,6 +45,7 @@ describe('pplan.models', () => {
       secondOfficer: true,
       thirdOfficer: true,
     });
+    expect(n.draft.ukcApprovalSignatures).toEqual(n.draft.approvalSignatures);
     expect(n.draft.approvalSignatureLayouts.prepared).toEqual({
       heightMm: 7,
       offsetXMm: 0,
@@ -59,6 +60,33 @@ describe('pplan.models', () => {
     expect(n.archives).toEqual([]);
     expect(n.plansRootPath).toBe('');
     expect(n.draft.planFolderName).toBe('');
+    expect(n.draft.berthPrecautions.watch).toBe('N/A');
+    expect(n.draft.berthPrecautions.others).toBe('N/A');
+    expect(n.draft.berthPrecautions.extras[0]).toEqual({ label: '', value: '' });
+    expect(n.draft.contingencyLines).toEqual(['', '', '', '']);
+    expect(n.draft.contingencyManual).toBe(false);
+    expect(n.draft.environmental.rows).toEqual([]);
+    expect(n.draft.environmental.routeConsidersProtection).toBe(true);
+    expect(n.environmentalZones.some((zone) => zone.id === 'sa-baltic')).toBe(true);
+    expect(n.berthOptionLists.garbage).toEqual(['N/A']);
+    expect(n.vessel.publications.pilotRouteingCharts).toBe('N/A');
+    expect(n.pilotRouteingChartOptions).toEqual(['N/A']);
+    expect(n.signatureLayoutsByCrewId).toEqual({});
+  });
+
+  it('replaces the old Pilot Charts placeholder and keeps a saved choice', () => {
+    const placeholder = normalizePplanLibrary({
+      vessel: { publications: { pilotRouteingCharts: 'Pilot Charts' } },
+    });
+    expect(placeholder.vessel.publications.pilotRouteingCharts).toBe('N/A');
+    expect(placeholder.pilotRouteingChartOptions).toEqual(['N/A']);
+
+    const saved = normalizePplanLibrary({
+      vessel: { publications: { pilotRouteingCharts: 'ECDIS current overlay' } },
+      pilotRouteingChartOptions: ['N/A', 'ECDIS current overlay'],
+    });
+    expect(saved.vessel.publications.pilotRouteingCharts).toBe('ECDIS current overlay');
+    expect(saved.pilotRouteingChartOptions).toEqual(['N/A', 'ECDIS current overlay']);
   });
 
   it('keeps one P.PLAN archive per snapshot id', () => {
@@ -80,6 +108,28 @@ describe('pplan.models', () => {
     });
     expect(n.draft.approvalSignatures.master).toBe(false);
     expect(n.draft.approvalSignatures.prepared).toBe(true);
+    expect(n.draft.ukcApprovalSignatures.master).toBe(false);
+    expect(n.draft.approvalCrewIds.chiefOfficer).toBe('');
+  });
+
+  it('keeps a UKC signature flag apart from the Voyage Plan line', () => {
+    const n = normalizePplanLibrary({
+      draft: {
+        approvalSignatures: { prepared: false, secondOfficer: true },
+        ukcApprovalSignatures: { prepared: true },
+      },
+    });
+    expect(n.draft.approvalSignatures.prepared).toBe(false);
+    expect(n.draft.approvalSignatures.secondOfficer).toBe(true);
+    expect(n.draft.ukcApprovalSignatures.prepared).toBe(true);
+  });
+
+  it('keeps a chosen §1.24 crew id', () => {
+    const n = normalizePplanLibrary({
+      draft: { approvalCrewIds: { chiefOfficer: 'co-1' } },
+    });
+    expect(n.draft.approvalCrewIds.chiefOfficer).toBe('co-1');
+    expect(n.draft.approvalCrewIds.master).toBe('');
   });
 
   it('clamps each signature size and offset, and keeps a shared layout for older voyages', () => {
@@ -87,8 +137,8 @@ describe('pplan.models', () => {
       draft: { approvalSignatureLayout: { heightMm: 40, offsetXMm: -80, offsetYMm: 1.26 } },
     });
     expect(shared.draft.approvalSignatureLayouts.master).toEqual({
-      heightMm: 18,
-      offsetXMm: -30,
+      heightMm: 40,
+      offsetXMm: -50,
       offsetYMm: 1.3,
     });
     expect(shared.draft.approvalSignatureLayouts.prepared).toEqual(shared.draft.approvalSignatureLayouts.master);
@@ -107,11 +157,31 @@ describe('pplan.models', () => {
       offsetYMm: -2,
     });
     expect(n.draft.approvalSignatureLayouts.prepared).toEqual({
-      heightMm: 18,
-      offsetXMm: -30,
+      heightMm: 40,
+      offsetXMm: -50,
       offsetYMm: 0,
     });
     expect(n.draft.approvalSignatureLayouts.chiefOfficer.heightMm).toBe(7);
+    expect(n.draft.ukcApprovalSignatureLayouts.master).toEqual(n.draft.approvalSignatureLayouts.master);
+  });
+
+  it('keeps a UKC signature layout apart from the Voyage Plan line', () => {
+    const n = normalizePplanLibrary({
+      draft: {
+        approvalSignatureLayouts: {
+          master: { heightMm: 9, offsetXMm: 1, offsetYMm: 0 },
+        },
+        ukcApprovalSignatureLayouts: {
+          master: { heightMm: 12, offsetXMm: -2, offsetYMm: 1.5 },
+        },
+      },
+    });
+    expect(n.draft.approvalSignatureLayouts.master.heightMm).toBe(9);
+    expect(n.draft.ukcApprovalSignatureLayouts.master).toEqual({
+      heightMm: 12,
+      offsetXMm: -2,
+      offsetYMm: 1.5,
+    });
   });
 
   it('preserves filled UKC leg fields', () => {

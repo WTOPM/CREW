@@ -57,6 +57,28 @@ describe('pplan publications for a voyage', () => {
     expect(pubs?.admiraltyListOfLights).toBe('NP75 Vol. B, NP76 Vol. C');
     expect(pubs?.admiraltyListOfRadioSignals).toBe('ALRS 1(1), 2(1), 3(1), 4, 5, 6(1), 6(2)');
     expect(pubs?.navtexAreas).toBe('Selected stations: I, J, L, P, S');
+    expect(pubs?.pilotRouteingCharts).toBe('N/A');
+  });
+
+  it('replaces the old Pilot Charts placeholder and keeps a saved choice', () => {
+    expect(
+      pplanPublicationsFillPatch(
+        { ...createDefaultPplanPublications(), pilotRouteingCharts: '' },
+        { pilotRouteingCharts: 'N/A' },
+      ),
+    ).toEqual({ pilotRouteingCharts: 'N/A' });
+    expect(
+      pplanPublicationsFillPatch(
+        { ...createDefaultPplanPublications(), pilotRouteingCharts: 'Pilot Charts' },
+        { pilotRouteingCharts: 'N/A' },
+      ),
+    ).toEqual({ pilotRouteingCharts: 'N/A' });
+    expect(
+      pplanPublicationsFillPatch(
+        { ...createDefaultPplanPublications(), pilotRouteingCharts: 'ECDIS current overlay' },
+        { pilotRouteingCharts: 'N/A' },
+      ),
+    ).toEqual({});
   });
 
   it('replaces blank and leftover 12 fields only', () => {

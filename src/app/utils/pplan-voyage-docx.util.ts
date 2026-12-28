@@ -18,6 +18,18 @@ import {
 } from './pplan-roll-period.util';
 import { pplanVoyageRollAmplitudeDeg } from './pplan-roll-amplitude.util';
 import { buildPplanApprovalWrites } from './pplan-approval-crew.util';
+import { buildPplanSquat } from './pplan-squat.util';
+import { buildPplanWeatherFillFromData } from './pplan-weather.util';
+import { applyPplanWaypointAutoFill } from './pplan-waypoint-fill.util';
+import { pplanEcdisRouteStorageName } from './pplan-route-storage.util';
+import { buildPplanBerthPrecautionWrites } from './pplan-berth-precautions.util';
+import {
+  applyPplanContingencyAuto,
+  buildPplanContingencyLines,
+  buildPplanContingencyWrites,
+} from './pplan-contingency.util';
+import { buildPplanEnvironmentalWrites } from './pplan-environmental.util';
+import type { PplanPilotPort } from '../models/pplan-pilot-library.models';
 import {
   insertPplanApprovalSignatures,
   type PplanVoyageSignatureImage,
@@ -136,6 +148,7 @@ export interface PplanVoyageWaypointFillResult {
 
 export type PplanVoyageWpSourcePoint = {
   index: number;
+  name?: string;
   lat: number | null;
   lon: number | null;
   course: number | null;
@@ -294,6 +307,7 @@ export function resolvePplanVoyageWaypointPoints(data: AppData): PplanVoyageWpSo
   if (working.length) {
     return computePplanVisibleWaypoints(working).map((r) => ({
       index: r.displayNo,
+      name: r.name,
       lat: r.lat,
       lon: r.lon,
       course: r.course,
@@ -312,6 +326,7 @@ export function resolvePplanVoyageWaypointPoints(data: AppData): PplanVoyageWpSo
     const ttl = Number(p.ttlDistNm);
     return {
       index: p.index,
+      name: p.name,
       lat: p.lat,
       lon: p.lon,
       course: p.course,
@@ -348,6 +363,7 @@ export async function fillPplanVoyagePlanDocx(
   templateBytes: Uint8Array,
   data: AppData,
   signatures: readonly PplanVoyageSignatureImage[] = [],
+  ports: readonly PplanPilotPort[] = [],
 ): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(templateBytes);
   const file = zip.file('word/document.xml');
@@ -421,6 +437,18 @@ export async function fillPplanVoyagePlanDocx(
     xml = setWordFormTextOccurrence(xml, 'Text148', 2, aft);
   }
 
+  // §1.4 expected maximum draught including the §1.3 squat
+  const squat = buildPplanSquat({
+    vessel,
+    ukc: draft.ukc,
+    draftMidM: loading.draftMidM,
+    speeds: data.shipSpeeds,
+  });
+  if (!squat.missing.length) {
+    if (squat.draftFwdInclM) xml = setWordFormTextOccurrence(xml, 'Text147', 1, squat.draftFwdInclM);
+    if (squat.draftAftInclM) xml = setWordFormTextOccurrence(xml, 'Text148', 1, squat.draftAftInclM);
+  }
+
   // §1.5 loading — Text2 occurrences (document order)
   const rollPeriod = pplanVoyageRollPeriodS(
     loading.rollingPeriodS,
@@ -428,6 +456,7 @@ export async function fillPplanVoyagePlanDocx(
       gmM: loading.gmCorrectedM,
       breadthM: vessel.breadthM,
       lbpM: vessel.lbpM,
+      loaM: vessel.loaM,
       draftMidM: loading.draftMidM,
       draftFwdM: draft.ukc.draftFwdM,
       draftAftM: draft.ukc.draftAftM,
@@ -443,6 +472,9 @@ export async function fillPplanVoyagePlanDocx(
     { name: 'Text2', occ: 7, value: loading.bunkersMt },
   ];
   xml = applyFormWrites(xml, loadingWrites);
+
+  // §1.6 Minimum UKC in compliance — Yes
+  xml = setWordFormCheckboxOccurrence(xml, 'Kontrollkästchen2', 0, true);
 
   // §1.7 Ship security — voyage level, default MARSEC 1, with a short description
   xml = setWordFormTextOccurrence(
@@ -461,8 +493,33 @@ export async function fillPplanVoyagePlanDocx(
     { name: 'Text18', occ: 0, value: pubs.navtexAreas },
     { name: 'Text19', occ: 0, value: pubs.admiraltySailingDirections },
     { name: 'Text20', occ: 0, value: pubs.admiraltyTideTables },
-    { name: 'Text21', occ: 0, value: pubs.pilotRouteingCharts },
+    { name: 'Text21', occ: 0, value: pubs.pilotRouteingCharts.trim() || 'N/A' },
   ]);
+
+  // §1.10 where the voyage is, and where weather information is obtained.
+  const weather = buildPplanWeatherFillFromData(data, ports);
+  if (weather) {
+    xml = applyFormWrites(xml, [
+      { name: 'Text22', occ: 0, value: weather.lines[0] },
+      { name: 'Text23', occ: 0, value: weather.lines[1] },
+      { name: 'Text171', occ: 0, value: weather.lines[2] },
+      { name: 'Text172', occ: 0, value: weather.lines[3] },
+    ]);
+    const stationFields = [
+      ['Text24', 'Text29', 'Text30'],
+      ['Text25', 'Text28', 'Text31'],
+      ['Text26', 'Text27', 'Text32'],
+    ] as const;
+    weather.stations.forEach((row, i) => {
+      const fields = stationFields[i];
+      if (!fields) return;
+      xml = applyFormWrites(xml, [
+        { name: fields[0], occ: 0, value: row.name },
+        { name: fields[1], occ: 0, value: row.frequency },
+        { name: fields[2], occ: 0, value: row.timeUtc },
+      ]);
+    });
+  }
 
   // §1.19 — Yes on every question, No left clear, current ISO week in the NtM box.
   const yesBoxes: Array<[string, number]> = [
@@ -516,11 +573,36 @@ export async function fillPplanVoyagePlanDocx(
     }),
   );
 
+  // §1.20 Precautions at berth. Blank cells are written as N/A.
+  xml = applyFormWrites(xml, buildPplanBerthPrecautionWrites(draft.berthPrecautions));
+
+  // §1.11 — officer text, or references to the company SMS ECP documents.
+  const contingency = applyPplanContingencyAuto(
+    draft.contingencyLines,
+    buildPplanContingencyLines(),
+    draft.contingencyManual,
+  );
+  xml = applyFormWrites(xml, buildPplanContingencyWrites(contingency));
+
+  // §1.12 Special Areas. Enter and leave stay blank until the officer types them.
+  const environmental = buildPplanEnvironmentalWrites(draft.environmental);
+  xml = applyFormWrites(xml, environmental.texts);
+  for (const box of environmental.checks) {
+    xml = setWordFormCheckboxOccurrence(xml, box.name, box.occ, box.checked);
+  }
+
+  // §1.22 ECDIS name is folder/route number from ETA. GPS stays empty.
+  const ecdisName = pplanEcdisRouteStorageName({
+    importedRoute: data.etaLibrary.importedRoute,
+    draft: eta,
+  });
+  if (ecdisName) xml = setWordFormTextOccurrence(xml, 'Text91', 5, ecdisName);
+
   // §1.25 Waypoint list — P.PLAN working list (visible) or ETA CSV fallback
   const fromPort = (ship.portOfCall || eta.fromPort || '').trim();
   const toPort = (ship.nextPortOfCall || eta.toPort || '').trim();
   const wp = buildPplanVoyageWaypointWrites(
-    resolvePplanVoyageWaypointPoints(data),
+    applyPplanWaypointAutoFill(resolvePplanVoyageWaypointPoints(data), data, ports),
     fromPort,
     toPort,
   );

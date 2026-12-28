@@ -1,0 +1,70 @@
+.pbp-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.pbp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.pbp-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: 0.55rem 0.75rem;
+  align-items: start;
+}
+
+.pbp-label {
+  padding-top: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pbp-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pbp-controls {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(10rem, 1fr) auto auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pbp-controls select,
+.pbp-controls input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.38rem 0.5rem;
+  font: inherit;
+  background: #fff;
+  color: #0f172a;
+}
+
+.pbp-controls .btn {
+  padding: 0.32rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .pbp-row {
+    grid-template-columns: 1fr;
+  }
+
+  .pbp-label {
+    padding-top: 0;
+  }
+
+  .pbp-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+}

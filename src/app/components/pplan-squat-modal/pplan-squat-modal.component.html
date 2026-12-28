@@ -1,0 +1,226 @@
+@if (open()) {
+  <div class="modal-backdrop pplan-sq-backdrop">
+    <div
+      class="modal pplan-sq-modal"
+      role="dialog"
+      aria-labelledby="pplan-sq-title"
+      appClickOutside
+      (appClickOutside)="onClose()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="pplan-sq-modal__head">
+        <div>
+          <h3 id="pplan-sq-title">Squat</h3>
+          <p>Open water, canal and confined water. Numbers fill from Settings, Condition and the UKC speeds.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" (click)="onClose()">Close</button>
+      </header>
+
+      <div class="pplan-sq-modal__body">
+        @if (squat().missing.length) {
+          <p class="pplan-sq-hint">Still missing: {{ squat().missing.join(', ') }}.</p>
+        }
+        @for (warning of squat().warnings; track warning) {
+          <p class="pplan-sq-hint">{{ warning }}</p>
+        }
+
+        <section class="pplan-sq-card">
+          <h4>Block coefficient</h4>
+          <p class="pplan-sq-note">CB = (Displacement / density) / (L × B × D). L is LBP. D is mid draught, otherwise the mean of FWD and AFT. CB cannot be greater than 1. UKC clearance uses LOA.</p>
+          <div class="pplan-sq-inputs">
+            <span [class.pplan-sq-val--on]="!!squat().displacementT">Displacement {{ slot(squat().displacementT, '—') }} t</span>
+            <span [class.pplan-sq-val--on]="!!squat().loaM">LOA {{ slot(squat().loaM, '—') }} m</span>
+            <span [class.pplan-sq-val--on]="!!squat().lbpM">LBP {{ slot(squat().lbpM, '—') }} m</span>
+            <span [class.pplan-sq-val--on]="!!squat().lengthM">L {{ slot(squat().lengthM, '—') }} m {{ squat().lengthSource }}</span>
+            <span [class.pplan-sq-val--on]="!!squat().breadthM">B {{ slot(squat().breadthM, '—') }} m</span>
+            <span [class.pplan-sq-val--on]="!!squat().draftM">D {{ slot(squat().draftM, '—') }} m</span>
+          </div>
+
+          @for (leg of legs; track leg) {
+            <div class="pplan-sq-eq">
+              <div class="pplan-sq-eq__name">{{ legLabels[leg] }}</div>
+              <div class="pplan-sq-frac">
+                <span class="pplan-sq-eq__lhs">CB</span>
+                <span>=</span>
+                <span class="pplan-sq-frac__stack">
+                  <span class="pplan-sq-frac__num">
+                    <span [class.pplan-sq-val--on]="!!squat().displacementT">{{ slot(squat().displacementT, 'Displacement') }}</span>
+                    <span>/</span>
+                    <span [class.pplan-sq-val--on]="!!squat().legs[leg].density">{{ slot(squat().legs[leg].density, 'density') }}</span>
+                  </span>
+                  <span class="pplan-sq-frac__den">
+                    <span [class.pplan-sq-val--on]="!!squat().lengthM">{{ slot(squat().lengthM, 'L') }}</span>
+                    <span>×</span>
+                    <span [class.pplan-sq-val--on]="!!squat().breadthM">{{ slot(squat().breadthM, 'B') }}</span>
+                    <span>×</span>
+                    <span [class.pplan-sq-val--on]="!!squat().draftM">{{ slot(squat().draftM, 'D') }}</span>
+                  </span>
+                </span>
+                <span>=</span>
+                <span class="pplan-sq-frac__stack">
+                  <span class="pplan-sq-frac__num" [class.pplan-sq-val--on]="!!squat().legs[leg].volumeM3">{{ slot(squat().legs[leg].volumeM3, 'Volume') }}</span>
+                  <span class="pplan-sq-frac__den">
+                    <span [class.pplan-sq-val--on]="!!squat().lengthM">{{ slot(squat().lengthM, 'L') }}</span>
+                    <span>×</span>
+                    <span [class.pplan-sq-val--on]="!!squat().breadthM">{{ slot(squat().breadthM, 'B') }}</span>
+                    <span>×</span>
+                    <span [class.pplan-sq-val--on]="!!squat().draftM">{{ slot(squat().draftM, 'D') }}</span>
+                  </span>
+                </span>
+                <span>=</span>
+                <strong [class.pplan-sq-val--on]="!!squat().legs[leg].cb">{{ slot(squat().legs[leg].cb, '—') }}</strong>
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="pplan-sq-card">
+          <h4>Voyage squat</h4>
+          <p class="pplan-sq-note">Word §1.3: departure and arrival use confined water, 2 × CB × V² / 100. Sea uses open water, CB × V² / 100. Canal is 1.43 × CB × V² / 100. The UKC sheet uses canal for the sea passage. V is the UKC max transit speed, or the Ship speeds row for that order.</p>
+          @for (leg of legs; track leg) {
+            <div class="pplan-sq-eq">
+              <div class="pplan-sq-eq__name">
+                {{ legLabels[leg] }}
+                <span>{{ waterLabels[squat().legs[leg].water] }} · {{ squat().legs[leg].speedSource }} · {{ slot(squat().legs[leg].speedKn, '—') }} kn</span>
+              </div>
+              <div class="pplan-sq-line">
+                <span>§1.4</span>
+                <span>=</span>
+                @if (squat().legs[leg].water === 'confined') {
+                  <span>2 × CB × V² / 100</span>
+                } @else {
+                  <span>CB × V² / 100</span>
+                }
+                <span>=</span>
+                <strong [class.pplan-sq-val--on]="!!squat().legs[leg].squatM">{{ slot(squat().legs[leg].squatM, '—') }} m</strong>
+              </div>
+              <div class="pplan-sq-line">
+                <span>Open {{ slot(squat().legs[leg].openM, '—') }} m</span>
+                <span>Canal {{ slot(squat().legs[leg].canalM, '—') }} m</span>
+                <span>Confined {{ slot(squat().legs[leg].confinedM, '—') }} m</span>
+              </div>
+            </div>
+          }
+          <div class="pplan-sq-result">
+            <span>Max squat <strong>{{ slot(squat().maxSquatM, '—') }} m</strong></span>
+            <span>§1.4 FWD <strong>{{ slot(squat().draftFwdInclM, '—') }} m</strong></span>
+            <span>§1.4 AFT <strong>{{ slot(squat().draftAftInclM, '—') }} m</strong></span>
+          </div>
+        </section>
+
+        <section class="pplan-sq-card">
+          <h4>Speeds and waters</h4>
+          <p class="pplan-sq-note">Ahead speeds from Ship speeds. CB uses {{ table().densityLeg || '—' }} density {{ slot(table().density, '—') }}. This table does not change the voyage squat used in §1.4.</p>
+          @if (table().missing.length) {
+            <p class="pplan-sq-hint">Speed table needs {{ table().missing.join(', ') }}.</p>
+          }
+          <table class="pplan-sq-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Speed [kn]</th>
+                <th>Open water [m]</th>
+                <th>Canal [m]</th>
+                <th>Confined [m]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table().rows; track row.id) {
+                <tr>
+                  <td>{{ row.label }}</td>
+                  <td>{{ row.speedKn }}</td>
+                  <td>{{ slot(row.openM, '—') }}</td>
+                  <td>{{ slot(row.canalM, '—') }}</td>
+                  <td>{{ slot(row.confinedM, '—') }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5">No ahead speeds in Ship speeds.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="pplan-sq-card">
+          <h4>Speed check</h4>
+          <p class="pplan-sq-note">One speed, three waters. This check does not change the voyage squat used in §1.4.</p>
+          <div class="pplan-sq-trial">
+            <label>
+              Speed [kn]
+              <input
+                type="text"
+                [appDecimalStep]="0.1"
+                [appDecimalStepMin]="0"
+                [ngModel]="trialSpeedKn()"
+                (ngModelChange)="onTrialSpeed($event)"
+              />
+            </label>
+            <label>
+              Density
+              <select [ngModel]="trialDensityLeg()" (ngModelChange)="onTrialDensity($event)">
+                <option value="dep">Departure {{ slot(squat().legs.dep.density, '—') }}</option>
+                <option value="sea">Sea {{ slot(squat().legs.sea.density, '—') }}</option>
+                <option value="arr">Arrival {{ slot(squat().legs.arr.density, '—') }}</option>
+              </select>
+            </label>
+          </div>
+          @if (trial().missing.length) {
+            <p class="pplan-sq-hint">Speed check needs {{ trial().missing.join(', ') }}.</p>
+          }
+          <div class="pplan-sq-eq">
+            <div class="pplan-sq-frac">
+              <span class="pplan-sq-eq__lhs">CB</span>
+              <span>=</span>
+              <span class="pplan-sq-frac__stack">
+                <span class="pplan-sq-frac__num">
+                  <span [class.pplan-sq-val--on]="!!trial().displacementT">{{ slot(trial().displacementT, 'Displacement') }}</span>
+                  <span>/</span>
+                  <span [class.pplan-sq-val--on]="!!trial().density">{{ slot(trial().density, 'density') }}</span>
+                </span>
+                <span class="pplan-sq-frac__den">
+                  <span [class.pplan-sq-val--on]="!!trial().lengthM">{{ slot(trial().lengthM, 'L') }}</span>
+                  <span>×</span>
+                  <span [class.pplan-sq-val--on]="!!trial().breadthM">{{ slot(trial().breadthM, 'B') }}</span>
+                  <span>×</span>
+                  <span [class.pplan-sq-val--on]="!!trial().draftM">{{ slot(trial().draftM, 'D') }}</span>
+                </span>
+              </span>
+              <span>=</span>
+              <strong [class.pplan-sq-val--on]="!!trial().cb">{{ slot(trial().cb, '—') }}</strong>
+            </div>
+          </div>
+          <div class="pplan-sq-line">
+            <span>Open water</span>
+            <span>=</span>
+            <span>CB × V² / 100</span>
+            <span>=</span>
+            <strong [class.pplan-sq-val--on]="!!trial().openM">{{ slot(trial().openM, '—') }} m</strong>
+          </div>
+          <div class="pplan-sq-line">
+            <span>Canal</span>
+            <span>=</span>
+            <span>1.43 × CB × V² / 100</span>
+            <span>=</span>
+            <strong [class.pplan-sq-val--on]="!!trial().canalM">{{ slot(trial().canalM, '—') }} m</strong>
+          </div>
+          <div class="pplan-sq-line">
+            <span>Confined</span>
+            <span>=</span>
+            <span>2 × CB × V² / 100</span>
+            <span>=</span>
+            <strong [class.pplan-sq-val--on]="!!trial().confinedM">{{ slot(trial().confinedM, '—') }} m</strong>
+          </div>
+          <div class="pplan-sq-result">
+            <span>FWD + open <strong>{{ slot(trial().draftFwdOpenM, '—') }} m</strong></span>
+            <span>AFT + open <strong>{{ slot(trial().draftAftOpenM, '—') }} m</strong></span>
+            <span>FWD + canal <strong>{{ slot(trial().draftFwdCanalM, '—') }} m</strong></span>
+            <span>AFT + canal <strong>{{ slot(trial().draftAftCanalM, '—') }} m</strong></span>
+            <span>FWD + confined <strong>{{ slot(trial().draftFwdConfinedM, '—') }} m</strong></span>
+            <span>AFT + confined <strong>{{ slot(trial().draftAftConfinedM, '—') }} m</strong></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+}

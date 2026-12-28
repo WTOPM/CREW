@@ -61,6 +61,21 @@ describe('pplan ship air draft', () => {
     expect(pplanShipAirDraftFromData(data)).toBe('32.0');
   });
 
+  it('does not use LOA in the air-draft trim formula', () => {
+    expect(
+      pplanShipAirDraftM({
+        ...base,
+        draftFwdM: '8.0',
+        draftAftM: '9.0',
+        lbpM: '13.65',
+        loaM: '170.15',
+        breadthM: '25.19',
+        aftDraftToHighestM: '13.65',
+        densities: ['1.025'],
+      }),
+    ).toBe('37.7');
+  });
+
   it('stays empty without keel height or draft', () => {
     expect(pplanShipAirDraftM({ ...base, heightKeelToMastTop: '' })).toBe('');
     expect(pplanShipAirDraftM({ ...base, draftFwdM: '', draftAftM: '' })).toBe('');

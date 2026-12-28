@@ -4,8 +4,10 @@ import {
   APP_SNAPSHOT_STORAGE_KEY,
   type AppMainSnapshot,
   type AppSnapshotEntry,
+  type AppSnapshotEtaState,
   type AppSnapshotSession,
 } from '../models/app-snapshot.models';
+import { normalizeEtaLibrary } from '../models/eta.models';
 import {
   cloneMainAppSnapshot,
   findAppSnapshotByVoyageKey,
@@ -34,6 +36,7 @@ export class AppSnapshotArchiveService {
   readonly saving = signal(false);
 
   private liveBackup: AppMainSnapshot | null = null;
+  private liveBackupEta: AppSnapshotEtaState | null = null;
 
   /**
    * One-time: move browser-local snapshots into shared AppData so other PCs see them.
@@ -91,6 +94,7 @@ export class AppSnapshotArchiveService {
         voyageNumber,
         arrivalDate,
         data: cloneMainAppSnapshot(data),
+        eta: this.captureEta(),
       };
 
       this.state.data.update((d) => {
@@ -127,15 +131,22 @@ export class AppSnapshotArchiveService {
   }
 
   load(id: string): boolean {
+    if (!this.entries().some((e) => e.id === id)) return false;
+
+    if (this.loaded()) {
+      // Keep ETA and Home edits made on the open program state.
+      this.syncLoadedFromLiveMemory();
+    } else {
+      this.liveBackup = cloneMainAppSnapshot(this.storage.captureMainAppSnapshot());
+      this.liveBackupEta = this.captureEta();
+    }
+
     const entry = this.entries().find((e) => e.id === id);
     if (!entry) return false;
 
-    if (!this.loaded()) {
-      this.liveBackup = cloneMainAppSnapshot(this.storage.captureMainAppSnapshot());
-    }
-
     this.storage.applyMainAppSnapshot(entry.data);
-    this.loaded.set(structuredClone(entry));
+    this.restoreEta(this.etaForSnapshot(entry));
+    this.loaded.set(structuredClone(this.entries().find((e) => e.id === id) ?? entry));
     this.persistSession();
     return true;
   }
@@ -158,6 +169,7 @@ export class AppSnapshotArchiveService {
       voyageNumber: ship.voyageNumber?.trim() ?? loaded.voyageNumber,
       arrivalDate: ship.dateOfArrival?.trim() ?? loaded.arrivalDate,
       data,
+      eta: this.captureEta(),
     };
     this.state.data.update((d) => ({
       ...d,
@@ -172,6 +184,10 @@ export class AppSnapshotArchiveService {
       this.storage.applyMainAppSnapshot(this.liveBackup);
       this.liveBackup = null;
     }
+    if (this.liveBackupEta) {
+      this.restoreEta(this.liveBackupEta);
+      this.liveBackupEta = null;
+    }
     this.loaded.set(null);
     this.clearSession();
   }
@@ -180,6 +196,7 @@ export class AppSnapshotArchiveService {
   commitLoadedAsLive(): boolean {
     if (!this.loaded()) return false;
     this.liveBackup = null;
+    this.liveBackupEta = null;
     this.loaded.set(null);
     this.clearSession();
     return true;
@@ -194,11 +211,22 @@ export class AppSnapshotArchiveService {
       if (session.liveBackup) {
         this.storage.applyMainAppSnapshot(session.liveBackup);
       }
+      if (session.liveBackupEta) {
+        this.restoreEta(session.liveBackupEta);
+      }
       this.clearSession();
       return;
     }
 
     this.liveBackup = cloneMainAppSnapshot(session.liveBackup);
+    this.liveBackupEta = session.liveBackupEta
+      ? {
+          draft: structuredClone(session.liveBackupEta.draft),
+          importedRoute: session.liveBackupEta.importedRoute
+            ? structuredClone(session.liveBackupEta.importedRoute)
+            : null,
+        }
+      : null;
     this.loaded.set(structuredClone(entry));
   }
 
@@ -235,6 +263,7 @@ export class AppSnapshotArchiveService {
     const session: AppSnapshotSession = {
       loadedId: loaded.id,
       liveBackup: cloneMainAppSnapshot(this.liveBackup),
+      liveBackupEta: this.liveBackupEta,
     };
     writeLocalStorage(APP_SNAPSHOT_SESSION_KEY, JSON.stringify(session));
   }
@@ -255,7 +284,12 @@ export class AppSnapshotArchiveService {
       if (!loadedId || !liveBackupRaw || typeof liveBackupRaw !== 'object') return null;
       const liveBackup = this.storage.coerceStoredMainSnapshot(liveBackupRaw);
       if (!liveBackup) return null;
-      return { loadedId, liveBackup };
+      const etaRaw = o['liveBackupEta'];
+      const liveBackupEta =
+        etaRaw && typeof etaRaw === 'object'
+          ? this.coerceEta(etaRaw)
+          : null;
+      return { loadedId, liveBackup, liveBackupEta };
     } catch {
       return null;
     }
@@ -269,6 +303,49 @@ export class AppSnapshotArchiveService {
     } catch {
       return [];
     }
+  }
+
+  private captureEta(): AppSnapshotEtaState {
+    const lib = this.state.data().etaLibrary;
+    return {
+      draft: structuredClone(lib.draft),
+      importedRoute: lib.importedRoute ? structuredClone(lib.importedRoute) : null,
+    };
+  }
+
+  /** Snapshot ETA, or the ETA saved with the P.PLAN bound to this program state. */
+  private etaForSnapshot(entry: AppSnapshotEntry): AppSnapshotEtaState | null {
+    if (entry.eta?.draft) return entry.eta;
+    const plan = this.state.data().pplanLibrary?.archives.find((a) => a.snapshotId === entry.id);
+    if (!plan) return null;
+    return {
+      draft: structuredClone(plan.etaDraft),
+      importedRoute: plan.etaImportedRoute ? structuredClone(plan.etaImportedRoute) : null,
+    };
+  }
+
+  private restoreEta(eta: AppSnapshotEtaState | null): void {
+    if (!eta) return;
+    this.state.data.update((d) => ({
+      ...d,
+      etaLibrary: normalizeEtaLibrary({
+        ...d.etaLibrary,
+        draft: eta.draft,
+        importedRoute: eta.importedRoute,
+      }),
+    }));
+    void this.state.persist('silent');
+  }
+
+  private coerceEta(raw: unknown): AppSnapshotEtaState | null {
+    if (!raw || typeof raw !== 'object') return null;
+    const o = raw as { draft?: unknown; importedRoute?: unknown };
+    if (!o.draft || typeof o.draft !== 'object') return null;
+    const lib = normalizeEtaLibrary({
+      draft: o.draft,
+      importedRoute: o.importedRoute ?? null,
+    });
+    return { draft: lib.draft, importedRoute: lib.importedRoute };
   }
 
   private sortNewestFirst(list: AppSnapshotEntry[]): AppSnapshotEntry[] {

@@ -58,9 +58,11 @@ describe('buildPplanFillCheck', () => {
     expect(check.percent).toBeLessThan(100);
     expect(check.ready).toBe(false);
     expect(check.steps.map((step) => step.n)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
     ]);
-    expect(check.issues).toContain('Enter on Home: voyage number, departure port, arrival port, departure date, arrival date');
+    expect(check.issues).toContain(
+      'Enter the voyage number on P.PLAN. Enter on Home: departure port, arrival port, departure date, arrival date',
+    );
     expect(check.issues).toContain('Enter the departure and arrival ports in ETA');
     expect(check.issues).toContain('Load the route file in ETA');
     expect(check.issues).toContain('Load the Condition Summary');
@@ -106,6 +108,22 @@ describe('buildPplanFillCheck', () => {
     input.draft.tideDep.hourly = [{ date: '01.01.2027', time: '00:00', heightM: '0.4' }];
     const tide = buildPplanFillCheck(input).steps.find((step) => step.id === 'tideDep');
     expect(tide?.status).toBe('mismatch');
+  });
+
+  it('does not treat Home arrival as the next-port ETA date', () => {
+    const input = emptyInput();
+    input.ship.voyageNumber = '112';
+    input.ship.portOfCall = 'HAMBURG';
+    input.ship.nextPortOfCall = 'BREMERHAVEN';
+    input.ship.dateOfDeparture = '2026-12-24';
+    input.ship.dateOfArrival = '2026-12-23';
+    input.eta.fromPort = 'HAMBURG';
+    input.eta.toPort = 'BREMERHAVEN';
+    input.eta.departureDate = '2026-12-24';
+    input.eta.arrivalDate = '';
+    const home = buildPplanFillCheck(input).steps.find((step) => step.id === 'home');
+    expect(home?.status).toBe('missing');
+    expect(home?.detail).toContain('arrival date');
   });
 
   it('reaches 100% when every required step is filled', () => {

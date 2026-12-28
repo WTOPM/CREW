@@ -133,7 +133,7 @@
                   class="pwl-num pwl-num--sm"
                   [appDecimalStep]="0.1"
                   [appDecimalStepButtons]="false"
-                  [ngModel]="item.row.ukc"
+                  [ngModel]="filled(item.row, 'ukc')"
                   (ngModelChange)="onText(item.row.id, 'ukc', $event)"
                   [disabled]="item.row.hidden"
                 />
@@ -141,7 +141,7 @@
               <td>
                 <input
                   type="text"
-                  [ngModel]="item.row.fixingMethod"
+                  [ngModel]="filled(item.row, 'fixingMethod')"
                   (ngModelChange)="onText(item.row.id, 'fixingMethod', $event)"
                   [disabled]="item.row.hidden"
                 />
@@ -153,7 +153,7 @@
                   [appDecimalStep]="1"
                   [appDecimalStepMin]="0"
                   [appDecimalStepButtons]="false"
-                  [ngModel]="item.row.fixIntervalMin"
+                  [ngModel]="filled(item.row, 'fixIntervalMin')"
                   (ngModelChange)="onText(item.row.id, 'fixIntervalMin', $event)"
                   [disabled]="item.row.hidden"
                 />

@@ -14,6 +14,81 @@
   color: #0f172a;
 }
 
+.pplan-contingency {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+
+.pplan-contingency label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.pplan-contingency input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+  background: #f0fdf4;
+}
+
+.pplan-ecp-table {
+  width: 100%;
+  margin-top: 0.85rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.pplan-ecp-table th,
+.pplan-ecp-table td {
+  border: 1px solid #e2e8f0;
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pplan-ecp-table th {
+  background: #f8fafc;
+  font-weight: 600;
+}
+
+.pplan-weather-lines {
+  margin: 0 0 0.75rem;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.pplan-weather-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.pplan-weather-table th,
+.pplan-weather-table td {
+  border: 1px solid #e2e8f0;
+  padding: 0.35rem 0.45rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pplan-weather-table th {
+  background: #f8fafc;
+  font-weight: 600;
+}
+
 .pplan-page {
   max-width: 1100px;
   margin: 0 auto;
@@ -295,6 +370,32 @@
 
 .pplan-span2 {
   grid-column: span 2;
+}
+
+.pplan-pilot-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.pplan-pilot-charts__controls {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(10rem, 1fr) auto auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pplan-pilot-charts__controls .btn {
+  padding: 0.32rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 800px) {
+  .pplan-pilot-charts__controls {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .pplan-shared-grid select {
@@ -796,6 +897,26 @@
   font-size: 0.86rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.pplan-voyage-strip__voyage {
+  display: block;
+  min-width: 0;
+}
+
+.pplan-voyage-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f0fdf4;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
 .pplan-voyage-meta {

@@ -277,6 +277,15 @@ describe('PplanStore passage / catalogs', () => {
     store.updateUkcLeg('dep', { chartDepthM: '12.4', tideHeightM: '1.1' }, 'silent');
     store.addPassageRow('reporting', 'silent');
     store.updatePassageRow('reporting', 0, { stationName: 'Elbe' }, 'silent');
+    store.updateDraft({
+      approvalCrewIds: {
+        prepared: '',
+        master: '',
+        chiefOfficer: 'co-1',
+        secondOfficer: '',
+        thirdOfficer: '',
+      },
+    }, 'silent');
     const saved = store.saveArchiveForSnapshot('snap-1', 'silent');
     store.updateDraft({ planFolderName: '112 HAMBURG-BREMERHAVEN' }, 'silent');
     state.data.update((d) => ({
@@ -300,8 +309,78 @@ describe('PplanStore passage / catalogs', () => {
     expect(draft.bunkerReserve.passageKind).toBe('coastal');
     expect(draft.planFolderName).toBe('112 HAMBURG-BREMERHAVEN');
     expect(draft.passage.reporting[0]?.stationName).toBe('Elbe');
+    expect(draft.approvalCrewIds.chiefOfficer).toBe('co-1');
     expect(state.data().ship.voyageNumber).toBe('112');
     expect(state.data().etaLibrary.draft.toPort).toBe('BREMERHAVEN');
+  });
+
+  it('fills §1.11 with SMS ECP references until a line is edited', () => {
+    store.syncContingencyFromPlan('silent');
+    expect(state.data().pplanLibrary.draft.contingencyLines[0]).toBe(
+      'Company SMS: ECP Emergency Contingency Plan, Rev. 11, Reference ISM 8',
+    );
+    store.updateContingencyLine(0, 'Abort before the lock', 'silent');
+    store.syncContingencyFromPlan('silent');
+    expect(state.data().pplanLibrary.draft.contingencyLines[0]).toBe('Abort before the lock');
+    store.fillContingencyFromPlan('silent');
+    expect(state.data().pplanLibrary.draft.contingencyLines[0]).toBe(
+      'Company SMS: ECP Emergency Contingency Plan, Rev. 11, Reference ISM 8',
+    );
+  });
+
+  it('saves a Pilot Charts choice so later plans keep it', () => {
+    store.savePilotChartOption('ECDIS current overlay', 'silent');
+    const lib = state.data().pplanLibrary;
+    expect(lib.vessel.publications.pilotRouteingCharts).toBe('ECDIS current overlay');
+    expect(lib.pilotRouteingChartOptions).toEqual(['N/A', 'ECDIS current overlay']);
+    store.removePilotChartOption('ECDIS current overlay', 'silent');
+    expect(state.data().pplanLibrary.vessel.publications.pilotRouteingCharts).toBe('N/A');
+    expect(state.data().pplanLibrary.pilotRouteingChartOptions).toEqual(['N/A']);
+  });
+
+  it('selects a §1.12 zone and keeps a saved custom zone', () => {
+    expect(store.addEnvironmentalRow('silent')).toBe(true);
+    store.selectEnvironmentalZone(0, 'sa-baltic', 'silent');
+    store.saveEnvironmentalZone(
+      { name: 'Local approach', annexI: false, annexV: true, annexVI: false },
+      'silent',
+    );
+    const lib = state.data().pplanLibrary;
+    expect(lib.draft.environmental.rows[0]).toMatchObject({
+      zoneId: 'sa-baltic',
+      name: 'The Baltic Sea area',
+      annexI: true,
+      annexV: true,
+      annexVI: true,
+      enterAt: '',
+    });
+    expect(lib.environmentalZones.some((zone) => zone.name === 'Local approach')).toBe(true);
+  });
+
+  it('saves a §1.20 choice and writes it on the voyage line', () => {
+    store.updateBerthValue('garbage', 'Port reception facility', 'silent');
+    store.saveBerthOption('garbage', 'Port reception facility', 'silent');
+    const lib = state.data().pplanLibrary;
+    expect(lib.draft.berthPrecautions.garbage).toBe('Port reception facility');
+    expect(lib.berthOptionLists.garbage).toEqual(['N/A', 'Port reception facility']);
+    expect(lib.draft.berthPrecautions.watch).toBe('N/A');
+  });
+
+  it('keeps a person signature layout after a new voyage plan', () => {
+    store.saveCrewSignatureLayout(
+      'master-1',
+      'plan',
+      'master',
+      { heightMm: 22, offsetXMm: 1, offsetYMm: -1 },
+      'silent',
+    );
+    store.startNewVoyagePlan('silent');
+    expect(state.data().pplanLibrary.signatureLayoutsByCrewId['master-1']?.plan.master).toEqual({
+      heightMm: 22,
+      offsetXMm: 1,
+      offsetYMm: -1,
+    });
+    expect(state.data().pplanLibrary.draft.approvalSignatureLayouts.master.heightMm).toBe(7);
   });
 
   it('new voyage plan clears condition and keeps passage rows', () => {

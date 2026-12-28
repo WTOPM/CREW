@@ -20,6 +20,9 @@ import { PPLAN_VOYAGE_WP_MAX_ROWS } from '../../utils/pplan-voyage-docx.util';
 export class PplanWaypointListComponent {
   readonly list = input.required<PplanWaypointListState>();
   readonly etaCsvCount = input(0);
+  readonly autoFill = input<Record<string, { ukc: string; fixingMethod: string; fixIntervalMin: string }>>(
+    {},
+  );
 
   readonly syncFromEta = output<void>();
   readonly toggleHidden = output<{ id: string; hidden: boolean }>();
@@ -63,6 +66,13 @@ export class PplanWaypointListComponent {
     }
     return out;
   });
+
+  protected filled(
+    row: PplanWaypointRow,
+    field: 'ukc' | 'fixingMethod' | 'fixIntervalMin',
+  ): string {
+    return row[field].trim() || this.autoFill()[row.id]?.[field] || '';
+  }
 
   protected formatCoord(lat: number | null, lon: number | null): { lat: string; lon: string } {
     if (lat == null || lon == null) return { lat: '', lon: '' };

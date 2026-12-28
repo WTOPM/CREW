@@ -1,0 +1,148 @@
+<p class="penv-hint">
+  Special Area names and Annex I / V / VI ticks come from NP100. PSSA names are listed separately:
+  PSSA limits are not Special Area limits. Choose the zones for this voyage and type the enter and
+  leave times. Add a zone if it is not in the list.
+</p>
+
+<div class="penv-table-wrap">
+  <table class="penv-table">
+    <thead>
+      <tr>
+        <th>Zone</th>
+        <th>Name</th>
+        <th>Enter</th>
+        <th>Leave</th>
+        <th>Annex I</th>
+        <th>Annex V</th>
+        <th>Annex VI</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of block().rows; track $index) {
+        <tr>
+          <td>
+            <select
+              [ngModel]="row.zoneId"
+              (ngModelChange)="selectZone.emit({ index: $index, zoneId: $event })"
+            >
+              <option value="">Select zone</option>
+              @for (zone of zones(); track zone.id) {
+                <option [value]="zone.id">{{ zone.name }}</option>
+              }
+            </select>
+          </td>
+          <td>
+            <input
+              type="text"
+              [ngModel]="row.name"
+              (ngModelChange)="patchRow.emit({ index: $index, patch: { name: $event } })"
+            />
+          </td>
+          <td>
+            <input
+              type="text"
+              placeholder="Date / time"
+              [ngModel]="row.enterAt"
+              (ngModelChange)="patchRow.emit({ index: $index, patch: { enterAt: $event } })"
+            />
+          </td>
+          <td>
+            <input
+              type="text"
+              placeholder="Date / time"
+              [ngModel]="row.leaveAt"
+              (ngModelChange)="patchRow.emit({ index: $index, patch: { leaveAt: $event } })"
+            />
+          </td>
+          <td class="penv-check">
+            <input
+              type="checkbox"
+              [ngModel]="row.annexI"
+              (ngModelChange)="patchRow.emit({ index: $index, patch: { annexI: $event } })"
+            />
+          </td>
+          <td class="penv-check">
+            <input
+              type="checkbox"
+              [ngModel]="row.annexV"
+              (ngModelChange)="patchRow.emit({ index: $index, patch: { annexV: $event } })"
+            />
+          </td>
+          <td class="penv-check">
+            <input
+              type="checkbox"
+              [ngModel]="row.annexVI"
+              (ngModelChange)="patchRow.emit({ index: $index, patch: { annexVI: $event } })"
+            />
+          </td>
+          <td>
+            <button type="button" class="btn btn-ghost" (click)="removeRow.emit($index)">Remove</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<button type="button" class="btn btn-secondary" [disabled]="!canAddRow()" (click)="addRow.emit()">
+  Add zone row
+</button>
+
+<label class="penv-statement">
+  <input
+    type="checkbox"
+    [ngModel]="block().chEngAdvised"
+    (ngModelChange)="patchFlag.emit({ key: 'chEngAdvised', value: $event })"
+  />
+  Vessel will be transiting Special Area(s) acc. MARPOL I and/or MARPOL VI – Ch. Eng. advised accordingly
+</label>
+<label class="penv-statement">
+  <input
+    type="checkbox"
+    [ngModel]="block().routeConsidersProtection"
+    (ngModelChange)="patchFlag.emit({ key: 'routeConsidersProtection', value: $event })"
+  />
+  The intended route considers the marine environmental protection measures that apply
+</label>
+
+<div class="penv-measures">
+  <span class="penv-label">Special measures</span>
+  @for (line of block().measures; track $index) {
+    <input
+      type="text"
+      [ngModel]="line"
+      (ngModelChange)="patchMeasure.emit({ index: $index, value: $event })"
+    />
+  }
+  <button type="button" class="btn btn-secondary" (click)="fillMeasures.emit()">Fill standard measures</button>
+</div>
+
+<div class="penv-add">
+  <span class="penv-label">Add a zone to the list</span>
+  <div class="penv-add-row">
+    <input
+      type="text"
+      placeholder="Zone name"
+      [ngModel]="newName()"
+      (ngModelChange)="newName.set($event)"
+    />
+    <label><input type="checkbox" [ngModel]="newAnnexI()" (ngModelChange)="newAnnexI.set($event)" /> Annex I</label>
+    <label><input type="checkbox" [ngModel]="newAnnexV()" (ngModelChange)="newAnnexV.set($event)" /> Annex V</label>
+    <label><input type="checkbox" [ngModel]="newAnnexVI()" (ngModelChange)="newAnnexVI.set($event)" /> Annex VI</label>
+    <button type="button" class="btn btn-secondary" [disabled]="!canSaveZone()" (click)="onSaveZone()">Save zone</button>
+  </div>
+</div>
+
+<ul class="penv-zones">
+  @for (zone of zones(); track zone.id) {
+    <li>
+      <span>{{ zone.name }}</span>
+      <span class="penv-kind">{{ kindLabel(zone) }}</span>
+      <span>{{ zone.annexI ? 'I' : '—' }} {{ zone.annexV ? 'V' : '—' }} {{ zone.annexVI ? 'VI' : '—' }}</span>
+      @if (!zone.builtin) {
+        <button type="button" class="btn btn-ghost" (click)="removeZone.emit(zone.id)">Remove</button>
+      }
+    </li>
+  }
+</ul>

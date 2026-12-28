@@ -1,6 +1,6 @@
 import type { AppData, CrewMember } from '../models/crew.models';
 import { filterActiveCrewListFromData } from '../models/crew.models';
-import type { PplanApprovalSignatureKey } from '../models/pplan.models';
+import type { PplanApprovalCrewIds, PplanApprovalSignatureKey } from '../models/pplan.models';
 
 export type PplanApprovalRole = 'master' | 'chiefOfficer' | 'secondOfficer' | 'thirdOfficer';
 export type { PplanApprovalSignatureKey };
@@ -9,8 +9,9 @@ function rankKey(rank: string): string {
   return rank
     .trim()
     .toLowerCase()
-    .replace(/\./g, ' ')
-    .replace(/\s+/g, ' ');
+    .replace(/[./_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function matchesRole(rank: string, role: PplanApprovalRole): boolean {
@@ -23,11 +24,14 @@ function matchesRole(rank: string, role: PplanApprovalRole): boolean {
       r === 'chief off' ||
       r === 'chief officer' ||
       r === 'chief mate' ||
-      r === 'c/o' ||
+      r === 'c o' ||
+      r === 'co' ||
       r === '1st off' ||
       r === '1st officer' ||
       r === 'first officer' ||
-      r === '1/o'
+      r === '1 o' ||
+      r.includes('chief officer') ||
+      r.includes('chief mate')
     );
   }
   if (role === 'secondOfficer') {
@@ -36,7 +40,9 @@ function matchesRole(rank: string, role: PplanApprovalRole): boolean {
       r === '2nd officer' ||
       r === 'second officer' ||
       r === '2nd mate' ||
-      r === '2/o'
+      r === '2 o' ||
+      r.includes('2nd officer') ||
+      r.includes('second officer')
     );
   }
   return (
@@ -44,7 +50,9 @@ function matchesRole(rank: string, role: PplanApprovalRole): boolean {
     r === '3rd officer' ||
     r === 'third officer' ||
     r === '3rd mate' ||
-    r === '3/o'
+    r === '3 o' ||
+    r.includes('3rd officer') ||
+    r.includes('third officer')
   );
 }
 
@@ -64,6 +72,24 @@ export function findPplanApprovalCrew(
     if (exact) return exact;
   }
   return crew.find((m) => matchesRole(m.rank, role));
+}
+
+function autoRoleForKey(key: PplanApprovalSignatureKey): PplanApprovalRole {
+  return key === 'prepared' ? 'secondOfficer' : key;
+}
+
+/** Chosen crew id wins. A missing or stale id falls back to the rank match. */
+export function resolvePplanApprovalCrew(
+  crew: readonly CrewMember[],
+  key: PplanApprovalSignatureKey,
+  ids?: Partial<PplanApprovalCrewIds> | null,
+): CrewMember | undefined {
+  const picked = String(ids?.[key] ?? '').trim();
+  if (picked) {
+    const member = crew.find((item) => item.id === picked);
+    if (member) return member;
+  }
+  return findPplanApprovalCrew(crew, autoRoleForKey(key));
 }
 
 export function formatPplanApprovalName(
@@ -95,18 +121,20 @@ export type PplanApprovalSlot = {
 
 function approvalSlots(data: AppData): PplanApprovalSlot[] {
   const crew = pplanApprovalCrewList(data);
-  const second = findPplanApprovalCrew(crew, 'secondOfficer');
-  const master = findPplanApprovalCrew(crew, 'master');
-  const chief = findPplanApprovalCrew(crew, 'chiefOfficer');
-  const third = findPplanApprovalCrew(crew, 'thirdOfficer');
+  const ids = data.pplanLibrary?.draft?.approvalCrewIds;
+  const second = resolvePplanApprovalCrew(crew, 'secondOfficer', ids);
+  const master = resolvePplanApprovalCrew(crew, 'master', ids);
+  const chief = resolvePplanApprovalCrew(crew, 'chiefOfficer', ids);
+  const third = resolvePplanApprovalCrew(crew, 'thirdOfficer', ids);
+  const prepared = resolvePplanApprovalCrew(crew, 'prepared', ids);
   const slots: Array<PplanApprovalSlot | null> = [
-    second
+    prepared
       ? {
           key: 'prepared',
           field: 'Text126',
           occ: 0,
-          crewId: second.id,
-          name: formatPplanApprovalNameRank(second),
+          crewId: prepared.id,
+          name: formatPplanApprovalNameRank(prepared),
         }
       : null,
     master

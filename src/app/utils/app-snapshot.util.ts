@@ -138,6 +138,7 @@ export function findAppSnapshotByVoyageKey<
 /**
  * Apply a saved snapshot onto live data while preserving reference lists,
  * the fullest document packages, and crew/passenger archives.
+ * Working ETA is restored separately from the snapshot entry.
  */
 export function mergeMainAppSnapshotIntoLive(
   live: AppData,

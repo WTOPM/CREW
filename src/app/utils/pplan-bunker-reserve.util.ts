@@ -14,7 +14,6 @@ import {
 
 export interface PplanBunkerCalc {
   hours: number;
-  rpm: number | null;
   foMtH: number;
   reserveDays: number;
   requiredMt: number;
@@ -47,9 +46,7 @@ function rpmForSpeed(
   speeds: ShipSpeedTable,
   ukc: PplanUkcVoyageBlock,
   speedKn: number | null,
-  overrideRpm: number | null,
 ): number | null {
-  if (overrideRpm != null) return overrideRpm;
   if (speedKn != null && speedKn > 0) {
     const hit = interpolateRpmFromSpeedKn(collectAheadSpeedRpmPoints(speeds), speedKn);
     if (hit) return hit.value;
@@ -91,34 +88,30 @@ export function calcPplanBunkerReserve(input: {
   const hoursTotal = pplanPassageHours(input.eta);
   if (!(hoursTotal > 0)) return null;
 
-  const overrideRpm = parseShipDecimal(input.bunker.steamingRpm);
   const legs = input.eta.legs ?? [];
   let fuel = 0;
   let hours = 0;
-  let rpmUsed: number | null = overrideRpm;
   let foUsed: number | null = null;
   let legCount = 0;
 
   const usableLegs = legs.filter((leg) => leg.distanceNm > 0 && leg.speedKnots > 0);
-  if (usableLegs.length && overrideRpm == null) {
+  if (usableLegs.length) {
     for (const leg of usableLegs) {
       const legHours = leg.distanceNm / leg.speedKnots;
-      const rpm = rpmForSpeed(input.speeds, input.ukc, leg.speedKnots, null);
+      const rpm = rpmForSpeed(input.speeds, input.ukc, leg.speedKnots);
       const fo = foAtRpm(input.speeds, input.curve, rpm);
       if (fo == null) return null;
       fuel += legHours * fo;
       hours += legHours;
-      rpmUsed = rpm;
       foUsed = fo;
       legCount += 1;
     }
   } else {
-    const rpm = rpmForSpeed(input.speeds, input.ukc, null, overrideRpm);
+    const rpm = rpmForSpeed(input.speeds, input.ukc, null);
     const fo = foAtRpm(input.speeds, input.curve, rpm);
     if (fo == null) return null;
     hours = hoursTotal;
     fuel = hours * fo;
-    rpmUsed = rpm;
     foUsed = fo;
   }
 
@@ -128,15 +121,9 @@ export function calcPplanBunkerReserve(input: {
   const requiredMt = fuel;
   const reserveMt = days * 24 * foAvg;
   const totalMt = requiredMt + reserveMt;
-  const rpmNote =
-    overrideRpm != null && rpmUsed != null
-      ? ` @ ${formatShipFoMtH(rpmUsed)} RPM`
-      : legCount > 0
-        ? ` · ${legCount} ETA leg speeds`
-        : '';
+  const rpmNote = legCount > 0 ? ` · ${legCount} ETA leg speeds` : '';
   return {
     hours,
-    rpm: overrideRpm != null ? rpmUsed : null,
     foMtH: foAvg,
     reserveDays: days,
     requiredMt,

@@ -92,6 +92,13 @@
   color: #9a3412;
 }
 
+.pplan-archive-folder {
+  margin: 0.55rem 0 0;
+  color: #334155;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
 .pplan-archive-search {
   margin-top: 0.7rem;
 }

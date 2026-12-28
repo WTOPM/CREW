@@ -359,7 +359,7 @@ export class StorageService {
         dgUnReference: d.dgUnReference,
         dgEmsReference: d.dgEmsReference,
         reeferLibrary: d.reeferLibrary,
-        // ETA / P.PLAN / vessel speed table are independent of Home voyage snapshots.
+        // P.PLAN and the vessel speed table stay independent. ETA is restored by the snapshot loader.
         etaLibrary: d.etaLibrary,
         pplanLibrary: d.pplanLibrary,
         shipSpeeds: d.shipSpeeds,

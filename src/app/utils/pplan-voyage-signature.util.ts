@@ -17,7 +17,8 @@ const EMU_PER_MM = 36000;
 const EMU_PER_TWIP = 635;
 /** Approval name cell, from the Voyage Plan table grid. */
 const NAME_CELL_TWIPS = 7183;
-const MAX_WIDTH_MM = 29.2;
+/** Name cell is about 127 mm. A wide signature keeps the requested height up to this width. */
+const MAX_WIDTH_MM = 120;
 
 export function mmToEmu(mm: number): number {
   return Math.round(mm * EMU_PER_MM);

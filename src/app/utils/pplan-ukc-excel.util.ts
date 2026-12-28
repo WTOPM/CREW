@@ -9,10 +9,9 @@ import { PPLAN_UKC_SHEET_NAME } from '../models/pplan.paths';
 import { formatPplanUkcLatLon, pplanStaticDraftFromFa } from './pplan-ukc-format.util';
 import { etaPlanArrivalLocal } from './eta-calculator.util';
 import {
-  findPplanApprovalCrew,
   formatPplanApprovalName,
   pplanApprovalCrewList,
-  type PplanApprovalRole,
+  resolvePplanApprovalCrew,
 } from './pplan-approval-crew.util';
 import { pngPixelSize } from './pplan-signature-image.util';
 
@@ -117,23 +116,55 @@ function fillLegInputs(
 /** Name, rank and signature block on the UKC form. */
 const UKC_APPROVAL_LINES: Array<{
   key: PplanApprovalSignatureKey;
-  role: PplanApprovalRole;
   nameCell: string;
   rankCell: string;
   rankText: string;
   /** 0-based Excel row of the name line. */
   row: number;
 }> = [
-  { key: 'prepared', role: 'secondOfficer', nameCell: 'E57', rankCell: 'H57', rankText: '2nd Mate', row: 56 },
-  { key: 'master', role: 'master', nameCell: 'E61', rankCell: 'H61', rankText: 'Master', row: 60 },
-  { key: 'thirdOfficer', role: 'thirdOfficer', nameCell: 'E65', rankCell: 'H65', rankText: '3rd Mate', row: 64 },
-  { key: 'chiefOfficer', role: 'chiefOfficer', nameCell: 'E68', rankCell: 'H68', rankText: 'Chief Mate', row: 67 },
+  { key: 'prepared', nameCell: 'E57', rankCell: 'H57', rankText: '2nd Mate', row: 56 },
+  { key: 'master', nameCell: 'E61', rankCell: 'H61', rankText: 'Master', row: 60 },
+  { key: 'thirdOfficer', nameCell: 'E65', rankCell: 'H65', rankText: '3rd Mate', row: 64 },
+  { key: 'chiefOfficer', nameCell: 'E68', rankCell: 'H68', rankText: 'Chief Mate', row: 67 },
 ];
 
 export interface PplanUkcSignatureImage {
   key: PplanApprovalSignatureKey;
   png: Uint8Array;
   heightMm: number;
+  offsetXMm?: number;
+  offsetYMm?: number;
+}
+
+const UKC_SIGNATURE_COL = 9.15;
+const UKC_SIGNATURE_ROW_NUDGE = 0.15;
+const EMU_PER_MM = 36000;
+
+/** ExcelJS default column width and row height, in the same units as Anchor offsets. */
+function ukcAnchorSize(ws: ExcelJS.Worksheet, col: number, row: number): { col: number; row: number } {
+  const column = ws.getColumn(Math.floor(col) + 1);
+  const excelRow = ws.getRow(Math.floor(row) + 1);
+  return {
+    col:
+      column?.isCustomWidth && column.width
+        ? Math.floor(column.width * 10000)
+        : 640000,
+    row: excelRow?.height ? Math.floor(excelRow.height * 10000) : 180000,
+  };
+}
+
+function ukcSignatureAnchor(
+  ws: ExcelJS.Worksheet,
+  row: number,
+  offsetXMm: number,
+  offsetYMm: number,
+): { col: number; row: number } {
+  const baseRow = row + UKC_SIGNATURE_ROW_NUDGE;
+  const size = ukcAnchorSize(ws, UKC_SIGNATURE_COL, baseRow);
+  return {
+    col: UKC_SIGNATURE_COL + (offsetXMm * EMU_PER_MM) / size.col,
+    row: baseRow + (offsetYMm * EMU_PER_MM) / size.row,
+  };
 }
 
 function fillApprovalBlock(
@@ -143,24 +174,30 @@ function fillApprovalBlock(
   signatures: readonly PplanUkcSignatureImage[],
 ): void {
   const crew = pplanApprovalCrewList(data);
-  const flags = data.pplanLibrary.draft.approvalSignatures;
+  const flags = data.pplanLibrary.draft.ukcApprovalSignatures ?? data.pplanLibrary.draft.approvalSignatures;
+  const ids = data.pplanLibrary.draft.approvalCrewIds;
   for (const line of UKC_APPROVAL_LINES) {
     setCell(ws, line.rankCell, line.rankText);
-    const member = findPplanApprovalCrew(crew, line.role);
+    const member = resolvePplanApprovalCrew(crew, line.key, ids);
     setCell(ws, line.nameCell, formatPplanApprovalName(member) || null);
     if (flags?.[line.key] === false) continue;
     const image = signatures.find((item) => item.key === line.key);
     const size = image ? pngPixelSize(image.png) : null;
     if (!image || !size) continue;
-    const heightPx = Math.max(12, Math.round((image.heightMm * 96) / 25.4));
-    const widthPx = Math.max(12, Math.round((heightPx * size.width) / size.height));
+    let heightPx = Math.max(12, Math.round((image.heightMm * 96) / 25.4));
+    let widthPx = Math.max(12, Math.round((heightPx * size.width) / size.height));
+    const maxWidthPx = 480;
+    if (widthPx > maxWidthPx) {
+      heightPx = Math.max(12, Math.round((heightPx * maxWidthPx) / widthPx));
+      widthPx = maxWidthPx;
+    }
     const imageId = wb.addImage({
       buffer: image.png as unknown as ExcelJS.Buffer,
       extension: 'png',
     });
     ws.addImage(imageId, {
-      tl: { col: 9.15, row: line.row + 0.15 },
-      ext: { width: Math.min(widthPx, 150), height: heightPx },
+      tl: ukcSignatureAnchor(ws, line.row, image.offsetXMm ?? 0, image.offsetYMm ?? 0),
+      ext: { width: widthPx, height: heightPx },
       editAs: 'oneCell',
     });
   }
@@ -188,7 +225,7 @@ export function fillPplanUkcWorkbook(
   setCell(ws, 'E7', ship.voyageNumber.trim() || null);
   setNum(ws, 'I7', vessel.loaM);
   setNum(ws, 'M7', vessel.breadthM);
-  setNum(ws, 'A10', vessel.lbpM || vessel.loaM);
+  setNum(ws, 'A10', vessel.lbpM);
   setNum(ws, 'E10', ship.heightKeelToMastTop);
   setNum(ws, 'I10', vessel.aftDraftToHighestM);
   setNum(ws, 'M10', vessel.fwAllowanceMm);

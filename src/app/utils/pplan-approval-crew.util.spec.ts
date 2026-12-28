@@ -6,6 +6,7 @@ import {
   findPplanApprovalCrew,
   pplanApprovalCrewList,
   pplanApprovalSignatureSlots,
+  resolvePplanApprovalCrew,
 } from './pplan-approval-crew.util';
 
 function member(
@@ -97,5 +98,41 @@ describe('pplan approval crew', () => {
     expect(writes.find((w) => w.name === 'Text127')).toBeUndefined();
     expect(writes.find((w) => w.name === 'Text131')).toBeUndefined();
     expect(writes.find((w) => w.name === 'Text128')?.value).toBe('CHIEF Officer');
+  });
+
+  it('matches the crew-list rank Chief Officer', () => {
+    const data = createEmptyAppData();
+    data.crew = [
+      member({
+        id: 'co',
+        familyName: 'LAURENTE',
+        givenNames: 'Artemio',
+        rank: 'Chief Officer',
+        onDepartureList: true,
+      }),
+    ];
+    expect(findPplanApprovalCrew(pplanApprovalCrewList(data), 'chiefOfficer')?.id).toBe('co');
+    expect(buildPplanApprovalWrites(data).find((w) => w.name === 'Text128')?.value).toBe(
+      'LAURENTE Artemio',
+    );
+  });
+
+  it('uses the crew member chosen for a printed approval line', () => {
+    const data = createEmptyAppData();
+    data.crew = [
+      member({
+        id: 'relief',
+        familyName: 'RELIEF',
+        givenNames: 'Mate',
+        rank: 'A/B',
+        onDepartureList: true,
+      }),
+    ];
+    data.pplanLibrary.draft.approvalCrewIds.chiefOfficer = 'relief';
+    expect(
+      resolvePplanApprovalCrew(pplanApprovalCrewList(data), 'chiefOfficer', data.pplanLibrary.draft.approvalCrewIds)
+        ?.id,
+    ).toBe('relief');
+    expect(buildPplanApprovalWrites(data).find((w) => w.name === 'Text128')?.value).toBe('RELIEF Mate');
   });
 });

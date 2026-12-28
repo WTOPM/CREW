@@ -24,6 +24,8 @@ export interface ConfirmDialogOptions {
   /** Optional fourth button (e.g. “Fix all MANIFEST”). */
   alt2Label?: string;
   variant?: ConfirmDialogVariant;
+  /** Compact one-row actions for short choice dialogs. */
+  actionsLayout?: 'default' | 'compact';
   /**
    * When false, backdrop click does not dismiss (user must pick a button).
    * Default true.
@@ -44,6 +46,7 @@ export interface ConfirmDialogState {
   altLabel: string;
   alt2Label: string;
   variant: ConfirmDialogVariant;
+  actionsLayout: 'default' | 'compact';
   dismissOnBackdrop: boolean;
   dismissOnEscape: boolean;
 }
@@ -76,6 +79,7 @@ export class ConfirmDialogService {
         altLabel: options.altLabel?.trim() || '',
         alt2Label: options.alt2Label?.trim() || '',
         variant: options.variant ?? 'default',
+        actionsLayout: options.actionsLayout === 'compact' ? 'compact' : 'default',
         dismissOnBackdrop: options.dismissOnBackdrop !== false,
         dismissOnEscape: options.dismissOnEscape !== false,
       });

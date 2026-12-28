@@ -80,8 +80,10 @@ import type { MfagScheduleRef } from '../data/dg-mfag-reference';
 import { normalizeUnNumber, type UnNumberReferenceRow } from '../utils/dg-un-number.util';
 import { unNumberReferenceVariantKey } from '../utils/dg-un-reference-variant.util';
 import { normalizeReeferLibrary } from '../models/reefer.models';
-import { normalizeEtaLibrary } from '../models/eta.models';
+import { normalizeEtaLibrary, type EtaImportedRoute, type EtaPlan } from '../models/eta.models';
+import type { AppSnapshotEtaState } from '../models/app-snapshot.models';
 import { normalizePplanLibrary } from '../models/pplan.models';
+import { seedPplanSignatureLayoutsFromDraft } from '../utils/pplan-signature-layout.util';
 import { normalizeShipFoCurve, normalizeShipSpeedTable } from '../models/ship-speeds.models';
 import { normalizeFuelLibrary } from '../models/fuel.models';
 import { normalizeAdWorkspace } from '../models/a-and-d.models';
@@ -198,7 +200,19 @@ export function normalizeAppData(raw: Partial<AppData> & { ports?: unknown }): A
   const dgEmsReference = normalizeDgEmsReference(raw.dgEmsReference);
   const reeferLibrary = normalizeReeferLibrary(raw.reeferLibrary, ports, ship);
   const etaLibrary = normalizeEtaLibrary(raw.etaLibrary);
-  const pplanLibrary = normalizePplanLibrary(raw.pplanLibrary);
+  const pplanRaw = raw.pplanLibrary;
+  const pplanNormalized = normalizePplanLibrary(pplanRaw);
+  const pplanHasPersonLayouts =
+    !!pplanRaw &&
+    typeof pplanRaw === 'object' &&
+    'signatureLayoutsByCrewId' in (pplanRaw as object);
+  const pplanLibrary = pplanHasPersonLayouts
+    ? pplanNormalized
+    : seedPplanSignatureLayoutsFromDraft(pplanNormalized, {
+        ...raw,
+        crew,
+        ship,
+      } as AppData);
   const fuelLibrary = normalizeFuelLibrary(raw.fuelLibrary);
   const adWorkspace = normalizeAdWorkspace(raw.adWorkspace);
   const phoneLibrary = normalizePhoneLibrary(raw.phoneLibrary);
@@ -312,10 +326,25 @@ function coerceAppSnapshotEntry(raw: unknown): AppSnapshotEntry | null {
       voyageNumber: String(o['voyageNumber'] ?? data.ship.voyageNumber ?? '').trim(),
       arrivalDate: String(o['arrivalDate'] ?? data.ship.dateOfArrival ?? '').trim(),
       data,
+      eta: coerceAppSnapshotEta(o['eta']),
     };
   } catch {
     return null;
   }
+}
+
+function coerceAppSnapshotEta(raw: unknown): AppSnapshotEtaState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as { draft?: unknown; importedRoute?: unknown };
+  if (!o.draft || typeof o.draft !== 'object') return null;
+  const lib = normalizeEtaLibrary({
+    draft: o.draft as EtaPlan,
+    importedRoute: (o.importedRoute ?? null) as EtaImportedRoute | null,
+  });
+  return {
+    draft: lib.draft,
+    importedRoute: lib.importedRoute,
+  };
 }
 
 export function normalizeDgPageArchiveEntries(

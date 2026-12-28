@@ -3,7 +3,7 @@
 База собрана из пяти книг Admiralty в `C:\Users\wtopm\Downloads\PPlan\e-NP`.
 В файлах лежат рабочие факты и ссылка на книгу, страницу и параграф. Полный текст лоций сюда не копировался.
 
-Полная база лежит в `pilot-library/` и не входит в assets exe. Для выбора в P.PLAN программа читает короткий список `public/pilot-library/port-picks.json`, собранный командой `node scripts/build-pplan-port-picks.mjs`. Для автоподстановки по маршруту программа читает `public/pilot-library/route-features.json`, собранный командой `node scripts/build-pplan-route-features.mjs`. Станции NAVTEX 518 кГц лежат в `public/pilot-library/navtex-stations.json`.
+Полная база лежит в `pilot-library/` и не входит в assets exe. Для выбора в P.PLAN программа читает короткий список `public/pilot-library/port-picks.json`, собранный командой `node scripts/build-pplan-port-picks.mjs`. Для автоподстановки по маршруту программа читает `public/pilot-library/route-features.json`, собранный командой `node scripts/build-pplan-route-features.mjs`. Станции NAVTEX 518 кГц, с временем передачи UTC из IMO GMDSS.1/Circ.22, лежат в `public/pilot-library/navtex-stations.json`.
 
 ## Что открывать
 

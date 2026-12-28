@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  pplanCurrentPlanFolderName,
   pplanFolderHasFile,
   pplanPathInside,
+  pplanPlanFolderMatches,
   pplanPlanFolderName,
   pplanSafeName,
   pplanSubfolderNames,
@@ -10,6 +12,11 @@ import {
 describe('pplan plan folder', () => {
   it('names one folder per voyage and strips path characters', () => {
     expect(pplanPlanFolderName('111', 'HELSINKI', 'HAMBURG')).toBe('111 HELSINKI-HAMBURG');
+    expect(pplanCurrentPlanFolderName('99', 'Alger', 'La Spezia')).toBe('99 Alger-La Spezia');
+    expect(pplanCurrentPlanFolderName('', 'Alger', 'La Spezia')).toBe('');
+    expect(pplanPlanFolderMatches('', '99 Alger-La Spezia')).toBe(false);
+    expect(pplanPlanFolderMatches('98 Alger-La Spezia', '99 Alger-La Spezia')).toBe(false);
+    expect(pplanPlanFolderMatches('99 alger-la spezia', '99 Alger-La Spezia')).toBe(true);
     expect(pplanSafeName('A/B:C')).toBe('A_B_C');
   });
 

@@ -127,15 +127,10 @@
           <span class="dg-voyage-muted">/ {{ ship().callSign }}</span>
         }
       </div>
-      <label class="dg-voyage-item dg-voyage-item--field">
+      <div class="dg-voyage-item dg-voyage-item--readonly">
         <span class="dg-voyage-label">Voyage</span>
-        <input
-          class="dg-voyage-input"
-          [ngModel]="ship().voyageNumber"
-          (ngModelChange)="onVoyageNumberChange($event)"
-          placeholder="—"
-        />
-      </label>
+        <strong>{{ ship().voyageNumber || '—' }}</strong>
+      </div>
       <label class="dg-voyage-item dg-voyage-item--field">
         <span class="dg-voyage-label">Port of call</span>
         <app-port-select

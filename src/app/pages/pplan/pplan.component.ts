@@ -22,12 +22,20 @@ import {
 import { PplanPresetModalComponent } from '../../components/pplan-preset-modal/pplan-preset-modal.component';
 import { PplanSettingsModalComponent } from '../../components/pplan-settings-modal/pplan-settings-modal.component';
 import { PplanSignatureModalComponent } from '../../components/pplan-signature-modal/pplan-signature-modal.component';
+import { PplanSquatModalComponent } from '../../components/pplan-squat-modal/pplan-squat-modal.component';
 import { PplanWaypointListComponent } from '../../components/pplan-waypoint-list/pplan-waypoint-list.component';
 import { PplanBunkerReserveComponent } from '../../components/pplan-bunker-reserve/pplan-bunker-reserve.component';
 import { PplanArchiveModalsComponent } from '../../components/pplan-archive-modals/pplan-archive-modals.component';
 import { PplanPortLibraryComponent } from '../../components/pplan-port-library/pplan-port-library.component';
 import { PplanLibraryPickModalComponent } from '../../components/pplan-library-pick-modal/pplan-library-pick-modal.component';
 import { PplanFillOrderComponent } from '../../components/pplan-fill-order/pplan-fill-order.component';
+import { PplanBerthPrecautionsComponent } from '../../components/pplan-berth-precautions/pplan-berth-precautions.component';
+import { PplanEnvironmentalComponent } from '../../components/pplan-environmental/pplan-environmental.component';
+import {
+  pplanEnvironmentalSummary,
+  type PplanEnvironmentalRow,
+} from '../../utils/pplan-environmental.util';
+import { PPLAN_ECP_DOCUMENTS } from '../../utils/pplan-ecp.util';
 import { PPLAN_PASSAGE_SECTION_META, pplanPassageMetaById } from '../../models/pplan-passage.meta';
 import {
   PPLAN_PASSAGE_CAPS,
@@ -38,8 +46,11 @@ import {
   type PplanUkcLeg,
   type PplanUkcLegInputs,
 } from '../../models/pplan.models';
-import type { PplanWaypointRow } from '../../utils/pplan-waypoint-list.util';
-import { pplanWaypointListTotals } from '../../utils/pplan-waypoint-list.util';
+import {
+  computePplanVisibleWaypoints,
+  pplanWaypointListTotals,
+  type PplanWaypointRow,
+} from '../../utils/pplan-waypoint-list.util';
 import {
   estimatePplanRollPeriod,
   formatPplanRollPeriodS,
@@ -104,6 +115,19 @@ import {
   pplanPublicationsForVoyage,
 } from '../../utils/pplan-publications.util';
 import {
+  PPLAN_PILOT_CHARTS_NA,
+  pplanPilotChartChoices,
+  pplanPilotChartNeedsFill,
+  pplanPilotChartValue,
+} from '../../utils/pplan-pilot-charts.util';
+import { buildPplanWeatherFillFromData } from '../../utils/pplan-weather.util';
+import { buildPplanWaypointAutoFills } from '../../utils/pplan-waypoint-fill.util';
+import { pplanEcdisRouteStorageName } from '../../utils/pplan-route-storage.util';
+import type {
+  PplanBerthListId,
+  PplanBerthValueKey,
+} from '../../utils/pplan-berth-precautions.util';
+import {
   PPLAN_MARSEC_LEVELS,
   pplanMarsecOptionLabel,
   type PplanMarsecLevel,
@@ -121,8 +145,13 @@ export type PplanPanelId =
   | 'bunkers'
   | 'ukc'
   | 'publications'
+  | 'weather'
+  | 'contingency'
+  | 'environmental'
   | 'nautical'
+  | 'berth'
   | 'tides'
+  | 'routeStorage'
   | 'waypoints'
   | PplanPassageSectionId;
 
@@ -140,6 +169,7 @@ const TIDE_FILE_RE = /\.pdf$/i;
     TimeStepDirective,
     PplanSettingsModalComponent,
     PplanSignatureModalComponent,
+    PplanSquatModalComponent,
     PplanPassageSectionComponent,
     PplanWaypointListComponent,
     PplanPresetModalComponent,
@@ -148,6 +178,8 @@ const TIDE_FILE_RE = /\.pdf$/i;
     PplanPortLibraryComponent,
     PplanLibraryPickModalComponent,
     PplanFillOrderComponent,
+    PplanBerthPrecautionsComponent,
+    PplanEnvironmentalComponent,
   ],
   templateUrl: './pplan.component.html',
   styleUrl: './pplan.component.css',
@@ -199,6 +231,10 @@ export class PplanComponent {
     });
     effect(() => {
       if (!this.pilotReady()) return;
+      const charts = this.publications().pilotRouteingCharts;
+      if (pplanPilotChartNeedsFill(charts)) {
+        untracked(() => this.pplanStore.updatePublications({ pilotRouteingCharts: 'N/A' }));
+      }
       const voyage = pplanPublicationsForVoyage({
         dep: this.matchedDepPort(),
         arr: this.matchedArrPort(),
@@ -209,6 +245,14 @@ export class PplanComponent {
       const patch = pplanPublicationsFillPatch(this.publications(), voyage);
       if (!Object.keys(patch).length) return;
       untracked(() => this.pplanStore.updatePublications(patch));
+    });
+    effect(() => {
+      const key = this.draft().contingencyManual ? 'manual' : 'auto';
+      if (this.contingencyAutoKey === key) return;
+      untracked(() => {
+        this.contingencyAutoKey = key;
+        this.pplanStore.syncContingencyFromPlan();
+      });
     });
   }
 
@@ -224,6 +268,7 @@ export class PplanComponent {
 
   protected readonly settingsOpen = signal(false);
   protected readonly signaturesOpen = signal(false);
+  protected readonly squatOpen = signal(false);
   protected readonly archiveSaveOpen = signal(false);
   protected readonly archiveLoadOpen = signal(false);
   protected readonly generateBusy = signal(false);
@@ -238,6 +283,7 @@ export class PplanComponent {
   private readonly tideDepFile = viewChild<ElementRef<HTMLInputElement>>('tideDepFile');
   private readonly tideArrFile = viewChild<ElementRef<HTMLInputElement>>('tideArrFile');
   private routeAutoKey = '';
+  private contingencyAutoKey = '';
 
   protected readonly legs = PPLAN_UKC_LEGS;
   protected readonly legLabels = PPLAN_UKC_LEG_LABELS;
@@ -267,6 +313,7 @@ export class PplanComponent {
       gmM: this.loading().gmCorrectedM,
       breadthM: this.pplan().vessel.breadthM,
       lbpM: this.pplan().vessel.lbpM,
+      loaM: this.pplan().vessel.loaM,
       draftMidM: this.loading().draftMidM,
       draftFwdM: this.ukc().draftFwdM,
       draftAftM: this.ukc().draftAftM,
@@ -289,6 +336,13 @@ export class PplanComponent {
   );
   protected readonly catalogs = computed(() => this.pplan().catalogs);
   protected readonly publications = computed(() => this.pplan().vessel.publications);
+  protected readonly pilotChartsNa = PPLAN_PILOT_CHARTS_NA;
+  protected readonly pilotChartChoices = computed(() =>
+    pplanPilotChartChoices(
+      this.pplan().pilotRouteingChartOptions,
+      this.publications().pilotRouteingCharts,
+    ),
+  );
   protected readonly tide = computed(() => this.pplan().draft.tide);
   protected readonly tideGrid = computed(() =>
     buildPplanTideDisplayGrid(
@@ -351,6 +405,42 @@ export class PplanComponent {
     return filled ? `${filled} filled` : 'Empty';
   });
 
+  protected readonly weatherFill = computed(() =>
+    buildPplanWeatherFillFromData(this.state.data(), this.pilotPorts()),
+  );
+
+  protected readonly weatherSummary = computed(() => this.weatherFill()?.summary || 'Needs the route');
+
+  protected readonly waypointAutoFill = computed(() => {
+    const visible = computePplanVisibleWaypoints(this.waypointList().rows);
+    const fills = buildPplanWaypointAutoFills(
+      visible.map((row) => ({
+        index: row.displayNo,
+        name: row.name,
+        lat: row.lat,
+        lon: row.lon,
+        course: row.course,
+        distanceNm: row.distanceNm,
+        ukc: row.ukc,
+        fixingMethod: row.fixingMethod,
+        fixIntervalMin: row.fixIntervalMin,
+      })),
+      this.state.data(),
+      this.pilotPorts(),
+    );
+    const byId: Record<string, { ukc: string; fixingMethod: string; fixIntervalMin: string }> = {};
+    visible.forEach((row, i) => {
+      const fill = fills[i];
+      if (!fill) return;
+      byId[row.id] = {
+        ukc: fill.ukc,
+        fixingMethod: fill.fixingMethod,
+        fixIntervalMin: fill.fixIntervalMin,
+      };
+    });
+    return byId;
+  });
+
   protected readonly waypointSummary = computed(() => {
     const t = pplanWaypointListTotals(this.waypointList().rows);
     if (!t.totalCount) {
@@ -361,6 +451,12 @@ export class PplanComponent {
   });
 
   protected readonly importedRoute = computed(() => this.eta().importedRoute);
+  protected readonly ecdisRouteStorageName = computed(() =>
+    pplanEcdisRouteStorageName({
+      importedRoute: this.importedRoute(),
+      draft: this.eta().draft,
+    }),
+  );
   protected readonly csvPoints = computed(() => this.importedRoute()?.points ?? []);
   protected readonly routeMatchPoints = computed(() => {
     const visible = this.waypointList().rows.filter((row) => !row.hidden);
@@ -444,7 +540,6 @@ export class PplanComponent {
       arrDate: etaPlanArrivalLocal(draft)?.dateDmy || draft.arrivalDate || s.dateOfArrival || '—',
       etaFrom: draft.fromPort || '',
       etaTo: draft.toPort || '',
-      voyage: s.voyageNumber || '—',
     } as const;
   });
 
@@ -542,6 +637,10 @@ export class PplanComponent {
     }
     if (step.action === 'waypoints') {
       this.openPanel.set('waypoints');
+      return;
+    }
+    if (step.action === 'environmental') {
+      this.openPanel.set('environmental');
     }
   }
 
@@ -697,6 +796,22 @@ export class PplanComponent {
     this.pplanStore.updateDraft({ libraryArrPortId: id });
   }
 
+  protected onBerthValue(key: PplanBerthValueKey, value: string): void {
+    this.pplanStore.updateBerthValue(key, value);
+  }
+
+  protected onBerthExtra(index: number, key: 'label' | 'value', value: string): void {
+    this.pplanStore.updateBerthExtra(index, key, value);
+  }
+
+  protected onBerthSaveOption(listId: PplanBerthListId, value: string): void {
+    this.pplanStore.saveBerthOption(listId, value);
+  }
+
+  protected onBerthRemoveOption(listId: PplanBerthListId, value: string): void {
+    this.pplanStore.removeBerthOption(listId, value);
+  }
+
   protected readonly ntmEdition = computed(() => pplanIsoWeekEdition());
 
   protected fillPublicationsFromPorts(): void {
@@ -710,7 +825,13 @@ export class PplanComponent {
       this.toast.showError('Match departure and arrival ports first');
       return;
     }
-    this.pplanStore.updatePublications(voyage);
+    const currentCharts = this.publications().pilotRouteingCharts;
+    this.pplanStore.updatePublications({
+      ...voyage,
+      pilotRouteingCharts: pplanPilotChartNeedsFill(currentCharts)
+        ? pplanPilotChartValue(currentCharts)
+        : currentCharts,
+    });
     this.toast.show(`Publications: ${voyage.admiraltySailingDirections}`, 'success');
   }
 
@@ -826,8 +947,102 @@ export class PplanComponent {
     this.pplanStore.updateLoading({ [field]: this.fieldText(value) });
   }
 
+  protected onVoyageNumberChange(value: string): void {
+    this.storage.updateShip({ voyageNumber: value });
+  }
+
+  protected readonly ecpDocuments = PPLAN_ECP_DOCUMENTS;
+
+  protected contingencySummary(): string {
+    if (this.draft().contingencyManual) return 'manual';
+    return 'ECP Rev. 11';
+  }
+
+  protected patchContingencyLine(index: number, value: string): void {
+    this.pplanStore.updateContingencyLine(index, value);
+  }
+
+  protected fillContingencyFromPlan(): void {
+    this.contingencyAutoKey = '';
+    this.pplanStore.fillContingencyFromPlan();
+  }
+
+  protected environmentalSummary(): string {
+    return pplanEnvironmentalSummary(this.draft().environmental);
+  }
+
+  protected onEnvironmentalAddRow(): void {
+    this.pplanStore.addEnvironmentalRow();
+  }
+
+  protected onEnvironmentalRemoveRow(index: number): void {
+    this.pplanStore.removeEnvironmentalRow(index);
+  }
+
+  protected onEnvironmentalSelectZone(index: number, zoneId: string): void {
+    this.pplanStore.selectEnvironmentalZone(index, zoneId);
+  }
+
+  protected onEnvironmentalPatchRow(index: number, patch: Partial<PplanEnvironmentalRow>): void {
+    this.pplanStore.updateEnvironmentalRow(index, patch);
+  }
+
+  protected onEnvironmentalFlag(key: 'chEngAdvised' | 'routeConsidersProtection', value: boolean): void {
+    this.pplanStore.updateEnvironmentalFlag(key, value);
+  }
+
+  protected onEnvironmentalMeasure(index: number, value: string): void {
+    this.pplanStore.updateEnvironmentalMeasure(index, value);
+  }
+
+  protected onEnvironmentalFillMeasures(): void {
+    this.pplanStore.fillEnvironmentalMeasures();
+  }
+
+  protected onEnvironmentalSaveZone(input: {
+    name: string;
+    annexI: boolean;
+    annexV: boolean;
+    annexVI: boolean;
+  }): void {
+    this.pplanStore.saveEnvironmentalZone(input);
+  }
+
+  protected onEnvironmentalRemoveZone(id: string): void {
+    this.pplanStore.removeEnvironmentalZone(id);
+  }
+
   protected patchPublication(key: keyof PplanPublicationsSettings, value: string): void {
     this.pplanStore.updatePublications({ [key]: value } as Partial<PplanPublicationsSettings>);
+  }
+
+  protected onPilotChartBlur(): void {
+    const current = this.publications().pilotRouteingCharts;
+    if (!current.trim()) this.patchPublication('pilotRouteingCharts', PPLAN_PILOT_CHARTS_NA);
+  }
+
+  protected canSavePilotChart(): boolean {
+    const value = this.publications().pilotRouteingCharts.trim();
+    if (!value || value.toLowerCase() === PPLAN_PILOT_CHARTS_NA.toLowerCase()) return false;
+    return !this.pplan().pilotRouteingChartOptions.some(
+      (item) => item.toLowerCase() === value.toLowerCase(),
+    );
+  }
+
+  protected canRemovePilotChart(): boolean {
+    const value = this.publications().pilotRouteingCharts.trim();
+    if (!value || value.toLowerCase() === PPLAN_PILOT_CHARTS_NA.toLowerCase()) return false;
+    return this.pplan().pilotRouteingChartOptions.some(
+      (item) => item.toLowerCase() === value.toLowerCase(),
+    );
+  }
+
+  protected savePilotChart(): void {
+    this.pplanStore.savePilotChartOption(this.publications().pilotRouteingCharts);
+  }
+
+  protected removePilotChart(): void {
+    this.pplanStore.removePilotChartOption(this.publications().pilotRouteingCharts);
   }
 
   protected onDropOver(event: DragEvent, kind: PplanDropKind): void {
@@ -855,6 +1070,11 @@ export class PplanComponent {
 
   private planFolderRefresh = 0;
 
+  protected async onSaveClosed(): Promise<void> {
+    this.archiveSaveOpen.set(false);
+    await this.refreshPlanFolders();
+  }
+
   protected async refreshPlanFolders(): Promise<void> {
     const ticket = ++this.planFolderRefresh;
     const names = await this.planFolder.listPlanFolders();
@@ -871,11 +1091,6 @@ export class PplanComponent {
     const picked = await api.pickDirectory(this.plansRoot() || undefined);
     if (!picked) return;
     this.pplanStore.updatePlansRoot(picked);
-    try {
-      await this.planFolder.ensureWorkingFolder();
-    } catch {
-      /* Keep the chosen root even when the voyage folder cannot be created yet. */
-    }
     await this.refreshPlanFolders();
     this.toast.show('P.PLAN folder saved', 'success');
   }

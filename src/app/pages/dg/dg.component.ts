@@ -510,10 +510,6 @@ export class DgComponent {
     this.dg.updateDgPageContext({ [field]: value });
   }
 
-  protected onVoyageNumberChange(value: string): void {
-    this.storage.updateShip({ voyageNumber: value }, undefined, 'Voyage number updated');
-  }
-
   protected onCmaLineWeightBlur(containerId: string, lineId: string, raw: string): void {
     const lib = this.library();
     const partial = commitDgDualWeightEdit(

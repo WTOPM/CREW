@@ -1,4 +1,6 @@
+import type { EtaPlan } from '../models/eta.models';
 import type { PplanArchiveEntry } from '../models/pplan.models';
+import { etaPlanArrivalLocal } from './eta-calculator.util';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -23,6 +25,25 @@ export function pplanPlanDateLabel(raw: string | null | undefined): string {
   return `${day} ${mon} ${year}`;
 }
 
+/** Next-port arrival from the ETA calculator, then the ETA arrival date. */
+export function pplanPlanArrivalDate(
+  eta: Pick<
+    EtaPlan,
+    | 'departureDate'
+    | 'departureTime'
+    | 'departureUtcOffsetHours'
+    | 'arrivalUtcOffsetHours'
+    | 'fromPort'
+    | 'toPort'
+    | 'legs'
+    | 'intermediatePorts'
+    | 'scenario'
+    | 'arrivalDate'
+  >,
+): string {
+  return (etaPlanArrivalLocal(eta)?.dateIso || String(eta.arrivalDate ?? '').trim()).trim();
+}
+
 /** Voyage, both ports and both dates, for Save plan and the Plans list. */
 export function pplanPlanTitle(parts: PplanPlanTitleParts): string {
   const voyage = String(parts.voyageNumber ?? '').trim();
@@ -43,7 +64,7 @@ export function pplanArchiveTitle(plan: PplanArchiveEntry): string {
     fromPort: eta?.fromPort || plan.portName,
     toPort: eta?.toPort || '',
     departureDate: eta?.departureDate || '',
-    arrivalDate: plan.arrivalDate || eta?.arrivalDate || '',
+    arrivalDate: (eta ? pplanPlanArrivalDate(eta) : '') || plan.arrivalDate || '',
   });
 }
 

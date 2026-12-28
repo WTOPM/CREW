@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
 import { DecimalStepDirective } from '../../directives/decimal-step.directive';
@@ -7,6 +7,7 @@ import type {
   PplanPassageCatalogView,
   PplanPassageRowView,
 } from '../pplan-passage-section/pplan-passage-section.component';
+import { acquireModalScrollLock, releaseModalScrollLock } from '../../utils/modal-scroll-lock.util';
 
 
 @Component({
@@ -16,7 +17,26 @@ import type {
   styleUrl: './pplan-preset-modal.component.css',
 })
 export class PplanPresetModalComponent {
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly open = input(false);
+
+  constructor() {
+    let locked = false;
+    effect(() => {
+      const open = this.open();
+      if (open && !locked) {
+        acquireModalScrollLock();
+        locked = true;
+      } else if (!open && locked) {
+        releaseModalScrollLock();
+        locked = false;
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      if (locked) releaseModalScrollLock();
+    });
+  }
   readonly meta = input<PplanPassageSectionMeta | null>(null);
   readonly catalog = input<PplanPassageCatalogView[]>([]);
   readonly portOptions = input<string[]>([]);

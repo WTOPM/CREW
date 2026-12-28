@@ -1,4 +1,5 @@
 import type { PplanPublicationsSettings } from '../models/pplan.models';
+import { PPLAN_PILOT_CHARTS_NA, pplanPilotChartNeedsFill } from './pplan-pilot-charts.util';
 import type { PplanPilotPort } from '../models/pplan-pilot-library.models';
 import navtexCatalog from '../../../public/pilot-library/navtex-stations.json';
 import { pplanDistanceNm } from './pplan-route-features.util';
@@ -155,7 +156,7 @@ export function pplanPublicationsForVoyage(input: {
     admiraltyListOfRadioSignals: pplanAlrsVolumesForBooks(books),
     navtexAreas: pplanNavtexStationsForVoyage(input),
     admiraltyTideTables: 'Admiralty TotalTide',
-    pilotRouteingCharts: 'Pilot Charts',
+    pilotRouteingCharts: PPLAN_PILOT_CHARTS_NA,
     others: 'NP100 Mariner’s Handbook',
     navareaNote: 'NAVAREA I',
   };
@@ -182,7 +183,11 @@ export function pplanPublicationsFillPatch(
     const previousAuto =
       key === 'admiraltyListOfRadioSignals' &&
       current[key].trim() === 'Admiralty List of Radio Signals';
-    if (!value || (!pplanPublicationNeedsFill(current[key]) && !previousAuto)) continue;
+    const needsFill =
+      key === 'pilotRouteingCharts'
+        ? pplanPilotChartNeedsFill(current[key])
+        : pplanPublicationNeedsFill(current[key]);
+    if (!value || (!needsFill && !previousAuto)) continue;
     patch[key] = value;
   }
   return patch;

@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
 import { DecimalStepDirective } from '../../directives/decimal-step.directive';
@@ -9,6 +9,7 @@ import {
   shipSpeedTableFilledCount,
 } from '../../models/ship-speeds.models';
 import { StorageService } from '../../services/storage.service';
+import { acquireModalScrollLock, releaseModalScrollLock } from '../../utils/modal-scroll-lock.util';
 import { resolvedFoMtHForRpm } from '../../utils/ship-fo-curve.util';
 
 @Component({
@@ -22,6 +23,7 @@ export class ShipSpeedsModalComponent {
   readonly close = output<void>();
 
   private readonly storage = inject(StorageService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly modal = viewChild<ElementRef<HTMLElement>>('speedsModal');
 
   protected readonly rows = () =>
@@ -37,12 +39,23 @@ export class ShipSpeedsModalComponent {
   private wasOpen = false;
 
   constructor() {
+    let locked = false;
     effect(() => {
       const open = this.open();
       if (open && !this.wasOpen) {
         this.openedFingerprint = this.storage.shipSpeedsFingerprint();
       }
       this.wasOpen = open;
+      if (open && !locked) {
+        acquireModalScrollLock();
+        locked = true;
+      } else if (!open && locked) {
+        releaseModalScrollLock();
+        locked = false;
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      if (locked) releaseModalScrollLock();
     });
   }
 

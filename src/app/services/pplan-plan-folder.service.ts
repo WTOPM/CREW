@@ -2,10 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { uint8ToBase64 } from '../utils/base64.util';
 import { electronLocalFilePath } from '../utils/electron-local-file-path.util';
 import {
+  pplanCurrentPlanFolderName,
   pplanFolderHasFile,
   pplanJoinPath,
   pplanPathInside,
-  pplanPlanFolderName,
   pplanSubfolderNames,
 } from '../utils/pplan-plan-folder.util';
 import { PplanStore } from './pplan.store';
@@ -30,7 +30,7 @@ export class PplanPlanFolderService {
 
   suggestedFolderName(): string {
     const ship = this.storage.ship();
-    return pplanPlanFolderName(ship.voyageNumber, ship.portOfCall, ship.nextPortOfCall);
+    return pplanCurrentPlanFolderName(ship.voyageNumber, ship.portOfCall, ship.nextPortOfCall);
   }
 
   async listPlanFolders(): Promise<string[]> {

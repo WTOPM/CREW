@@ -4,6 +4,7 @@
       class="modal dg-archive-modal confirm-dialog"
       [class.confirm-dialog--danger]="d.variant === 'danger'"
       [class.confirm-dialog--compare]="!!d.comparison"
+      [class.confirm-dialog--compact]="d.actionsLayout === 'compact'"
       role="alertdialog"
       aria-modal="true"
       [attr.aria-labelledby]="'confirm-dialog-title'"
@@ -67,7 +68,10 @@
         }
       }
 
-      <footer class="dg-archive-modal__foot confirm-dialog__foot">
+      <footer
+        class="dg-archive-modal__foot confirm-dialog__foot"
+        [class.confirm-dialog__foot--compact]="d.actionsLayout === 'compact'"
+      >
         @if (d.comparison) {
           <div class="confirm-dialog__action-cols">
             <div class="confirm-dialog__action-col">

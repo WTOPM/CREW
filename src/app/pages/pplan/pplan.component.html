@@ -58,6 +58,20 @@
       <button
         type="button"
         class="btn btn-secondary pplan-settings-btn"
+        title="Squat"
+        aria-label="Squat"
+        (click)="squatOpen.set(true)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M4 18h16v2H4zm2.2-3.2 2.1-6.3h7.4l2.1 6.3H6.2zM9 7.2h6L14.2 4H9.8L9 7.2zM3 16.2c1.4-.8 2.6-.8 4 0s2.6.8 4 0 2.6-.8 4 0 2.6.8 4 0v1.6c-1.4.8-2.6.8-4 0s-2.6-.8-4 0-2.6.8-4 0-2.6-.8-4 0v-1.6z"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary pplan-settings-btn"
         title="Settings"
         aria-label="Settings"
         (click)="openSettings()"
@@ -133,14 +147,21 @@
         }
       </select>
     </div>
-    <p class="pplan-path__hint">Plans are saved in the program. This folder only keeps Word, Excel and source copies.</p>
+    <p class="pplan-path__hint">Plans are saved in the program. Save plan creates the files folder for this voyage when it is missing or another folder is selected.</p>
   </section>
 
   <section class="pplan-voyage-strip" aria-label="Voyage">
-    <div>
+    <label class="pplan-voyage-strip__voyage">
       <span class="pplan-meta-label">Voyage</span>
-      <strong>{{ headerPorts().voyage }}</strong>
-    </div>
+      <input
+        class="pplan-voyage-input"
+        type="text"
+        [ngModel]="ship().voyageNumber"
+        (ngModelChange)="onVoyageNumberChange($event)"
+        placeholder="—"
+        autocomplete="off"
+      />
+    </label>
     <div>
       <span class="pplan-meta-label">From</span>
       <strong>{{ headerPorts().depPort }}</strong>
@@ -861,14 +882,41 @@
                 (ngModelChange)="patchPublication('admiraltyTideTables', $event)"
               />
             </label>
-            <label class="pplan-span2">
-              Pilot / Routeing Charts
-              <input
-                type="text"
-                [ngModel]="publications().pilotRouteingCharts"
-                (ngModelChange)="patchPublication('pilotRouteingCharts', $event)"
-              />
-            </label>
+            <div class="pplan-span2 pplan-pilot-charts">
+              <span>Pilot / Routeing Charts</span>
+              <div class="pplan-pilot-charts__controls">
+                <select
+                  [ngModel]="publications().pilotRouteingCharts || pilotChartsNa"
+                  (ngModelChange)="patchPublication('pilotRouteingCharts', $event)"
+                >
+                  @for (choice of pilotChartChoices(); track choice) {
+                    <option [value]="choice">{{ choice }}</option>
+                  }
+                </select>
+                <input
+                  type="text"
+                  [ngModel]="publications().pilotRouteingCharts"
+                  (ngModelChange)="patchPublication('pilotRouteingCharts', $event)"
+                  (blur)="onPilotChartBlur()"
+                />
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="!canSavePilotChart()"
+                  (click)="savePilotChart()"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="!canRemovePilotChart()"
+                  (click)="removePilotChart()"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
             <label class="pplan-span2">
               Others
               <input
@@ -897,6 +945,156 @@
               </select>
             </label>
           </div>
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--publications"
+      [class.pplan-acc--open]="isOpen('weather')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('weather')"
+        (click)="togglePanel('weather')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.10 Weather</span>
+        <span class="pplan-acc__meta">{{ weatherSummary() }}</span>
+      </button>
+      @if (isOpen('weather')) {
+        <div class="pplan-acc__body">
+          <p class="pplan-pub-hint">
+            Filled from the route. Where the voyage is, and where weather information is obtained.
+          </p>
+          @if (weatherFill(); as weather) {
+            <ul class="pplan-weather-lines">
+              @for (line of weather.lines; track $index) {
+                @if (line) {
+                  <li>{{ line }}</li>
+                }
+              }
+            </ul>
+            @if (weather.stations.length) {
+              <table class="pplan-weather-table">
+                <thead>
+                  <tr>
+                    <th>Station name</th>
+                    <th>Frequency</th>
+                    <th>Time (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of weather.stations; track row.name) {
+                    <tr>
+                      <td>{{ row.name }}</td>
+                      <td>{{ row.frequency }}</td>
+                      <td>{{ row.timeUtc }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          } @else {
+            <p class="pplan-pub-hint">Load the route first. The program then fills this section.</p>
+          }
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--publications"
+      [class.pplan-acc--open]="isOpen('contingency')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('contingency')"
+        (click)="togglePanel('contingency')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.11 Special emergency / contingency</span>
+        <span class="pplan-acc__meta">{{ contingencySummary() }}</span>
+      </button>
+      @if (isOpen('contingency')) {
+        <div class="pplan-acc__body">
+          <p class="pplan-pub-hint">
+            Voyage Plan §1.11 refers to the company SMS Emergency Contingency Plan. Names and numbers below are the header at the top right of each page. Edit a line to keep your own text.
+          </p>
+          <div class="pplan-contingency">
+            @for (line of draft().contingencyLines; track $index) {
+              <label>
+                Line {{ $index + 1 }}
+                <input
+                  type="text"
+                  [ngModel]="line"
+                  (ngModelChange)="patchContingencyLine($index, $event)"
+                />
+              </label>
+            }
+            <button type="button" class="btn btn-secondary" (click)="fillContingencyFromPlan()">
+              Fill SMS references
+            </button>
+          </div>
+          <table class="pplan-ecp-table">
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Title</th>
+                <th>Revision</th>
+                <th>Reference</th>
+                <th>Filing</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of ecpDocuments; track row.document) {
+                <tr>
+                  <td>{{ row.document }}</td>
+                  <td>{{ row.title }}</td>
+                  <td>{{ row.revision }}</td>
+                  <td>{{ row.reference }}</td>
+                  <td>{{ row.filing || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section
+      class="pplan-acc pplan-acc--publications"
+      [class.pplan-acc--open]="isOpen('environmental')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('environmental')"
+        (click)="togglePanel('environmental')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.12 Environmental considerations</span>
+        <span class="pplan-acc__meta">{{ environmentalSummary() }}</span>
+      </button>
+      @if (isOpen('environmental')) {
+        <div class="pplan-acc__body">
+          <app-pplan-environmental
+            [block]="draft().environmental"
+            [zones]="pplan().environmentalZones"
+            (addRow)="onEnvironmentalAddRow()"
+            (removeRow)="onEnvironmentalRemoveRow($event)"
+            (selectZone)="onEnvironmentalSelectZone($event.index, $event.zoneId)"
+            (patchRow)="onEnvironmentalPatchRow($event.index, $event.patch)"
+            (patchFlag)="onEnvironmentalFlag($event.key, $event.value)"
+            (patchMeasure)="onEnvironmentalMeasure($event.index, $event.value)"
+            (fillMeasures)="onEnvironmentalFillMeasures()"
+            (saveZone)="onEnvironmentalSaveZone($event)"
+            (removeZone)="onEnvironmentalRemoveZone($event)"
+          />
         </div>
       }
     </section>
@@ -1007,6 +1205,35 @@
     }
 
     <section
+      class="pplan-acc pplan-acc--passage"
+      [class.pplan-acc--open]="isOpen('berth')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('berth')"
+        (click)="togglePanel('berth')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.20 Precautions at berth next port</span>
+        <span class="pplan-acc__meta">{{ draft().berthPrecautions.watch }}</span>
+      </button>
+      @if (isOpen('berth')) {
+        <div class="pplan-acc__body">
+          <app-pplan-berth-precautions
+            [precautions]="draft().berthPrecautions"
+            [lists]="pplan().berthOptionLists"
+            (patchValue)="onBerthValue($event.key, $event.value)"
+            (patchExtra)="onBerthExtra($event.index, $event.key, $event.value)"
+            (saveOption)="onBerthSaveOption($event.listId, $event.value)"
+            (removeOption)="onBerthRemoveOption($event.listId, $event.value)"
+          />
+        </div>
+      }
+    </section>
+
+    <section
       class="pplan-acc pplan-acc--tides"
       [class.pplan-acc--open]="isOpen('tides')"
       role="listitem"
@@ -1086,6 +1313,32 @@
     </section>
 
     <section
+      class="pplan-acc pplan-acc--tides"
+      [class.pplan-acc--open]="isOpen('routeStorage')"
+      role="listitem"
+    >
+      <button
+        type="button"
+        class="pplan-acc__trigger"
+        [attr.aria-expanded]="isOpen('routeStorage')"
+        (click)="togglePanel('routeStorage')"
+      >
+        <span class="pplan-acc__chevron" aria-hidden="true"></span>
+        <span class="pplan-acc__title">1.22 Storage locations of route</span>
+        <span class="pplan-acc__meta">{{ ecdisRouteStorageName() || 'Needs ETA route folder and number' }}</span>
+      </button>
+      @if (isOpen('routeStorage')) {
+        <div class="pplan-acc__body">
+          <p class="pplan-pub-hint">Filled from the ETA route. GPS is left empty.</p>
+          <ul class="pplan-pub-checks">
+            <li>ECDIS: <strong>{{ ecdisRouteStorageName() || '—' }}</strong></li>
+            <li>GPS: <strong>—</strong></li>
+          </ul>
+        </div>
+      }
+    </section>
+
+    <section
       class="pplan-acc pplan-acc--waypoints"
       [class.pplan-acc--open]="isOpen('waypoints')"
       role="listitem"
@@ -1105,6 +1358,7 @@
           <app-pplan-waypoint-list
             [list]="waypointList()"
             [etaCsvCount]="csvPoints().length"
+            [autoFill]="waypointAutoFill()"
             (syncFromEta)="syncWaypointsFromEta()"
             (toggleHidden)="onToggleWaypointHidden($event)"
             (patchRow)="onPatchWaypoint($event)"
@@ -1134,6 +1388,7 @@
 
 <app-pplan-settings-modal [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
 <app-pplan-signature-modal [open]="signaturesOpen()" (closed)="signaturesOpen.set(false)" />
+<app-pplan-squat-modal [open]="squatOpen()" (closed)="squatOpen.set(false)" />
 
 <app-pplan-library-pick-modal
   [open]="!!libraryPickSection()"
@@ -1163,6 +1418,6 @@
 <app-pplan-archive-modals
   [showSave]="archiveSaveOpen()"
   [showLoad]="archiveLoadOpen()"
-  (closeSave)="archiveSaveOpen.set(false)"
+  (closeSave)="onSaveClosed()"
   (closeLoad)="archiveLoadOpen.set(false)"
 />

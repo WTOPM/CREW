@@ -4,6 +4,7 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
 import type { PplanArchiveEntry } from '../../models/pplan.models';
 import { AppSnapshotArchiveService } from '../../services/app-snapshot-archive.service';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
+import { PplanPlanFolderService } from '../../services/pplan-plan-folder.service';
 import { PplanStore } from '../../services/pplan.store';
 import { StorageService } from '../../services/storage.service';
 import { ToastService } from '../../services/toast.service';
@@ -12,8 +13,10 @@ import {
   pplanArchiveSavedLabel,
   pplanArchiveTitle,
   pplanHomeEtaPortsMatch,
+  pplanPlanArrivalDate,
   pplanPlanTitle,
 } from '../../utils/pplan-archive-title.util';
+import { pplanPlanFolderMatches } from '../../utils/pplan-plan-folder.util';
 
 @Component({
   selector: 'app-pplan-archive-modals',
@@ -27,6 +30,7 @@ export class PplanArchiveModalsComponent {
   private readonly archive = inject(AppSnapshotArchiveService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
+  private readonly planFolder = inject(PplanPlanFolderService);
 
   readonly showSave = input(false);
   readonly showLoad = input(false);
@@ -35,6 +39,7 @@ export class PplanArchiveModalsComponent {
 
   protected readonly loadSearch = signal('');
   protected readonly saving = signal(false);
+  protected readonly folderNote = signal('');
 
   protected readonly hasAnyPlans = computed(
     () => (this.storage.pplanLibrary().archives ?? []).length > 0,
@@ -55,7 +60,7 @@ export class PplanArchiveModalsComponent {
       fromPort: ship.portOfCall || eta.fromPort,
       toPort: ship.nextPortOfCall || eta.toPort,
       departureDate: eta.departureDate || ship.dateOfDeparture,
-      arrivalDate: eta.arrivalDate || ship.dateOfArrival,
+      arrivalDate: pplanPlanArrivalDate(eta),
     });
   });
 
@@ -84,6 +89,13 @@ export class PplanArchiveModalsComponent {
   constructor() {
     effect(() => {
       if (this.showLoad()) untracked(() => this.loadSearch.set(''));
+    });
+    effect(() => {
+      if (!this.showSave()) return;
+      this.storage.ship();
+      this.storage.pplanLibrary().draft.planFolderName;
+      this.storage.pplanLibrary().plansRootPath;
+      untracked(() => void this.refreshFolderNote());
     });
     effect((onCleanup) => {
       if (!this.showSave() && !this.showLoad()) return;
@@ -132,12 +144,18 @@ export class PplanArchiveModalsComponent {
         });
         if (!ok) return;
       }
+      const folderReady = await this.ensureCurrentPlanFolder();
       const saved = this.pplanStore.saveArchiveForSnapshot(snapshotId);
       if (!saved) {
         this.toast.showError('Could not save P.PLAN to the current program state');
         return;
       }
-      this.toast.show(`P.PLAN saved · ${this.planTitle(saved)}`, 'success');
+      this.toast.show(
+        folderReady
+          ? `P.PLAN saved · ${this.planTitle(saved)} · ${folderReady}`
+          : `P.PLAN saved · ${this.planTitle(saved)}`,
+        'success',
+      );
       this.closeSave.emit();
     } finally {
       this.saving.set(false);
@@ -166,11 +184,12 @@ export class PplanArchiveModalsComponent {
     const choice = await this.confirmDialog.confirm({
       title: 'Load program state?',
       message: snap
-        ? `This plan is bound to program state "${appSnapshotListTitle(snap)}".\n\nLoad that program state together with the plan?`
-        : 'The bound program state is no longer saved. Load the plan data only? The current program state will stay.',
-      confirmLabel: snap ? 'Load plan and program state' : 'Load plan only',
-      altLabel: snap ? 'Load plan only' : undefined,
+        ? `Bound to "${appSnapshotListTitle(snap)}". Load that program state with the plan?`
+        : 'The bound program state is no longer saved. Load the plan only? The current program state will stay.',
+      confirmLabel: snap ? 'Plan + program state' : 'Plan only',
+      altLabel: snap ? 'Plan only' : undefined,
       cancelLabel: 'Cancel',
+      actionsLayout: 'compact',
     });
     if (choice === false) return;
     const loadProgram = choice === true && !!snap;
@@ -199,6 +218,47 @@ export class PplanArchiveModalsComponent {
     if (!ok) return;
     this.pplanStore.deleteArchive(plan.id);
     this.toast.show('Saved P.PLAN deleted', 'success');
+  }
+
+  /**
+   * Create or select the files folder for this voyage when Save is used
+   * and Home matches ETA. Returns the folder name when it is ready.
+   */
+  private async ensureCurrentPlanFolder(): Promise<string> {
+    const current = this.planFolder.suggestedFolderName();
+    const selected = this.storage.pplanLibrary().draft.planFolderName.trim();
+    if (!this.planFolder.rootPath() || !current) return pplanPlanFolderMatches(selected, current) ? current : '';
+    if (pplanPlanFolderMatches(selected, current)) return current;
+    const folder = await this.planFolder.ensureWorkingFolder(current);
+    if (!folder) {
+      this.toast.showError('Could not create the plan folder');
+      return '';
+    }
+    return current;
+  }
+
+  private async refreshFolderNote(): Promise<void> {
+    const current = this.planFolder.suggestedFolderName();
+    const selected = this.storage.pplanLibrary().draft.planFolderName.trim();
+    if (!this.planFolder.rootPath()) {
+      this.folderNote.set('Choose the plans folder to create the files folder.');
+      return;
+    }
+    if (!current) {
+      this.folderNote.set('Voyage number and both ports are needed to create the files folder.');
+      return;
+    }
+    if (pplanPlanFolderMatches(selected, current)) {
+      this.folderNote.set(`Files folder: ${current}`);
+      return;
+    }
+    const names = await this.planFolder.listPlanFolders();
+    const exists = names.some((name) => name.trim().toLowerCase() === current.toLowerCase());
+    this.folderNote.set(
+      exists
+        ? `Files folder ${current} will be selected.`
+        : `Files folder ${current} will be created and selected.`,
+    );
   }
 
   /** Bind to the open program state, or save the current state when none is open. */

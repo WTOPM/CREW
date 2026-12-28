@@ -17,6 +17,21 @@ export function pplanPlanFolderName(voyage: string, depPort: string, arrPort: st
   return `${voy} ${from}-${to}`;
 }
 
+/** Folder name for the current voyage. Empty until voyage number and both ports are filled. */
+export function pplanCurrentPlanFolderName(voyage: string, depPort: string, arrPort: string): string {
+  if (!String(voyage ?? '').trim() || !String(depPort ?? '').trim() || !String(arrPort ?? '').trim()) {
+    return '';
+  }
+  return pplanPlanFolderName(voyage, depPort, arrPort);
+}
+
+/** True when the selected files folder is already the current plan folder. */
+export function pplanPlanFolderMatches(selected: string, current: string): boolean {
+  const have = String(selected ?? '').trim().toLowerCase();
+  const want = String(current ?? '').trim().toLowerCase();
+  return !!have && !!want && have === want;
+}
+
 export function pplanJoinPath(root: string, name: string): string {
   const base = String(root ?? '').trim().replace(/[\\/]+$/, '');
   const leaf = String(name ?? '').trim().replace(/^[\\/]+/, '');

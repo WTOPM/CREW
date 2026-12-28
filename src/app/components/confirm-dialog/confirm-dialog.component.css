@@ -150,6 +150,53 @@
   gap: 0.5rem;
 }
 
+.confirm-dialog--compact {
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-width: 34rem;
+}
+
+.confirm-dialog--compact .dg-archive-modal__head {
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 0.8rem;
+}
+
+.confirm-dialog--compact .dg-archive-modal__icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 9px;
+}
+
+.confirm-dialog--compact .dg-archive-modal__icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.confirm-dialog--compact .dg-archive-modal__intro h3 {
+  margin-bottom: 0.2rem;
+  font-size: 0.98rem;
+}
+
+.confirm-dialog--compact .confirm-dialog__message {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.confirm-dialog__foot--compact {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.65rem 0.9rem 0.75rem;
+}
+
+.confirm-dialog__foot--compact .btn {
+  min-width: 0;
+  min-height: 1.85rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
 .confirm-dialog__action-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -202,5 +249,9 @@
 
   .confirm-dialog__action-cols {
     grid-template-columns: 1fr;
+  }
+
+  .confirm-dialog__foot--compact {
+    flex-wrap: wrap;
   }
 }

@@ -1,4 +1,5 @@
 import type { AppData } from '../models/crew.models';
+import { pplanShipLengthUsable } from './pplan-hull-length.util';
 
 export interface PplanAirDraftInput {
   heightKeelToMastTop: string;
@@ -7,6 +8,8 @@ export interface PplanAirDraftInput {
   shipDraftFore: string;
   shipDraftAft: string;
   lbpM: string;
+  loaM?: string;
+  breadthM?: string;
   aftDraftToHighestM: string;
   fwAllowanceMm: string;
   densities: readonly string[];
@@ -56,7 +59,15 @@ function airDraftForLeg(
   input: PplanAirDraftInput,
   densityRaw: string,
 ): number | null {
-  const lbp = parseMetres(input.lbpM);
+  const draftForLength = fwd != null && aft != null ? String((fwd + aft) / 2) : '';
+  const lbp = pplanShipLengthUsable(
+    input.lbpM,
+    input.loaM ?? '',
+    input.breadthM ?? '',
+    draftForLength,
+  )
+    ? parseMetres(input.lbpM)
+    : null;
   const aftToHighest = parseMetres(input.aftDraftToHighestM);
   if (fwd != null && aft != null && lbp != null && lbp > 0 && aftToHighest != null) {
     const trim = ((fwd - aft) * aftToHighest) / lbp;
@@ -96,6 +107,8 @@ export function pplanShipAirDraftFromData(data: AppData): string {
     shipDraftFore: data.ship.draftFore,
     shipDraftAft: data.ship.draftAft,
     lbpM: vessel.lbpM,
+    loaM: vessel.loaM,
+    breadthM: vessel.breadthM,
     aftDraftToHighestM: vessel.aftDraftToHighestM,
     fwAllowanceMm: vessel.fwAllowanceMm,
     densities: [ukc.densityDep, ukc.densitySea, ukc.densityArr],

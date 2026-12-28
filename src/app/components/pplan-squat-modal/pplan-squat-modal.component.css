@@ -1,0 +1,192 @@
+.pplan-sq-backdrop {
+  overscroll-behavior: none;
+}
+
+.pplan-sq-modal {
+  width: min(980px, 96vw);
+  max-height: min(92vh, 920px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pplan-sq-table {
+  width: 100%;
+  margin-top: 0.55rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pplan-sq-table th,
+.pplan-sq-table td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.35rem 0.4rem;
+  text-align: right;
+}
+
+.pplan-sq-table th:first-child,
+.pplan-sq-table td:first-child {
+  text-align: left;
+}
+
+.pplan-sq-table th {
+  color: #64748b;
+  font-weight: 650;
+}
+
+.pplan-sq-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pplan-sq-modal__head h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.pplan-sq-modal__head p,
+.pplan-sq-note {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.pplan-sq-modal__body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem 1.25rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.pplan-sq-hint {
+  margin: 0;
+  color: #b45309;
+  font-size: 0.85rem;
+}
+
+.pplan-sq-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem 0.85rem;
+  background: #fff;
+}
+
+.pplan-sq-card h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.pplan-sq-inputs,
+.pplan-sq-result,
+.pplan-sq-trial {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.8rem;
+  margin-top: 0.55rem;
+}
+
+.pplan-sq-inputs span,
+.pplan-sq-result span {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.pplan-sq-result strong {
+  color: #0f172a;
+}
+
+.pplan-sq-eq {
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.pplan-sq-eq__name {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.pplan-sq-eq__name span {
+  font-weight: 500;
+  color: #64748b;
+}
+
+.pplan-sq-frac,
+.pplan-sq-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+  color: #334155;
+}
+
+.pplan-sq-line {
+  margin-top: 0.25rem;
+}
+
+.pplan-sq-eq__lhs {
+  font-weight: 700;
+}
+
+.pplan-sq-frac__stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 7.5rem;
+}
+
+.pplan-sq-frac__num,
+.pplan-sq-frac__den {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.2rem;
+}
+
+.pplan-sq-frac__num {
+  border-bottom: 1px solid #94a3b8;
+}
+
+.pplan-sq-val--on {
+  color: #0f172a;
+  font-weight: 650;
+}
+
+.pplan-sq-trial label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 10rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.pplan-sq-trial input,
+.pplan-sq-trial select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  background: #f0fdf4;
+}
+
+@media (max-width: 720px) {
+  .pplan-sq-eq__name {
+    flex-direction: column;
+  }
+}

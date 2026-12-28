@@ -6,7 +6,7 @@
  *   C = 0.373 + 0.023 · (B / d) − 0.043 · (L / 100)
  *
  * GM is the free-surface-corrected metacentric height. The Code defines L as
- * the waterline length. P.PLAN stores LBP, which is the length used here.
+ * the waterline length. P.PLAN uses LBP for this length.
  * Mean draught is Draft Mid, or the mean of FWD and AFT when Mid is empty.
  *
  * The same period is T = 2πk / √(g · GM) when the roll radius of gyration is
@@ -14,10 +14,13 @@
  * coefficient is the practical form of the same estimate.
  */
 
+import { pplanShipLengthUsable } from './pplan-hull-length.util';
+
 export interface PplanRollPeriodInput {
   gmM: string;
   breadthM: string;
   lbpM: string;
+  loaM?: string;
   draftMidM: string;
   draftFwdM: string;
   draftAftM: string;
@@ -60,8 +63,15 @@ export function estimatePplanRollPeriod(input: PplanRollPeriodInput): PplanRollP
   const missing: string[] = [];
   const gm = parsePositive(input.gmM);
   const breadth = parsePositive(input.breadthM);
-  const length = parsePositive(input.lbpM);
   const draft = pplanMeanDraftM(input.draftMidM, input.draftFwdM, input.draftAftM);
+  const length = pplanShipLengthUsable(
+    input.lbpM,
+    input.loaM ?? '',
+    input.breadthM,
+    draft != null ? String(draft) : '',
+  )
+    ? parsePositive(input.lbpM)
+    : null;
   if (gm == null) missing.push("GM'");
   if (breadth == null) missing.push('breadth');
   if (length == null) missing.push('LBP');

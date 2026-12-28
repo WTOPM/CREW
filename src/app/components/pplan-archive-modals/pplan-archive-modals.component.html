@@ -24,6 +24,9 @@
         >
           {{ portCheckText() }}
         </p>
+        @if (folderNote()) {
+          <p class="pplan-archive-folder">{{ folderNote() }}</p>
+        }
       </div>
       <footer class="modal-actions">
         <button type="button" class="btn btn-secondary" (click)="onCloseSave()">Cancel</button>

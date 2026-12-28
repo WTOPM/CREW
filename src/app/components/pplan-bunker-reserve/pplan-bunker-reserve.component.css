@@ -20,22 +20,12 @@
 }
 
 .pplan-bunker__toolbar select,
-.pplan-bunker__toolbar input,
 .pplan-bunker__table input {
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   padding: 0.3rem 0.45rem;
   font: inherit;
   background: #f0fdf4;
-}
-
-.pplan-bunker__toolbar .num-input {
-  display: flex;
-  width: 8.6rem;
-}
-
-.pplan-bunker__toolbar input {
-  width: 7.5rem;
 }
 
 .pplan-bunker__hint {

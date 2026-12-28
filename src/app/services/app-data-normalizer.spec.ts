@@ -356,4 +356,37 @@ describe('rescueOrphanCrew / rescueOrphanPassengers', () => {
     });
     expect(data.documentOverlay.pax.cellValues).toEqual({ '1-name': 'Smith, John' });
   });
+
+  it('keeps working ETA stored on a program-state snapshot', () => {
+    const empty = normalizeAppData({});
+    const data = normalizeAppData({
+      appSnapshots: [
+        {
+          id: 'snap-1',
+          label: 'Alger · Voy 99',
+          savedAt: '2026-05-30T00:00:00.000Z',
+          portName: 'Alger',
+          voyageNumber: '99',
+          arrivalDate: '2026-05-30',
+          data: empty,
+          eta: {
+            draft: { ...empty.etaLibrary.draft, fromPort: 'Alger', toPort: 'La Spezia' },
+            importedRoute: null,
+          },
+        },
+        {
+          id: 'snap-old',
+          label: 'Old state',
+          savedAt: '2026-04-01T00:00:00.000Z',
+          portName: '',
+          voyageNumber: '',
+          arrivalDate: '',
+          data: empty,
+        },
+      ],
+    });
+
+    expect(data.appSnapshots[0]?.eta?.draft.toPort).toBe('La Spezia');
+    expect(data.appSnapshots[1]?.eta).toBeNull();
+  });
 });

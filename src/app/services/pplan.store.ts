@@ -20,6 +20,38 @@ import {
   type PplanArchiveEntry,
   type PplanVoyageDraft,
 } from '../models/pplan.models';
+import {
+  addPplanBerthOption,
+  normalizePplanBerthPrecautions,
+  removePplanBerthOption,
+  type PplanBerthListId,
+  type PplanBerthValueKey,
+} from '../utils/pplan-berth-precautions.util';
+import {
+  PPLAN_PILOT_CHARTS_NA,
+  addPplanPilotChartOption,
+  pplanPilotChartValue,
+  removePplanPilotChartOption,
+} from '../utils/pplan-pilot-charts.util';
+import {
+  applyPplanContingencyAuto,
+  buildPplanContingencyLines,
+  normalizePplanContingencyLines,
+} from '../utils/pplan-contingency.util';
+import {
+  clearPplanCrewSignatureLayout,
+  writePplanCrewSignatureLayout,
+} from '../utils/pplan-signature-layout.util';
+import {
+  addPplanEnvironmentalZone,
+  applyPplanEnvironmentalZone,
+  buildPplanEnvironmentalMeasures,
+  createEmptyPplanEnvironmentalRow,
+  normalizePplanEnvironmental,
+  PPLAN_ENVIRONMENTAL_ROW_CAP,
+  removePplanEnvironmentalZone,
+  type PplanEnvironmentalRow,
+} from '../utils/pplan-environmental.util';
 import { appSnapshotListTitle } from '../utils/app-snapshot.util';
 import { etaPlanArrivalLocal } from '../utils/eta-calculator.util';
 import { EtaStore } from './eta.store';
@@ -78,6 +110,7 @@ function withEstimatedRoll(
     gmM: loading.gmCorrectedM,
     breadthM: lib.vessel.breadthM,
     lbpM: lib.vessel.lbpM,
+    loaM: lib.vessel.loaM,
     draftMidM: loading.draftMidM,
     draftFwdM: lib.draft.ukc.draftFwdM,
     draftAftM: lib.draft.ukc.draftAftM,
@@ -167,6 +200,95 @@ export class PplanStore {
     }), notify);
   }
 
+  updateBerthValue(key: PplanBerthValueKey, value: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      draft: {
+        ...prev.draft,
+        berthPrecautions: normalizePplanBerthPrecautions({
+          ...prev.draft.berthPrecautions,
+          [key]: value,
+        }),
+        updatedAt: new Date().toISOString(),
+      },
+    }), notify);
+  }
+
+  updateBerthExtra(
+    index: number,
+    key: 'label' | 'value',
+    value: string,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.patchLibrary((prev) => {
+      const extras = prev.draft.berthPrecautions.extras.map((row, i) =>
+        i === index ? { ...row, [key]: value } : row,
+      );
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          berthPrecautions: normalizePplanBerthPrecautions({
+            ...prev.draft.berthPrecautions,
+            extras,
+          }),
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  saveBerthOption(listId: PplanBerthListId, value: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      berthOptionLists: {
+        ...prev.berthOptionLists,
+        [listId]: addPplanBerthOption(prev.berthOptionLists[listId], value),
+      },
+    }), notify);
+  }
+
+  savePilotChartOption(value: string, notify: PersistNotify = 'memory'): void {
+    const next = pplanPilotChartValue(value);
+    this.patchLibrary((prev) => ({
+      ...prev,
+      pilotRouteingChartOptions: addPplanPilotChartOption(prev.pilotRouteingChartOptions, next),
+      vessel: {
+        ...prev.vessel,
+        publications: { ...prev.vessel.publications, pilotRouteingCharts: next },
+      },
+    }), notify);
+  }
+
+  removePilotChartOption(value: string, notify: PersistNotify = 'memory'): void {
+    const trimmed = value.trim();
+    this.patchLibrary((prev) => {
+      const options = removePplanPilotChartOption(prev.pilotRouteingChartOptions, trimmed);
+      const current = prev.vessel.publications.pilotRouteingCharts.trim();
+      const removedCurrent = current.toLowerCase() === trimmed.toLowerCase();
+      return {
+        ...prev,
+        pilotRouteingChartOptions: options,
+        vessel: removedCurrent
+          ? {
+              ...prev.vessel,
+              publications: { ...prev.vessel.publications, pilotRouteingCharts: PPLAN_PILOT_CHARTS_NA },
+            }
+          : prev.vessel,
+      };
+    }, notify);
+  }
+
+  removeBerthOption(listId: PplanBerthListId, value: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      berthOptionLists: {
+        ...prev.berthOptionLists,
+        [listId]: removePplanBerthOption(prev.berthOptionLists[listId], value),
+      },
+    }), notify);
+  }
+
   archives(): PplanArchiveEntry[] {
     return this.data().pplanLibrary?.archives ?? [];
   }
@@ -197,7 +319,6 @@ export class PplanStore {
       arrivalDate: (
         etaPlanArrivalLocal(eta.draft)?.dateIso ||
         eta.draft.arrivalDate ||
-        ship.dateOfArrival ||
         ''
       ).trim(),
       draft: structuredClone(lib.draft),
@@ -265,8 +386,12 @@ export class PplanStore {
         },
         waypointList: source.waypointList,
         passage: source.passage,
+        berthPrecautions: source.berthPrecautions,
         approvalSignatures: source.approvalSignatures,
+        ukcApprovalSignatures: source.ukcApprovalSignatures,
         approvalSignatureLayouts: source.approvalSignatureLayouts,
+        ukcApprovalSignatureLayouts: source.ukcApprovalSignatureLayouts,
+        approvalCrewIds: source.approvalCrewIds,
         outputFolderPath: prev.draft.outputFolderPath,
         planFolderName: prev.draft.planFolderName,
       },
@@ -286,6 +411,233 @@ export class PplanStore {
       ...prev,
       plansRootPath: plansRootPath.trim(),
     }), notify);
+  }
+
+  updateContingencyLine(index: number, value: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => {
+      const lines = normalizePplanContingencyLines(prev.draft.contingencyLines);
+      if (index < 0 || index > 3) return prev;
+      lines[index] = value;
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          contingencyLines: lines,
+          contingencyManual: true,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  /** Fill §1.11 with references to the company SMS ECP documents. */
+  fillContingencyFromPlan(notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => {
+      const auto = buildPplanContingencyLines();
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          contingencyLines: auto,
+          contingencyManual: false,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  addEnvironmentalRow(notify: PersistNotify = 'memory'): boolean {
+    const lib = this.data().pplanLibrary ?? createDefaultPplanLibrary();
+    if (lib.draft.environmental.rows.length >= PPLAN_ENVIRONMENTAL_ROW_CAP) return false;
+    this.patchLibrary((prev) => {
+      const environmental = normalizePplanEnvironmental(prev.draft.environmental);
+      if (environmental.rows.length >= PPLAN_ENVIRONMENTAL_ROW_CAP) return prev;
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          environmental: { ...environmental, rows: [...environmental.rows, createEmptyPplanEnvironmentalRow()] },
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+    return true;
+  }
+
+  removeEnvironmentalRow(index: number, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => {
+      const environmental = normalizePplanEnvironmental(prev.draft.environmental);
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          environmental: {
+            ...environmental,
+            rows: environmental.rows.filter((_, i) => i !== index),
+          },
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  selectEnvironmentalZone(index: number, zoneId: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => {
+      const environmental = normalizePplanEnvironmental(prev.draft.environmental);
+      const zone = prev.environmentalZones.find((item) => item.id === zoneId);
+      const rows = environmental.rows.map((row, i) =>
+        i === index ? applyPplanEnvironmentalZone(row, zoneId ? zone : undefined) : row,
+      );
+      if (!zoneId && rows[index]) rows[index] = { ...rows[index]!, zoneId: '' };
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          environmental: { ...environmental, rows },
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  updateEnvironmentalRow(
+    index: number,
+    patch: Partial<PplanEnvironmentalRow>,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.patchLibrary((prev) => {
+      const environmental = normalizePplanEnvironmental(prev.draft.environmental);
+      const rows = environmental.rows.map((row, i) => (i === index ? { ...row, ...patch } : row));
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          environmental: normalizePplanEnvironmental({ ...environmental, rows }),
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  updateEnvironmentalFlag(
+    key: 'chEngAdvised' | 'routeConsidersProtection',
+    value: boolean,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.patchLibrary((prev) => {
+      const environmental = normalizePplanEnvironmental(prev.draft.environmental);
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          environmental: { ...environmental, [key]: value },
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  updateEnvironmentalMeasure(index: number, value: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => {
+      const environmental = normalizePplanEnvironmental(prev.draft.environmental);
+      if (index < 0 || index > 2) return prev;
+      const measures = [...environmental.measures] as [string, string, string];
+      measures[index] = value;
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          environmental: { ...environmental, measures, measuresManual: true },
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
+  }
+
+  fillEnvironmentalMeasures(notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      draft: {
+        ...prev.draft,
+        environmental: {
+          ...normalizePplanEnvironmental(prev.draft.environmental),
+          measures: buildPplanEnvironmentalMeasures(),
+          measuresManual: false,
+        },
+        updatedAt: new Date().toISOString(),
+      },
+    }), notify);
+  }
+
+  saveEnvironmentalZone(
+    input: { name: string; annexI: boolean; annexV: boolean; annexVI: boolean },
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      environmentalZones: addPplanEnvironmentalZone(prev.environmentalZones, input),
+    }), notify);
+  }
+
+  removeEnvironmentalZone(id: string, notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      environmentalZones: removePplanEnvironmentalZone(prev.environmentalZones, id),
+    }), notify);
+  }
+
+  saveCrewSignatureLayout(
+    crewId: string,
+    doc: 'plan' | 'ukc',
+    key: import('../models/pplan.models').PplanApprovalSignatureKey,
+    layout: import('../models/pplan.models').PplanApprovalSignatureLayout,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      signatureLayoutsByCrewId: writePplanCrewSignatureLayout(
+        prev.signatureLayoutsByCrewId,
+        crewId,
+        doc,
+        key,
+        layout,
+      ),
+    }), notify);
+  }
+
+  clearCrewSignatureLayout(
+    crewId: string,
+    doc: 'plan' | 'ukc',
+    key: import('../models/pplan.models').PplanApprovalSignatureKey,
+    notify: PersistNotify = 'memory',
+  ): void {
+    this.patchLibrary((prev) => ({
+      ...prev,
+      signatureLayoutsByCrewId: clearPplanCrewSignatureLayout(
+        prev.signatureLayoutsByCrewId,
+        crewId,
+        doc,
+        key,
+      ),
+    }), notify);
+  }
+
+  /** Keep §1.11 on the SMS references until the officer edits a line. */
+  syncContingencyFromPlan(notify: PersistNotify = 'memory'): void {
+    this.patchLibrary((prev) => {
+      if (prev.draft.contingencyManual) return prev;
+      const auto = buildPplanContingencyLines();
+      const next = applyPplanContingencyAuto(prev.draft.contingencyLines, auto, false);
+      if (next.every((line, i) => line === prev.draft.contingencyLines[i])) return prev;
+      return {
+        ...prev,
+        draft: {
+          ...prev.draft,
+          contingencyLines: next,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }, notify);
   }
 
   updateDraft(partial: Partial<PplanVoyageDraft>, notify: PersistNotify = 'memory'): void {

@@ -20,17 +20,6 @@
         <option value="ls">Low Sulphur</option>
       </select>
     </label>
-    <label>
-      Steaming RPM
-      <input
-        type="text"
-        [appDecimalStep]="1"
-        [appDecimalStepMin]="0"
-        [ngModel]="bunker().steamingRpm"
-        (ngModelChange)="patch({ steamingRpm: $event })"
-        placeholder="from ETA speed"
-      />
-    </label>
     <button type="button" class="btn btn-secondary" (click)="recalc()">Recalc</button>
   </div>
 

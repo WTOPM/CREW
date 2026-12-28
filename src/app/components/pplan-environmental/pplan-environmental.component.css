@@ -1,0 +1,125 @@
+.penv-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.penv-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 0.7rem;
+}
+
+.penv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.penv-table th,
+.penv-table td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.35rem 0.3rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.penv-table th {
+  font-size: 0.75rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.penv-table select,
+.penv-table input[type='text'],
+.penv-measures input,
+.penv-add-row input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.32rem 0.45rem;
+  font: inherit;
+  background: #fff;
+  color: #0f172a;
+}
+
+.penv-check {
+  text-align: center;
+}
+
+.penv-statement {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  margin: 0.7rem 0 0;
+  font-size: 0.86rem;
+  color: #0f172a;
+}
+
+.penv-measures,
+.penv-add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+  align-items: flex-start;
+}
+
+.penv-measures input,
+.penv-add-row {
+  width: 100%;
+}
+
+.penv-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.penv-add-row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) auto auto auto auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.penv-add-row label {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.penv-zones {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.penv-zones li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) 6.5rem 4.5rem auto;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #0f172a;
+}
+
+.penv-kind {
+  color: #64748b;
+}
+
+@media (max-width: 860px) {
+  .penv-add-row,
+  .penv-zones li {
+    grid-template-columns: 1fr;
+  }
+}

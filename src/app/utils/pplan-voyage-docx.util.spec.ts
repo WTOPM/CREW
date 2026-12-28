@@ -13,6 +13,25 @@ import {
   setWordFormTextOccurrence,
 } from './pplan-voyage-docx.util';
 import { pplanIsoWeekEdition } from './pplan-publications.util';
+import { buildPplanSquat } from './pplan-squat.util';
+
+function wordFormResult(documentXml: string, fieldName: string, occurrence: number): string {
+  const nameToken = `<w:name w:val="${fieldName}"/>`;
+  let searchFrom = 0;
+  let found = -1;
+  let nameAt = -1;
+  while (found < occurrence) {
+    nameAt = documentXml.indexOf(nameToken, searchFrom);
+    if (nameAt < 0) return '';
+    found += 1;
+    searchFrom = nameAt + nameToken.length;
+  }
+  const sepAt = documentXml.indexOf('<w:fldChar w:fldCharType="separate"/>', nameAt);
+  const endAt = documentXml.indexOf('<w:fldChar w:fldCharType="end"/>', sepAt);
+  if (sepAt < 0 || endAt < 0) return '';
+  const match = /<w:t[^>]*>([^<]*)<\/w:t>/.exec(documentXml.slice(sepAt, endAt));
+  return match?.[1] ?? '';
+}
 
 describe('setWordFormTextOccurrence', () => {
   const sample = `
@@ -150,6 +169,8 @@ describe('buildPplanVoyageWaypointWrites', () => {
     expect(xml).toContain('>Aarhus</w:t>');
     expect(xml).toContain('>Kiel</w:t>');
     expect(xml).toContain('>333.3</w:t>');
+    expect(xml).toContain('GNSS / Radar');
+    expect(xml).toContain('>15</w:t>');
     expect(xml).toContain('>514</w:t>');
     data.pplanLibrary.vessel.breadthM = '25.19';
     data.pplanLibrary.vessel.lbpM = '160.70';
@@ -164,6 +185,109 @@ describe('buildPplanVoyageWaypointWrites', () => {
     expect(xml).toContain('MARSEC 1 — normal security, routine protective measures');
   });
 
+  it('ticks §1.6 minimum UKC compliance Yes', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const out = await fillPplanVoyagePlanDocx(template, createEmptyAppData());
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(out);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    const nameAt = xml.indexOf('<w:name w:val="Kontrollkästchen2"/>');
+    expect(nameAt).toBeGreaterThan(-1);
+    const box = xml.slice(nameAt, xml.indexOf('</w:checkBox>', nameAt));
+    expect(box).toContain('<w:checked w:val="1"/>');
+  });
+
+  it('writes §1.12 zone, annex ticks and standard measures', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const data = createEmptyAppData();
+    data.pplanLibrary.draft.environmental.rows = [
+      {
+        zoneId: 'sa-baltic',
+        name: 'The Baltic Sea area',
+        enterAt: '27.12.2026 08:00',
+        leaveAt: '28.12.2026 18:00',
+        annexI: true,
+        annexV: true,
+        annexVI: true,
+      },
+    ];
+    data.pplanLibrary.draft.environmental.chEngAdvised = true;
+    const out = await fillPplanVoyagePlanDocx(template, data);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(out);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(wordFormResult(xml, 'Text2', 8)).toBe('The Baltic Sea area');
+    expect(wordFormResult(xml, 'Text151', 0)).toBe('27.12.2026 08:00');
+    expect(wordFormResult(xml, 'Text152', 0)).toBe('28.12.2026 18:00');
+    expect(wordFormResult(xml, 'Text33', 1)).toBe(
+      'Comply with the MARPOL rules of each transited Special Area.',
+    );
+    const annex = xml.indexOf('<w:name w:val="Kontrollkästchen12"/>');
+    expect(xml.slice(annex, xml.indexOf('</w:checkBox>', annex))).toContain('<w:checked w:val="1"/>');
+    const route = xml.indexOf('<w:name w:val="Kontrollkästchen11"/>');
+    expect(xml.slice(route, xml.indexOf('</w:checkBox>', route))).toContain('<w:checked w:val="1"/>');
+  });
+
+  it('writes §1.10 weather location and NAVTEX stations from the route', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const data = createEmptyAppData();
+    data.ship.portOfCall = 'Alger';
+    data.ship.nextPortOfCall = 'La Spezia';
+    data.pplanLibrary.vessel.publications.admiraltyListOfRadioSignals =
+      'ALRS 1(1), 2(1), 3(1), 4, 5';
+    data.etaLibrary.importedRoute = {
+      sourceName: 'route.csv',
+      importedAt: new Date().toISOString(),
+      routeFolder: '',
+      routeNo: '',
+      routeName: '',
+      points: [
+        {
+          index: 1,
+          name: 'berth',
+          lat: 56.153983,
+          lon: 10.236983,
+          course: null,
+          distanceNm: 0,
+          ttlDistNm: 0,
+        },
+        {
+          index: 2,
+          name: 'SEGOT BERTH',
+          lat: 57.688217,
+          lon: 11.854733,
+          course: 51.9,
+          distanceNm: 90,
+          ttlDistNm: 90,
+        },
+      ],
+      bindings: [],
+    };
+    const out = await fillPplanVoyagePlanDocx(template, data);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(out);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(xml).toContain('Passage');
+    expect(xml).toContain('METAREA I');
+    expect(xml).toContain('NAVTEX 518 kHz');
+    expect(xml).toContain('NAVTEX Grimeton [I]');
+    expect(xml).toContain('>518 kHz</w:t>');
+    expect(xml).toContain('01:20, 05:20, 09:20, 13:20, 17:20, 21:20');
+    expect(xml).not.toContain('Passage Alger');
+  });
+
   it('writes publication names, §1.19 Yes and the current NtM week', async () => {
     const templatePath = resolve(
       process.cwd(),
@@ -176,7 +300,7 @@ describe('buildPplanVoyageWaypointWrites', () => {
     data.pplanLibrary.vessel.publications.admiraltyListOfRadioSignals =
       'Admiralty List of Radio Signals';
     data.pplanLibrary.vessel.publications.admiraltyTideTables = 'Admiralty TotalTide';
-    data.pplanLibrary.vessel.publications.pilotRouteingCharts = 'Pilot Charts';
+    data.pplanLibrary.vessel.publications.pilotRouteingCharts = 'Saved chart note';
     const out = await fillPplanVoyagePlanDocx(template, data);
     const JSZip = (await import('jszip')).default;
     const zip = await JSZip.loadAsync(out);
@@ -185,7 +309,7 @@ describe('buildPplanVoyageWaypointWrites', () => {
     expect(xml).toContain('>NP75 Vol. B, NP76 Vol. C</w:t>');
     expect(xml).toContain('>Admiralty List of Radio Signals</w:t>');
     expect(xml).toContain('>Admiralty TotalTide</w:t>');
-    expect(xml).toContain('>Pilot Charts</w:t>');
+    expect(xml).toContain('>Saved chart note</w:t>');
     expect(xml).toContain(`>${pplanIsoWeekEdition()}</w:t>`);
     const checked = setWordFormCheckboxOccurrence(xml, 'Kontrollkästchen3', 0, true);
     expect(xml).toBe(checked);
@@ -312,6 +436,98 @@ describe('buildPplanVoyageWaypointWrites', () => {
     expect(xml).toContain('>08:10 / 0.5</w:t>');
   });
 
+  it('writes §1.22 ECDIS folder and route number, and leaves GPS empty', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const data = createEmptyAppData();
+    data.pplanLibrary.draft.tide = {
+      station: '1445 Hamburg, Harburg Schleuse',
+      sourceHwLw: 'Table1.pdf',
+      sourceHourly: '',
+      hourly: [],
+      days: [
+        {
+          date: '21.12.2026',
+          events: [
+            { kind: 'HW', time: '00:51', heightM: '4.0' },
+            { kind: 'LW', time: '08:10', heightM: '0.5' },
+          ],
+        },
+      ],
+    };
+    data.etaLibrary.importedRoute = {
+      sourceName: '2.csv',
+      importedAt: new Date().toISOString(),
+      routeFolder: 'UF2025',
+      routeNo: '0049',
+      routeName: 'LVRIX - DEHAM via NOK',
+      points: [],
+      bindings: [],
+    };
+    const out = await fillPplanVoyagePlanDocx(template, data);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(out);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(wordFormResult(xml, 'Text91', 0)).toContain('00:51');
+    expect(wordFormResult(xml, 'Text91', 5)).toBe('UF2025/0049');
+    expect(wordFormResult(xml, 'Text120', 7)).not.toContain('UF2025');
+    expect(wordFormResult(xml, 'Text120', 7)).not.toContain('0049');
+  });
+
+  it('writes §1.20 precautions, defaulting blank lines to N/A', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const data = createEmptyAppData();
+    data.pplanLibrary.draft.berthPrecautions.watch = 'Double watch at gangway';
+    data.pplanLibrary.draft.berthPrecautions.garbage = '';
+    const out = await fillPplanVoyagePlanDocx(template, data);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(out);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(wordFormResult(xml, 'Text85', 0)).toBe('Double watch at gangway');
+    expect(wordFormResult(xml, 'Text85', 1)).toBe('N/A');
+    expect(wordFormResult(xml, 'Text87', 0)).toBe('N/A');
+    expect(wordFormResult(xml, 'Text89', 0)).toBe('N/A');
+    expect(wordFormResult(xml, 'Text149', 0).trim()).toBe('');
+    expect(wordFormResult(xml, 'Text89', 3).trim()).toBe('');
+  });
+
+  it('writes §1.11 SMS ECP references and keeps a manual line', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const data = createEmptyAppData();
+    const autoOut = await fillPplanVoyagePlanDocx(template, data);
+    const JSZip = (await import('jszip')).default;
+    const autoXml = await (await JSZip.loadAsync(autoOut)).file('word/document.xml')!.async('string');
+    expect(wordFormResult(autoXml, 'Text33', 0)).toBe(
+      'Company SMS: ECP Emergency Contingency Plan, Rev. 11, Reference ISM 8',
+    );
+    expect(wordFormResult(autoXml, 'Text34', 0)).toBe(
+      'ECP Action Plans ECP-AP, Rev. 11. Checklists ECP-01 to ECP-24 on the bridge',
+    );
+    expect(wordFormResult(autoXml, 'Text34', 1)).toBe(
+      'Use the ECP checklist that matches the emergency',
+    );
+    expect(wordFormResult(autoXml, 'Text35', 0)).toBe(
+      'Complete ECP-SOF Statement of Facts (Log of events / notes)',
+    );
+
+    data.pplanLibrary.draft.contingencyManual = true;
+    data.pplanLibrary.draft.contingencyLines = ['Abort before the lock', '', '', ''];
+    const manualOut = await fillPplanVoyagePlanDocx(template, data);
+    const manualXml = await (await JSZip.loadAsync(manualOut)).file('word/document.xml')!.async('string');
+    expect(wordFormResult(manualXml, 'Text33', 0)).toBe('Abort before the lock');
+  });
+
   it('writes No tide table when the arrival port has none', async () => {
     const templatePath = resolve(
       process.cwd(),
@@ -354,6 +570,56 @@ describe('buildPplanVoyageWaypointWrites', () => {
     expect(xml).toContain('>24</w:t>');
     expect(xml).toContain('>66</w:t>');
     expect(xml).toContain('>145</w:t>');
+  });
+
+  it('writes §1.4 draught including the calculated squat', async () => {
+    const templatePath = resolve(
+      process.cwd(),
+      'public/templates/pplan/2M-0101_Voyage_Plan.docx',
+    );
+    const template = new Uint8Array(readFileSync(templatePath));
+    const data = createEmptyAppData();
+    data.pplanLibrary.vessel.lbpM = '160';
+    data.pplanLibrary.vessel.breadthM = '25';
+    data.pplanLibrary.draft.ukc.draftFwdM = '7.80';
+    data.pplanLibrary.draft.ukc.draftAftM = '8.20';
+    data.pplanLibrary.draft.ukc.displacementT = '20000';
+    data.pplanLibrary.draft.ukc.densityDep = '1.010';
+    data.pplanLibrary.draft.ukc.densitySea = '1.025';
+    data.pplanLibrary.draft.ukc.densityArr = '1.015';
+    data.pplanLibrary.draft.ukc.legs.dep.maxTransitSpeedKn = '10';
+    data.pplanLibrary.draft.ukc.legs.sea.maxTransitSpeedKn = '16';
+    data.pplanLibrary.draft.ukc.legs.arr.maxTransitSpeedKn = '8';
+    data.pplanLibrary.draft.loading.draftMidM = '8.00';
+    const squat = buildPplanSquat({
+      vessel: data.pplanLibrary.vessel,
+      ukc: data.pplanLibrary.draft.ukc,
+      draftMidM: data.pplanLibrary.draft.loading.draftMidM,
+      speeds: data.shipSpeeds,
+    });
+    expect(squat.missing).toEqual([]);
+    const out = await fillPplanVoyagePlanDocx(template, data);
+    const JSZip = (await import('jszip')).default;
+    const zip = await JSZip.loadAsync(out);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    const values = (field: string) => {
+      const name = `<w:name w:val="${field}"/>`;
+      const found: string[] = [];
+      let from = 0;
+      while (true) {
+        const at = xml.indexOf(name, from);
+        if (at < 0) break;
+        const sep = xml.indexOf('<w:fldChar w:fldCharType="separate"/>', at);
+        const end = xml.indexOf('<w:fldChar w:fldCharType="end"/>', sep);
+        const region = xml.slice(sep, end);
+        const m = region.match(/<w:t[^>]*>([^<]*)<\/w:t>/);
+        found.push(m ? m[1] : '');
+        from = at + name.length;
+      }
+      return found;
+    };
+    expect(values('Text147')).toEqual(['7.80', squat.draftFwdInclM, '7.80']);
+    expect(values('Text148')).toEqual(['8.20', squat.draftAftInclM, '8.20']);
   });
 
   it('writes §1.24 names from the Home crew list by rank', async () => {

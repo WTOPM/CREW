@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClickOutsideDirective } from '../../directives/click-outside.directive';
 import { DecimalStepDirective } from '../../directives/decimal-step.directive';
@@ -7,6 +7,7 @@ import { shipFieldUpdatedMessage } from '../../models/crew.models';
 import type { PplanVesselSettings } from '../../models/pplan.models';
 import { PplanStore } from '../../services/pplan.store';
 import { StorageService } from '../../services/storage.service';
+import { acquireModalScrollLock, releaseModalScrollLock } from '../../utils/modal-scroll-lock.util';
 import { ShipSpeedsModalComponent } from '../ship-speeds-modal/ship-speeds-modal.component';
 
 @Component({
@@ -18,8 +19,26 @@ import { ShipSpeedsModalComponent } from '../ship-speeds-modal/ship-speeds-modal
 export class PplanSettingsModalComponent {
   private readonly storage = inject(StorageService);
   private readonly pplanStore = inject(PplanStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly open = input(false);
+
+  constructor() {
+    let locked = false;
+    effect(() => {
+      const open = this.open();
+      if (open && !locked) {
+        acquireModalScrollLock();
+        locked = true;
+      } else if (!open && locked) {
+        releaseModalScrollLock();
+        locked = false;
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      if (locked) releaseModalScrollLock();
+    });
+  }
   readonly closed = output<void>();
 
   protected readonly vessel = computed(() => this.storage.pplanLibrary().vessel);

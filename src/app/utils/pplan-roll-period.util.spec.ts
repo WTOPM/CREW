@@ -50,6 +50,20 @@ describe('pplan-roll-period.util', () => {
     expect(pplanVoyageRollPeriodS('14.2', estimate)).toBe('14.2');
   });
 
+  it('does not use LOA for the roll period when LBP is not a ship length', () => {
+    const estimate = estimatePplanRollPeriod({
+      gmM: '1.5',
+      breadthM: '25.19',
+      lbpM: '13.65',
+      loaM: '170.15',
+      draftMidM: '8',
+      draftFwdM: '',
+      draftAftM: '',
+    });
+    expect(estimate.periodS).toBeNull();
+    expect(estimate.missing).toContain('LBP');
+  });
+
   it('does not invent a period when GM or hull data is missing', () => {
     const estimate = estimatePplanRollPeriod({
       gmM: '1.56',
